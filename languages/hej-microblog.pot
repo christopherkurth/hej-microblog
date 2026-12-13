@@ -1,0 +1,1302 @@
+# Copyright (C) 2026 Christopher Kurth
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: HEJ Microblog 1.0.0-beta.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hej-microblog\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-13T00:18:46+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: hej-microblog\n"
+
+#. Plugin Name of the plugin
+#: hej-microblog.php
+msgid "HEJ Microblog"
+msgstr ""
+
+#. Description of the plugin
+#: hej-microblog.php
+msgid "Microblog posts without titles: a post type with timestamp permalinks, post format archives and feeds."
+msgstr ""
+
+#. Author of the plugin
+#: hej-microblog.php
+msgid "Christopher Kurth"
+msgstr ""
+
+#. Author URI of the plugin
+#: hej-microblog.php
+msgid "https://christopherkurth.com/?utm_source=wordpress&utm_medium=plugin&utm_campaign=hej-microblog"
+msgstr ""
+
+#: src/Admin/DisplaySettings.php:95
+#: assets/js/blocks.js:77
+#: assets/js/blocks.js:128
+msgid "Display"
+msgstr ""
+
+#: src/Admin/DisplaySettings.php:98
+#: src/Bricks/DynamicTags.php:72
+msgid "Camera data"
+msgstr ""
+
+#: src/Admin/DisplaySettings.php:106
+msgid "Lists and archives"
+msgstr ""
+
+#: src/Admin/DisplaySettings.php:127
+msgid "Show camera data and location in lists and archives"
+msgstr ""
+
+#: src/Admin/DisplaySettings.php:132
+msgid "Off: they only appear on the page of the micro post. Text, images, galleries and the post format are shown everywhere."
+msgstr ""
+
+#: src/Admin/DisplaySettings.php:149
+msgid "Show camera data by default"
+msgstr ""
+
+#: src/Admin/DisplaySettings.php:154
+msgid "Camera, lens and exposure of the images. Each micro post can override this in the editor sidebar “Microblog”."
+msgstr ""
+
+#: src/Admin/FediverseSettings.php:84
+#: assets/js/editor.js:1313
+#: assets/js/editor.js:1415
+msgid "Fediverse"
+msgstr ""
+
+#: src/Admin/FediverseSettings.php:87
+msgid "ActivityPub"
+msgstr ""
+
+#: src/Admin/FediverseSettings.php:94
+#: src/Admin/MediaLibrary.php:89
+#: src/Admin/MediaLibrary.php:134
+msgid "Location data"
+msgstr ""
+
+#: src/Admin/FediverseSettings.php:112
+msgid "If the ActivityPub plugin federates micro posts, they are published as notes in the Fediverse (e.g. Mastodon), without title, with their images as attachments. Whether micro posts are federated is decided by the supported post types in the ActivityPub settings of this site."
+msgstr ""
+
+#. translators: %s: name of the post type, e.g. "Micro posts".
+#: src/Admin/FediverseSettings.php:137
+#, php-format
+msgid "Micro posts are not federated. To federate them, select \"%s\" under \"Supported post types\" in the ActivityPub settings."
+msgstr ""
+
+#: src/Admin/FediverseSettings.php:142
+#: src/Admin/FediverseSettings.php:166
+msgid "ActivityPub settings"
+msgstr ""
+
+#: src/Admin/FediverseSettings.php:151
+msgid "Micro posts are federated."
+msgstr ""
+
+#. translators: 1: version of the ActivityPub plugin, 2: maximum number of media attachments.
+#: src/Admin/FediverseSettings.php:155
+#, php-format
+msgid "ActivityPub %1$s sends at most %2$d image per post as attachment (Mastodon shows up to 4)."
+msgid_plural "ActivityPub %1$s sends at most %2$d images per post as attachments (Mastodon shows up to 4)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/FediverseSettings.php:183
+msgid "Do not federate micro posts while location data could not be removed from an image"
+msgstr ""
+
+#: src/Admin/FediverseSettings.php:188
+msgid "Applies to images whose check failed or is not finished. The editor shows a notice. After the location data is removed, the micro post is federated with the next save."
+msgstr ""
+
+#: src/Admin/FeedSettings.php:75
+msgid "Feeds"
+msgstr ""
+
+#: src/Admin/FeedSettings.php:78
+msgid "Main feed"
+msgstr ""
+
+#: src/Admin/FeedSettings.php:102
+msgid "Include micro posts in the main feed"
+msgstr ""
+
+#: src/Admin/FeedSettings.php:107
+msgid "Category, tag and author feeds stay unchanged. The microblog always has its own feeds, also per format:"
+msgstr ""
+
+#: src/Admin/MediaLibrary.php:162
+#: assets/js/editor.js:849
+msgid "Remove location data again"
+msgstr ""
+
+#: src/Admin/PermalinkSettings.php:59
+#: src/Admin/SettingsPage.php:99
+msgid "Microblog base"
+msgstr ""
+
+#: src/Admin/PermalinkSettings.php:87
+msgid "URL base of the microblog archive and its posts, e.g."
+msgstr ""
+
+#: src/Admin/PostList.php:116
+msgid "Format"
+msgstr ""
+
+#: src/Admin/PostList.php:236
+msgid "All formats"
+msgstr ""
+
+#: src/Admin/PostList.php:249
+msgid "Filter by format"
+msgstr ""
+
+#: src/Admin/SeoSettings.php:120
+msgid "Search engines"
+msgstr ""
+
+#: src/Admin/SeoSettings.php:123
+msgid "Micro posts"
+msgstr ""
+
+#: src/Admin/SeoSettings.php:130
+msgid "Archives"
+msgstr ""
+
+#: src/Admin/SeoSettings.php:138
+#: src/Admin/SeoSettings.php:267
+msgid "Social image"
+msgstr ""
+
+#: src/Admin/SeoSettings.php:155
+msgid "Whether search engines may index micro posts. “Noindex” is always output as “noindex, follow”; such micro posts are not listed in the sitemaps. Each micro post can override the default of its format in the editor sidebar “Microblog”."
+msgstr ""
+
+#: src/Admin/SeoSettings.php:163
+msgid "SEOPress is active: these values are passed to SEOPress, which outputs the robots tag and the sitemap. The SEOPress option “noindex” of a micro post also applies."
+msgstr ""
+
+#: src/Admin/SeoSettings.php:168
+msgid "Another SEO plugin is active. HEJ Microblog outputs no robots tag; set the indexing of micro posts in that plugin. The core sitemap still lists only indexable micro posts."
+msgstr ""
+
+#: src/Admin/SeoSettings.php:177
+msgid "Open the SEOPress settings"
+msgstr ""
+
+#: src/Admin/SeoSettings.php:193
+msgid "Default per post format"
+msgstr ""
+
+#: src/Admin/SeoSettings.php:198
+msgid "Without format"
+msgstr ""
+
+#: src/Admin/SeoSettings.php:212
+msgid "Default for every format: noindex. Micro posts are short and often only make sense in context; index the formats that stand on their own."
+msgstr ""
+
+#: src/Admin/SeoSettings.php:231
+msgid "The microblog archive and the format archives, e.g."
+msgstr ""
+
+#: src/Admin/SeoSettings.php:251
+msgid "First image, then Image Socialiser"
+msgstr ""
+
+#: src/Admin/SeoSettings.php:252
+msgid "Micro posts with an image use their first image. Micro posts without an image use the image of Image Socialiser, otherwise the SEOPress default."
+msgstr ""
+
+#: src/Admin/SeoSettings.php:256
+msgid "First image"
+msgstr ""
+
+#: src/Admin/SeoSettings.php:257
+msgid "Micro posts with an image use their first image. Micro posts without an image use the SEOPress default."
+msgstr ""
+
+#: src/Admin/SeoSettings.php:261
+msgid "Image Socialiser"
+msgstr ""
+
+#: src/Admin/SeoSettings.php:262
+msgid "Every micro post uses the image of Image Socialiser."
+msgstr ""
+
+#: src/Admin/SeoSettings.php:289
+msgid "Used for og:image and twitter:image through SEOPress. An image set in the micro post in SEOPress always wins, then an image chosen in the micro post in Image Socialiser."
+msgstr ""
+
+#: src/Admin/SeoSettings.php:296
+msgid "Open the Image Socialiser settings"
+msgstr ""
+
+#: src/Admin/SeoSettings.php:313
+msgid "Image Socialiser is not active. Until it is, every option uses the first image of the micro post and otherwise the SEOPress default."
+msgstr ""
+
+#: src/Admin/SeoSettings.php:320
+msgid "Image Socialiser is active, but micro posts are not enabled there (Settings → Social Images → General → Post types). Until they are, every option uses the first image of the micro post and otherwise the SEOPress default."
+msgstr ""
+
+#: src/Admin/SeoSettings.php:322
+msgid "Image Socialiser still generates images for micro posts, but they are only used where an image was chosen in the micro post. Disable micro posts in Image Socialiser to skip the generation."
+msgstr ""
+
+#: src/Admin/SeoSettings.php:326
+msgid "Image Socialiser does not output its images through SEOPress. HEJ Microblog leaves it alone; this setting only applies with SEOPress."
+msgstr ""
+
+#: src/Admin/SeoSettings.php:351
+#: assets/js/editor.js:435
+msgid "Index"
+msgstr ""
+
+#: src/Admin/SeoSettings.php:354
+#: assets/js/editor.js:438
+msgid "Noindex"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:82
+msgid "Microblog Settings"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:83
+#: assets/js/editor.js:391
+msgid "Microblog"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:98
+msgid "General"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:121
+msgid "Uninstall"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:124
+msgid "Delete content"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:176
+msgid "Change the URL base on the permalink screen:"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:178
+msgid "Settings → Permalinks"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:194
+msgid "Also remove all content when the plugin is deleted"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:198
+msgid "Deletes all micro posts and their images that are not used elsewhere. This cannot be undone."
+msgstr ""
+
+#: src/Admin/SystemStatus.php:75
+msgid "Location data cleaner"
+msgstr ""
+
+#: src/Admin/SystemStatus.php:78
+msgid "Built into the plugin, without an external library. Removes GPS data and place names from JPEG, HEIC/HEIF, AVIF, WebP and PNG without re-encoding the image."
+msgstr ""
+
+#: src/Admin/SystemStatus.php:81
+msgid "Uploads folder writable"
+msgstr ""
+
+#: src/Admin/SystemStatus.php:85
+msgid "Cleaned files can replace the originals."
+msgstr ""
+
+#: src/Admin/SystemStatus.php:86
+msgid "Location data cannot be removed: cleaned files cannot be written. Images keep their GPS data."
+msgstr ""
+
+#: src/Admin/SystemStatus.php:89
+msgid "PHP extension exif"
+msgstr ""
+
+#: src/Admin/SystemStatus.php:93
+msgid "WordPress reads camera data of JPEG images itself."
+msgstr ""
+
+#: src/Admin/SystemStatus.php:94
+msgid "WordPress cannot read camera data itself. For micro posts the plugin fills it in; removing location data is not affected."
+msgstr ""
+
+#: src/Admin/SystemStatus.php:97
+msgid "Imagick with HEIC support"
+msgstr ""
+
+#: src/Admin/SystemStatus.php:101
+msgid "WordPress converts HEIC photos to JPEG on the server. Imagick keeps metadata in resized images; the plugin removes the location data from every size."
+msgstr ""
+
+#: src/Admin/SystemStatus.php:103
+msgid "The server cannot convert HEIC photos. The block editor converts them in the browser (client-side media processing is active)."
+msgstr ""
+
+#: src/Admin/SystemStatus.php:104
+msgid "The server cannot convert HEIC photos, and client-side media processing is not active: WordPress rejects HEIC uploads. JPEG works."
+msgstr ""
+
+#: src/Admin/SystemStatus.php:107
+msgid "GD"
+msgstr ""
+
+#: src/Admin/SystemStatus.php:111
+msgid "Fallback image editor: resized images contain no metadata at all. Also used to decode cleaned files before they replace the originals."
+msgstr ""
+
+#: src/Admin/SystemStatus.php:112
+msgid "Without GD (and without Imagick) cleaned files are checked only structurally before they replace the originals."
+msgstr ""
+
+#: src/Admin/SystemStatus.php:159
+#: src/Admin/SystemStatus.php:236
+msgid "System status"
+msgstr ""
+
+#: src/Admin/SystemStatus.php:170
+msgid "What the removal of location data from images of micro posts needs on this server."
+msgstr ""
+
+#: src/Admin/SystemStatus.php:175
+msgid "Available"
+msgstr ""
+
+#: src/Admin/SystemStatus.php:178
+msgid "Missing (required)"
+msgstr ""
+
+#: src/Admin/SystemStatus.php:181
+msgid "Not available"
+msgstr ""
+
+#: src/Admin/SystemStatus.php:227
+msgid "HEJ Microblog cannot remove location data from images."
+msgstr ""
+
+#. translators: %s: list of missing requirements
+#: src/Admin/SystemStatus.php:231
+#, php-format
+msgid "Missing: %s."
+msgstr ""
+
+#: src/Blocks/Blocks.php:126
+msgctxt "block category"
+msgid "Microblog"
+msgstr ""
+
+#: src/Blocks/FormatNavBlock.php:54
+msgctxt "all post formats"
+msgid "All"
+msgstr ""
+
+#: src/Blocks/FormatNavBlock.php:76
+msgid "Post formats"
+msgstr ""
+
+#: src/Bricks/Conditions.php:60
+#: src/Bricks/DynamicTags.php:95
+msgctxt "Bricks group"
+msgid "Microblog"
+msgstr ""
+
+#: src/Bricks/Conditions.php:82
+#: assets/js/editor.js:577
+msgid "Post format"
+msgstr ""
+
+#: src/Bricks/Conditions.php:86
+#: src/Bricks/Conditions.php:89
+msgid "is"
+msgstr ""
+
+#: src/Bricks/Conditions.php:87
+msgid "is not"
+msgstr ""
+
+#: src/Bricks/Conditions.php:94
+msgid "Select"
+msgstr ""
+
+#: src/Bricks/Conditions.php:145
+#: src/Formats.php:90
+msgctxt "post format"
+msgid "Standard"
+msgstr ""
+
+#: src/Bricks/DynamicTags.php:67
+msgid "Post format (slug)"
+msgstr ""
+
+#: src/Bricks/DynamicTags.php:68
+msgid "Post format label"
+msgstr ""
+
+#: src/Bricks/DynamicTags.php:69
+msgid "Post format icon (SVG)"
+msgstr ""
+
+#: src/Bricks/DynamicTags.php:70
+msgid "Post format archive URL"
+msgstr ""
+
+#: src/Bricks/DynamicTags.php:71
+msgid "Fallback title"
+msgstr ""
+
+#: src/Bricks/DynamicTags.php:73
+msgid "Camera"
+msgstr ""
+
+#: src/Bricks/DynamicTags.php:74
+msgid "Lens"
+msgstr ""
+
+#: src/Bricks/DynamicTags.php:75
+msgid "Exposure (focal length, aperture, shutter speed, ISO)"
+msgstr ""
+
+#: src/Bricks/DynamicTags.php:76
+#: assets/js/editor.js:1179
+msgid "Location"
+msgstr ""
+
+#: src/Bricks/DynamicTags.php:77
+msgid "Comments URL (#comments, #respond without comments)"
+msgstr ""
+
+#: src/Bricks/DynamicTags.php:78
+msgid "Comments label (\"Write a comment\", \"3 comments\")"
+msgstr ""
+
+#: src/Editor/Editor.php:135
+#: src/Editor/FormatTemplates.php:159
+msgid "What’s happening?"
+msgstr ""
+
+#: src/Editor/FormatTemplates.php:160
+msgid "Say something about it…"
+msgstr ""
+
+#: src/Editor/FormatTemplates.php:173
+msgid "Add a quote…"
+msgstr ""
+
+#: src/Editor/FormatTemplates.php:176
+msgid "Paste a link and say something about it…"
+msgstr ""
+
+#: src/FallbackTitle.php:187
+#: src/PostType.php:206
+msgctxt "post type singular name"
+msgid "Micro post"
+msgstr ""
+
+#. translators: 1: post date, 2: post time (date and time format of the site).
+#: src/FallbackTitle.php:192
+#, php-format
+msgid "Micro post from %1$s, %2$s"
+msgstr ""
+
+#: src/Formats.php:91
+msgctxt "post format"
+msgid "Status"
+msgstr ""
+
+#: src/Formats.php:92
+msgctxt "post format"
+msgid "Image"
+msgstr ""
+
+#: src/Formats.php:93
+msgctxt "post format"
+msgid "Gallery"
+msgstr ""
+
+#: src/Formats.php:94
+msgctxt "post format"
+msgid "Link"
+msgstr ""
+
+#: src/Formats.php:95
+msgctxt "post format"
+msgid "Quote"
+msgstr ""
+
+#: src/Formats.php:96
+msgctxt "post format"
+msgid "Video"
+msgstr ""
+
+#: src/Formats.php:97
+msgctxt "post format"
+msgid "Audio"
+msgstr ""
+
+#: src/Formats.php:98
+msgctxt "post format"
+msgid "Aside"
+msgstr ""
+
+#: src/Formats.php:99
+msgctxt "post format"
+msgid "Chat"
+msgstr ""
+
+#: src/Location/FromImage.php:158
+msgid "This is not a micro post."
+msgstr ""
+
+#: src/Location/FromImage.php:162
+msgid "The image is not used in this micro post. Save the micro post first."
+msgstr ""
+
+#: src/Location/FromImage.php:169
+msgid "The image has no stored location."
+msgstr ""
+
+#: src/Location/GeoMeta.php:181
+msgid "Latitude of the location (decimal degrees)."
+msgstr ""
+
+#: src/Location/GeoMeta.php:182
+msgid "Longitude of the location (decimal degrees)."
+msgstr ""
+
+#: src/Location/GeoMeta.php:183
+msgid "Address or name of the location."
+msgstr ""
+
+#: src/Location/GeoMeta.php:184
+msgid "Whether the location is shown publicly (1) or not (0)."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:126
+msgid "Location data of the image, read before it was removed from the files. Private."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:134
+msgid "Status of the removal of location data."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:143
+msgid "Details of the last check for location data."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:303
+msgid "No location data"
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:304
+msgid "Check in progress"
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:305
+msgid "Location data removed"
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:306
+msgid "Location data could not be removed"
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:307
+msgid "Not checked yet"
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:322
+msgid "A file of the image could not be read."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:323
+msgid "The file format is not supported."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:324
+msgid "The metadata of a file could not be read completely."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:325
+msgid "A file contains location data in extended XMP metadata, which cannot be removed without rewriting the file."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:326
+msgid "A file contains compressed XMP metadata, which cannot be checked."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:327
+msgid "The metadata of the HEIF/AVIF file are stored in an unsupported way."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:328
+msgid "A cleaned file could not be written. Check the permissions of the uploads folder."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:329
+msgid "A cleaned file could not be decoded, so the original was kept."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:330
+msgid "A cleaned file failed the structure check, so the original was kept."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:331
+msgid "Cleaning would have changed the camera data, so the original was kept."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:332
+msgid "A file still contains location data after cleaning."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:333
+msgid "The image has no files."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:334
+msgid "Unknown error."
+msgstr ""
+
+#. translators: %s: post format label, e.g. "Image".
+#: src/Output/ArchiveTitle.php:72
+#, php-format
+msgid "Micro posts: %s"
+msgstr ""
+
+#. translators: %s: focal length in millimeters (35 mm equivalent).
+#: src/Output/CameraData.php:286
+#, php-format
+msgid "%s mm (35 mm equiv.)"
+msgstr ""
+
+#. translators: %s: focal length in millimeters.
+#: src/Output/CameraData.php:290
+#, php-format
+msgid "%s mm"
+msgstr ""
+
+#. translators: 1: focal length, e.g. "6.8 mm", 2: 35 mm equivalent focal length in millimeters.
+#: src/Output/CameraData.php:294
+#, php-format
+msgid "%1$s (%2$s mm equiv.)"
+msgstr ""
+
+#. translators: %s: f-number, e.g. "2.8".
+#: src/Output/CameraData.php:316
+#, php-format
+msgid "f/%s"
+msgstr ""
+
+#. translators: %s: denominator of the exposure time, e.g. "250" for 1/250 s.
+#: src/Output/CameraData.php:336
+#, php-format
+msgid "1/%s s"
+msgstr ""
+
+#. translators: %s: exposure time in seconds.
+#: src/Output/CameraData.php:340
+#, php-format
+msgid "%s s"
+msgstr ""
+
+#. translators: %s: ISO sensitivity, e.g. "400".
+#: src/Output/CameraData.php:359
+#, php-format
+msgid "ISO %s"
+msgstr ""
+
+#: src/Output/GallerySlider.php:285
+msgctxt "aria-roledescription of a slider image"
+msgid "slide"
+msgstr ""
+
+#. translators: 1: number of the image, 2: number of images.
+#: src/Output/GallerySlider.php:287
+#, php-format
+msgid "%1$d of %2$d"
+msgstr ""
+
+#: src/Output/GallerySlider.php:328
+msgctxt "aria-roledescription of the gallery slider"
+msgid "carousel"
+msgstr ""
+
+#. translators: %s: number of images.
+#: src/Output/GallerySlider.php:330
+#, php-format
+msgid "Gallery, %s image"
+msgid_plural "Gallery, %s images"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of the image.
+#: src/Output/GallerySlider.php:361
+#, php-format
+msgid "Show image %d"
+msgstr ""
+
+#. translators: 1: number of the current image, 2: number of images. Placeholders are filled in by the script.
+#: src/Output/GallerySlider.php:368
+#, php-format
+msgid "Image %1$s of %2$s"
+msgstr ""
+
+#: src/Output/GallerySlider.php:371
+msgid "Previous image"
+msgstr ""
+
+#: src/Output/GallerySlider.php:374
+msgid "Next image"
+msgstr ""
+
+#. translators: 1: latitude, 2: longitude (decimal degrees).
+#: src/Output/PostData.php:339
+#, php-format
+msgid "%1$s, %2$s"
+msgstr ""
+
+#: src/Output/PostData.php:438
+msgid "Write a comment"
+msgstr ""
+
+#. translators: %s: number of comments.
+#: src/Output/PostData.php:441
+#, php-format
+msgid "%s comment"
+msgid_plural "%s comments"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/PostMeta.php:87
+msgid "Whether the camera data of the images is shown."
+msgstr ""
+
+#: src/PostMeta.php:106
+msgid "Whether search engines may index the micro post."
+msgstr ""
+
+#: src/PostType.php:76
+msgid "Short posts without a title."
+msgstr ""
+
+#: src/PostType.php:205
+msgctxt "post type general name"
+msgid "Micro posts"
+msgstr ""
+
+#: src/PostType.php:207
+msgctxt "admin menu"
+msgid "Microblog"
+msgstr ""
+
+#: src/PostType.php:208
+msgctxt "add new on admin bar"
+msgid "Micro post"
+msgstr ""
+
+#: src/PostType.php:209
+msgctxt "post"
+msgid "Add new micro post"
+msgstr ""
+
+#: src/PostType.php:210
+msgid "Add new micro post"
+msgstr ""
+
+#: src/PostType.php:211
+msgid "Edit micro post"
+msgstr ""
+
+#: src/PostType.php:212
+msgid "New micro post"
+msgstr ""
+
+#: src/PostType.php:213
+msgid "View micro post"
+msgstr ""
+
+#: src/PostType.php:214
+msgid "View micro posts"
+msgstr ""
+
+#: src/PostType.php:215
+msgid "Search micro posts"
+msgstr ""
+
+#: src/PostType.php:216
+#: src/Templates/BlockTemplates.php:207
+msgid "No micro posts found."
+msgstr ""
+
+#: src/PostType.php:217
+msgid "No micro posts found in Trash."
+msgstr ""
+
+#: src/PostType.php:218
+msgid "All micro posts"
+msgstr ""
+
+#: src/PostType.php:219
+msgid "Micro post archives"
+msgstr ""
+
+#: src/PostType.php:220
+msgid "Micro post attributes"
+msgstr ""
+
+#: src/PostType.php:221
+msgid "Insert into micro post"
+msgstr ""
+
+#: src/PostType.php:222
+msgid "Uploaded to this micro post"
+msgstr ""
+
+#: src/PostType.php:223
+msgid "Filter micro posts list"
+msgstr ""
+
+#: src/PostType.php:224
+msgid "Micro posts list navigation"
+msgstr ""
+
+#: src/PostType.php:225
+msgid "Micro posts list"
+msgstr ""
+
+#: src/PostType.php:226
+msgid "Micro post published."
+msgstr ""
+
+#: src/PostType.php:227
+msgid "Micro post published privately."
+msgstr ""
+
+#: src/PostType.php:228
+msgid "Micro post reverted to draft."
+msgstr ""
+
+#: src/PostType.php:229
+msgid "Micro post scheduled."
+msgstr ""
+
+#: src/PostType.php:230
+msgid "Micro post updated."
+msgstr ""
+
+#: src/PostType.php:231
+msgid "Micro post link"
+msgstr ""
+
+#: src/PostType.php:232
+msgid "A link to a micro post."
+msgstr ""
+
+#: src/Rest/GpsController.php:104
+msgid "Attachment IDs, comma separated."
+msgstr ""
+
+#: src/Rest/GpsController.php:115
+msgid "Attachment ID."
+msgstr ""
+
+#: src/Rest/GpsController.php:172
+#: src/Rest/LocationController.php:120
+msgid "Invalid attachment ID."
+msgstr ""
+
+#: src/Rest/GpsController.php:176
+#: src/Rest/LocationController.php:124
+msgid "Sorry, you are not allowed to edit this image."
+msgstr ""
+
+#: src/Rest/GpsController.php:228
+msgid "This file type cannot contain location data that the plugin removes."
+msgstr ""
+
+#: src/Rest/LocationController.php:83
+msgid "Micro post ID."
+msgstr ""
+
+#: src/Rest/LocationController.php:89
+msgid "Attachment ID of the image."
+msgstr ""
+
+#: src/Rest/LocationController.php:112
+#: src/Rest/LocationController.php:142
+msgid "Invalid micro post ID."
+msgstr ""
+
+#: src/Rest/LocationController.php:116
+msgid "Sorry, you are not allowed to edit this micro post."
+msgstr ""
+
+#: src/Seo/SeoPress.php:431
+msgid "SEOPress sets the whole site to noindex (Titles & Metas → Advanced). This wins over the settings below."
+msgstr ""
+
+#: src/Seo/SeoPress.php:435
+msgid "SEOPress sets micro posts to noindex (Titles & Metas → Post Types). HEJ Microblog replaces this setting with the defaults below."
+msgstr ""
+
+#: src/Seo/SeoPress.php:437
+msgid "SEOPress allows micro posts to be indexed (Titles & Metas → Post Types), but every format below is set to noindex. HEJ Microblog replaces the SEOPress setting."
+msgstr ""
+
+#: src/Seo/SeoPress.php:441
+msgid "SEOPress sets the archive of micro posts to noindex (Titles & Metas → Archives). HEJ Microblog replaces this setting with the setting below."
+msgstr ""
+
+#: src/Seo/SeoPress.php:445
+msgid "Micro posts are not included in the SEOPress XML sitemap (XML / HTML Sitemap → Post Types), although some formats may be indexed."
+msgstr ""
+
+#: src/Templates/BlockTemplates.php:146
+msgid "Single micro post"
+msgstr ""
+
+#: src/Templates/BlockTemplates.php:147
+msgid "Displays a single micro post with its format, date, location and comments."
+msgstr ""
+
+#: src/Templates/BlockTemplates.php:150
+msgid "Micro post archive"
+msgstr ""
+
+#: src/Templates/BlockTemplates.php:151
+msgid "Displays the microblog and the archives of its post formats."
+msgstr ""
+
+#: assets/js/blocks.js:54
+msgid "Settings"
+msgstr ""
+
+#: assets/js/blocks.js:71
+msgid "Post format of the micro post."
+msgstr ""
+
+#: assets/js/blocks.js:81
+msgid "Icon and label"
+msgstr ""
+
+#: assets/js/blocks.js:85
+msgid "Icon only"
+msgstr ""
+
+#: assets/js/blocks.js:89
+msgid "Label only"
+msgstr ""
+
+#: assets/js/blocks.js:98
+msgid "Link to the format archive"
+msgstr ""
+
+#: assets/js/blocks.js:111
+msgid "Camera data of the micro post. Shown if the post has an image with camera data and showing camera data is turned on."
+msgstr ""
+
+#: assets/js/blocks.js:122
+msgid "Location of the micro post. Shown only if the location is public."
+msgstr ""
+
+#: assets/js/blocks.js:132
+msgid "Place name, otherwise coordinates"
+msgstr ""
+
+#: assets/js/blocks.js:139
+msgid "Place name only"
+msgstr ""
+
+#: assets/js/blocks.js:143
+msgid "Coordinates only"
+msgstr ""
+
+#: assets/js/blocks.js:158
+msgid "No post formats with micro posts yet."
+msgstr ""
+
+#: assets/js/blocks.js:164
+msgid "Show “All”"
+msgstr ""
+
+#: assets/js/blocks.js:170
+msgid "Only formats with micro posts"
+msgstr ""
+
+#: assets/js/blocks.js:180
+msgid "Show icons"
+msgstr ""
+
+#: assets/js/blocks.js:194
+msgid "Link to the comments of the micro post. Hidden if comments are closed and there are none."
+msgstr ""
+
+#: assets/js/blocks.js:200
+msgid "Show icon"
+msgstr ""
+
+#: assets/js/editor.js:238
+msgid "Your content was kept. You can add the blocks of the new format."
+msgstr ""
+
+#: assets/js/editor.js:247
+#: assets/js/editor.js:463
+msgid "Insert template"
+msgstr ""
+
+#: assets/js/editor.js:341
+msgid "Default (index)"
+msgstr ""
+
+#: assets/js/editor.js:342
+msgid "Default (noindex)"
+msgstr ""
+
+#. translators: %s: post format, e.g. Image.
+#: assets/js/editor.js:348
+#, js-format
+msgid "Default (%s: index)"
+msgstr ""
+
+#. translators: %s: post format, e.g. Image.
+#: assets/js/editor.js:353
+#, js-format
+msgid "Default (%s: noindex)"
+msgstr ""
+
+#: assets/js/editor.js:395
+msgid "Show camera data"
+msgstr ""
+
+#: assets/js/editor.js:396
+msgid "Camera, lens and exposure of the images in this micro post."
+msgstr ""
+
+#: assets/js/editor.js:405
+msgid "Default (show)"
+msgstr ""
+
+#: assets/js/editor.js:406
+msgid "Default (hide)"
+msgstr ""
+
+#: assets/js/editor.js:408
+msgid "Show"
+msgstr ""
+
+#: assets/js/editor.js:409
+msgid "Hide"
+msgstr ""
+
+#: assets/js/editor.js:419
+msgid "Indexing"
+msgstr ""
+
+#: assets/js/editor.js:421
+msgid "Passed to SEOPress. Its option “noindex” of this post also applies."
+msgstr ""
+
+#: assets/js/editor.js:425
+msgid "Whether search engines may index this micro post."
+msgstr ""
+
+#: assets/js/editor.js:841
+#: assets/js/editor.js:1145
+#: assets/js/media.js:78
+msgid "The request failed."
+msgstr ""
+
+#: assets/js/editor.js:928
+msgid "This micro post is not federated until the location data is removed from all images. Remove it and save again."
+msgstr ""
+
+#. translators: %s: comma-separated file names
+#: assets/js/editor.js:1021
+#, js-format
+msgid "Alternative text missing or looks like a file name: %s"
+msgstr ""
+
+#: assets/js/editor.js:1032
+msgid "Describe what the image shows (image block → Alternative text). Screen readers read it, and the Fediverse shows it as image description."
+msgstr ""
+
+#: assets/js/editor.js:1036
+msgid "Describe what the image shows (image block → Alternative text). Screen readers read it to people who cannot see the image."
+msgstr ""
+
+#: assets/js/editor.js:1061
+msgid "No images are shown in the Fediverse."
+msgstr ""
+
+#. translators: %d: maximum number of images.
+#: assets/js/editor.js:1064
+#, js-format
+msgid "Only the first %d image is shown in the Fediverse."
+msgid_plural "Only the first %d images are shown in the Fediverse."
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/editor.js:1136
+msgid "The location is private until you show it publicly."
+msgstr ""
+
+#. translators: 1: file name, 2: place name, e.g. "Jena, Thüringen, Deutschland".
+#: assets/js/editor.js:1157
+#, js-format
+msgid "%1$s (%2$s)"
+msgstr ""
+
+#: assets/js/editor.js:1168
+msgid "Coordinates set"
+msgstr ""
+
+#: assets/js/editor.js:1170
+msgid "No location"
+msgstr ""
+
+#: assets/js/editor.js:1184
+msgid "Show location publicly"
+msgstr ""
+
+#: assets/js/editor.js:1195
+msgid "Photo"
+msgstr ""
+
+#: assets/js/editor.js:1227
+msgid "Use location from photo"
+msgstr ""
+
+#: assets/js/editor.js:1248
+msgid "Remove location"
+msgstr ""
+
+#: assets/js/editor.js:1275
+#: assets/js/editor.js:1383
+msgid "Location data in images"
+msgstr ""
+
+#. translators: %s: comma-separated file names
+#: assets/js/editor.js:1283
+#, js-format
+msgid "Location data could not be removed from: %s"
+msgstr ""
+
+#: assets/js/editor.js:1325
+#: assets/js/editor.js:1426
+msgid "Alternative text"
+msgstr ""
+
+#: assets/js/editor.js:1354
+msgid "Location data could not be removed from some images. ActivityPub can federate the post right after publishing: other servers would receive the location."
+msgstr ""
+
+#: assets/js/editor.js:1358
+msgid "Location data could not be removed from some images. Anyone who downloads the published images can read the location."
+msgstr ""
+
+#: assets/js/editor.js:1367
+msgid "Some images were not checked yet. Their location data is removed when the post is published."
+msgstr ""
+
+#: assets/js/editor.js:1376
+msgid "The images contain no location data."
+msgstr ""
+
+#: assets/js/media.js:66
+msgid "Removing…"
+msgstr ""
+
+#: blocks/camera-data/block.json
+msgctxt "block title"
+msgid "Micro post camera data"
+msgstr ""
+
+#: blocks/camera-data/block.json
+msgctxt "block description"
+msgid "Shows the camera data of the first image of the micro post that has camera data, if showing camera data is turned on."
+msgstr ""
+
+#: blocks/camera-data/block.json
+#: blocks/comments-link/block.json
+#: blocks/format-nav/block.json
+#: blocks/format/block.json
+#: blocks/location/block.json
+msgctxt "block keyword"
+msgid "microblog"
+msgstr ""
+
+#: blocks/camera-data/block.json
+msgctxt "block keyword"
+msgid "exif"
+msgstr ""
+
+#: blocks/comments-link/block.json
+msgctxt "block title"
+msgid "Micro post comments link"
+msgstr ""
+
+#: blocks/comments-link/block.json
+msgctxt "block description"
+msgid "Links to the comments of the micro post (\"Write a comment\", \"3 comments\"). Hidden if comments are closed and there are none."
+msgstr ""
+
+#: blocks/comments-link/block.json
+msgctxt "block keyword"
+msgid "comments"
+msgstr ""
+
+#: blocks/format-nav/block.json
+msgctxt "block title"
+msgid "Micro post formats navigation"
+msgstr ""
+
+#: blocks/format-nav/block.json
+msgctxt "block description"
+msgid "Links to the archives of the post formats of the microblog; the current format is highlighted."
+msgstr ""
+
+#: blocks/format-nav/block.json
+msgctxt "block keyword"
+msgid "navigation"
+msgstr ""
+
+#: blocks/format/block.json
+msgctxt "block title"
+msgid "Micro post format"
+msgstr ""
+
+#: blocks/format/block.json
+msgctxt "block description"
+msgid "Shows the post format of the micro post with icon and label, optionally linked to the format archive."
+msgstr ""
+
+#: blocks/format/block.json
+msgctxt "block keyword"
+msgid "post format"
+msgstr ""
+
+#: blocks/location/block.json
+msgctxt "block title"
+msgid "Micro post location"
+msgstr ""
+
+#: blocks/location/block.json
+msgctxt "block description"
+msgid "Shows the place name or the coordinates of the micro post, only if the location is public."
+msgstr ""
+
+#: blocks/location/block.json
+msgctxt "block keyword"
+msgid "geo"
+msgstr ""

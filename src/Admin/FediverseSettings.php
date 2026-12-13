@@ -1,0 +1,191 @@
+<?php
+/**
+ * Section "Fediverse" on Settings → Microblog.
+ *
+ * Only if the ActivityPub plugin is active on this site; without it the
+ * section does not exist. Shows whether ActivityPub federates micro posts
+ * (decided by the post types selected in the ActivityPub settings) and the
+ * option to hold back the federation while images still contain location
+ * data. Hooks into hej_micro/settings/sections.
+ *
+ * @package hej-microblog
+ * @since   0.6.0
+ */
+
+declare(strict_types=1);
+
+namespace HejChris\Microblog\Admin;
+
+use HejChris\Microblog\Fediverse\ActivityPub;
+use HejChris\Microblog\Options;
+use HejChris\Microblog\PostType;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Fediverse settings.
+ *
+ * @since 0.6.0
+ */
+final class FediverseSettings {
+
+	/**
+	 * ID of the section.
+	 *
+	 * @since 0.6.0
+	 * @var string
+	 */
+	private const string SECTION = 'hej_micro_fediverse';
+
+	/**
+	 * ID of the checkbox.
+	 *
+	 * @since 0.6.0
+	 * @var string
+	 */
+	private const string FIELD_ID = 'hej-micro-hold-federation';
+
+	/**
+	 * Registers the hooks.
+	 *
+	 * @since 0.6.0
+	 *
+	 * @return void
+	 */
+	public static function register(): void {
+		add_action( 'hej_micro/settings/sections', array( self::class, 'add_section' ), 25, 2 );
+	}
+
+	/**
+	 * Registers the setting, the section and its fields (only with ActivityPub).
+	 *
+	 * @since 0.6.0
+	 *
+	 * @param string $page  Page slug.
+	 * @param string $group Option group.
+	 * @return void
+	 */
+	public static function add_section( $page, $group ): void {
+		if ( ! ActivityPub::is_active() ) {
+			return;
+		}
+
+		register_setting(
+			(string) $group,
+			Options::HOLD_FEDERATION,
+			array(
+				'type'              => 'boolean',
+				'default'           => true,
+				'sanitize_callback' => 'rest_sanitize_boolean',
+				'show_in_rest'      => false,
+			)
+		);
+
+		add_settings_section( self::SECTION, __( 'Fediverse', 'hej-microblog' ), array( self::class, 'render_intro' ), (string) $page );
+		add_settings_field(
+			'hej_micro_activitypub_status',
+			__( 'ActivityPub', 'hej-microblog' ),
+			array( self::class, 'render_status' ),
+			(string) $page,
+			self::SECTION
+		);
+		add_settings_field(
+			Options::HOLD_FEDERATION,
+			__( 'Location data', 'hej-microblog' ),
+			array( self::class, 'render_hold' ),
+			(string) $page,
+			self::SECTION,
+			array( 'label_for' => self::FIELD_ID )
+		);
+	}
+
+	/**
+	 * Renders the introduction of the section.
+	 *
+	 * @since 0.6.0
+	 *
+	 * @return void
+	 */
+	public static function render_intro(): void {
+		printf(
+			'<p>%s</p>',
+			esc_html__( 'If the ActivityPub plugin federates micro posts, they are published as notes in the Fediverse (e.g. Mastodon), without title, with their images as attachments. Whether micro posts are federated is decided by the supported post types in the ActivityPub settings of this site.', 'hej-microblog' )
+		);
+	}
+
+	/**
+	 * Renders the status of ActivityPub.
+	 *
+	 * @since 0.6.0
+	 *
+	 * @return void
+	 */
+	public static function render_status(): void {
+		if ( ! ActivityPub::is_active() ) {
+			return;
+		}
+
+		if ( ! ActivityPub::supports_micro() ) {
+			$type  = get_post_type_object( PostType::NAME );
+			$label = null !== $type ? (string) $type->labels->name : PostType::NAME;
+
+			printf(
+				'<div class="notice notice-info inline"><p>%1$s <a href="%2$s">%3$s</a></p></div>',
+				esc_html(
+					sprintf(
+						/* translators: %s: name of the post type, e.g. "Micro posts". */
+						__( 'Micro posts are not federated. To federate them, select "%s" under "Supported post types" in the ActivityPub settings.', 'hej-microblog' ),
+						$label
+					)
+				),
+				esc_url( ActivityPub::settings_url() ),
+				esc_html__( 'ActivityPub settings', 'hej-microblog' )
+			);
+			return;
+		}
+
+		$max = ActivityPub::max_attachments( 0 );
+
+		printf(
+			'<p>%1$s</p><p class="description">%2$s</p><p><a href="%3$s">%4$s</a></p>',
+			esc_html__( 'Micro posts are federated.', 'hej-microblog' ),
+			esc_html(
+				sprintf(
+					/* translators: 1: version of the ActivityPub plugin, 2: maximum number of media attachments. */
+					_n(
+						'ActivityPub %1$s sends at most %2$d image per post as attachment (Mastodon shows up to 4).',
+						'ActivityPub %1$s sends at most %2$d images per post as attachments (Mastodon shows up to 4).',
+						$max,
+						'hej-microblog'
+					),
+					ActivityPub::version(),
+					$max
+				)
+			),
+			esc_url( ActivityPub::settings_url() ),
+			esc_html__( 'ActivityPub settings', 'hej-microblog' )
+		);
+	}
+
+	/**
+	 * Renders the checkbox "Hold back federation".
+	 *
+	 * @since 0.6.0
+	 *
+	 * @return void
+	 */
+	public static function render_hold(): void {
+		printf(
+			'<label><input name="%1$s" id="%2$s" type="checkbox" value="1" aria-describedby="%2$s-description" %3$s /> %4$s</label>',
+			esc_attr( Options::HOLD_FEDERATION ),
+			esc_attr( self::FIELD_ID ),
+			checked( Options::hold_federation(), true, false ),
+			esc_html__( 'Do not federate micro posts while location data could not be removed from an image', 'hej-microblog' )
+		);
+		printf(
+			'<p class="description" id="%1$s-description">%2$s</p>',
+			esc_attr( self::FIELD_ID ),
+			esc_html__( 'Applies to images whose check failed or is not finished. The editor shows a notice. After the location data is removed, the micro post is federated with the next save.', 'hej-microblog' )
+		);
+	}
+}

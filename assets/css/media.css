@@ -1,0 +1,52 @@
+/**
+ * HEJ Microblog – location data status in the media library.
+ *
+ * Only admin colors, nothing of the theme.
+ *
+ * @package hej-microblog
+ */
+
+.hej-micro-gps {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+}
+
+.hej-micro-gps__status::before {
+	content: "";
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-inline-end: 6px;
+	border-radius: 50%;
+	background: #a7aaad;
+	vertical-align: middle;
+}
+
+.hej-micro-gps--removed .hej-micro-gps__status::before,
+.hej-micro-gps--none .hej-micro-gps__status::before {
+	background: #00a32a;
+}
+
+.hej-micro-gps--pending .hej-micro-gps__status::before {
+	background: #dba617;
+}
+
+.hej-micro-gps--failed .hej-micro-gps__status {
+	color: #d63638;
+	font-weight: 600;
+}
+
+.hej-micro-gps--failed .hej-micro-gps__status::before {
+	background: #d63638;
+}
+
+.hej-micro-gps__reason {
+	color: #50575e;
+	font-size: 12px;
+}
+
+.compat-field-hej_micro_gps .hej-micro-gps {
+	padding-top: 6px;
+}

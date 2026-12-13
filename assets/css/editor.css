@@ -1,0 +1,252 @@
+/**
+ * HEJ Microblog – editor of micro posts: format bar above the canvas,
+ * location data status of the images, location of the post, Fediverse and
+ * alternative text notices (sidebar, check before publishing).
+ *
+ * Loaded only in the editor of hej_micro (see src/Editor/Editor.php). Uses
+ * the colors and variables of the WordPress admin, nothing of the theme.
+ *
+ * @package hej-microblog
+ */
+
+.hej-micro-format-bar-host {
+	flex: 0 0 auto;
+	position: relative;
+	z-index: 1;
+	background: var(--wp-components-color-background, #fff);
+	color: var(--wp-components-color-foreground, #1e1e1e);
+	border-bottom: 1px solid var(--wp-components-color-gray-300, #ddd);
+}
+
+.hej-micro-format-bar {
+	display: flex;
+	gap: 8px;
+	box-sizing: border-box;
+	width: 100%;
+	padding: 8px 16px;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-snap-type: x proximity;
+	scroll-padding-inline: 16px;
+	scrollbar-width: none;
+	-webkit-overflow-scrolling: touch;
+}
+
+/* No visible scrollbar; swiping, trackpad and Shift + wheel still scroll. */
+.hej-micro-format-bar::-webkit-scrollbar {
+	display: none;
+}
+
+/*
+ * Centered while the chips fit; if they overflow, the auto margins become 0,
+ * so the row starts at the left edge and nothing is cut off.
+ */
+.hej-micro-format-bar > :first-child {
+	margin-inline-start: auto;
+}
+
+.hej-micro-format-bar > :last-child {
+	margin-inline-end: auto;
+}
+
+.hej-micro-format-bar__chip {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	box-sizing: border-box;
+	min-width: 44px;
+	min-height: 44px;
+	margin-block: 0;
+	padding: 0 14px;
+	border: 1px solid var(--wp-components-color-gray-400, #ccc);
+	border-radius: 22px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: 13px;
+	line-height: 1;
+	white-space: nowrap;
+	cursor: pointer;
+	scroll-snap-align: start;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.hej-micro-format-bar__chip:hover {
+	border-color: var(--wp-admin-theme-color, #3858e9);
+	color: var(--wp-admin-theme-color, #3858e9);
+}
+
+.hej-micro-format-bar__chip:focus-visible {
+	outline: 2px solid var(--wp-admin-theme-color, #3858e9);
+	outline-offset: 2px;
+}
+
+.hej-micro-format-bar__chip[aria-pressed="true"] {
+	border-color: var(--wp-admin-theme-color, #3858e9);
+	background: var(--wp-admin-theme-color, #3858e9);
+	color: var(--wp-components-color-accent-inverted, #fff);
+}
+
+.hej-micro-format-bar__icon {
+	display: inline-flex;
+	flex: 0 0 auto;
+	width: 20px;
+	height: 20px;
+}
+
+.hej-micro-format-bar__icon svg {
+	width: 100%;
+	height: 100%;
+}
+
+/* Narrow viewports: only the active chip shows its label. */
+@media (max-width: 599px) {
+	.hej-micro-format-bar {
+		padding: 6px 12px;
+		scroll-padding-inline: 12px;
+	}
+
+	.hej-micro-format-bar__chip[aria-pressed="false"] {
+		width: 44px;
+		padding: 0;
+	}
+
+	.hej-micro-format-bar__chip[aria-pressed="false"] .hej-micro-format-bar__label {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		clip-path: inset(50%);
+		white-space: nowrap;
+		border: 0;
+	}
+}
+
+/* Windows high contrast: keep the active chip visible. */
+@media (forced-colors: active) {
+	.hej-micro-format-bar__chip[aria-pressed="true"] {
+		border-width: 3px;
+		forced-color-adjust: none;
+		background: Highlight;
+		color: HighlightText;
+	}
+}
+
+/* Location data of the images (sidebar "Microblog", check before publishing). */
+.hej-micro-gps-panel {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+.hej-micro-gps-panel__title {
+	margin: 0;
+	font-size: 11px;
+	font-weight: 500;
+	text-transform: uppercase;
+}
+
+.hej-micro-gps-panel .components-notice,
+.hej-micro-gps-prepublish .components-notice {
+	margin: 0 0 8px;
+}
+
+.hej-micro-gps-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.hej-micro-gps-list .hej-micro-gps {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin: 0;
+}
+
+.hej-micro-gps__file {
+	overflow-wrap: anywhere;
+	font-weight: 500;
+}
+
+.hej-micro-gps__status::before {
+	content: "";
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-inline-end: 6px;
+	border-radius: 50%;
+	background: var(--wp-components-color-gray-400, #ccc);
+	vertical-align: middle;
+}
+
+.hej-micro-gps--removed .hej-micro-gps__status::before,
+.hej-micro-gps--none .hej-micro-gps__status::before {
+	background: #00a32a;
+}
+
+.hej-micro-gps--pending .hej-micro-gps__status::before {
+	background: #dba617;
+}
+
+.hej-micro-gps--failed .hej-micro-gps__status {
+	color: #cc1818;
+	font-weight: 500;
+}
+
+.hej-micro-gps--failed .hej-micro-gps__status::before {
+	background: #cc1818;
+}
+
+.hej-micro-gps__reason {
+	color: var(--wp-components-color-gray-700, #757575);
+	font-size: 12px;
+}
+
+.hej-micro-gps__action {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+	margin-top: 4px;
+}
+
+.hej-micro-gps__action .components-button {
+	min-height: 44px;
+}
+
+/* Location of the post, Fediverse and alternative text (sidebar "Microblog"). */
+.hej-micro-location__current {
+	margin: 0;
+	overflow-wrap: anywhere;
+	font-weight: 500;
+}
+
+.hej-micro-location__source,
+.hej-micro-location__message,
+.hej-micro-alt__help {
+	margin: 0;
+	color: var(--wp-components-color-gray-700, #757575);
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+
+.hej-micro-location .components-button {
+	align-self: flex-start;
+	min-height: 44px;
+}
+
+.hej-micro-fediverse-prepublish .components-notice,
+.hej-micro-alt-prepublish .components-notice,
+.hej-micro-location .components-notice {
+	margin: 0 0 8px;
+}

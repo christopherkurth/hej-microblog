@@ -1,0 +1,42 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "hej-micro/format-nav",
+	"title": "Micro post formats navigation",
+	"category": "hej-micro",
+	"description": "Links to the archives of the post formats of the microblog; the current format is highlighted.",
+	"keywords": [ "microblog", "navigation" ],
+	"textdomain": "hej-microblog",
+	"attributes": {
+		"showAll": {
+			"type": "boolean",
+			"default": true
+		},
+		"onlyWithPosts": {
+			"type": "boolean",
+			"default": false
+		},
+		"showIcons": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"color": {
+			"text": true,
+			"background": true,
+			"link": true
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"editorScript": "hej-micro-blocks",
+	"style": "hej-micro-frontend"
+}

@@ -1,0 +1,53 @@
+<!-- wp:template-part {"slug":"header"} /-->
+
+<!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} -->
+<main class="wp-block-group">
+	<!-- wp:group {"className":"h-feed hej-micro-feed","layout":{"type":"constrained"}} -->
+	<div class="wp-block-group h-feed hej-micro-feed">
+		<!-- wp:query-title {"type":"archive","className":"p-name"} /-->
+
+		<!-- wp:hej-micro/format-nav {"fontSize":"small"} /-->
+
+		<!-- wp:query {"queryId":0,"query":{"perPage":10,"pages":0,"offset":0,"postType":"hej_micro","order":"desc","orderBy":"date","inherit":true}} -->
+		<div class="wp-block-query">
+			<!-- wp:post-template -->
+				<!-- wp:group {"tagName":"article","className":"h-entry hej-micro-entry","layout":{"type":"constrained"}} -->
+				<article class="wp-block-group h-entry hej-micro-entry">
+					<!-- wp:group {"className":"hej-micro-entry__meta","fontSize":"small","layout":{"type":"flex","flexWrap":"wrap"}} -->
+					<div class="wp-block-group hej-micro-entry__meta has-small-font-size">
+						<!-- wp:hej-micro/format /-->
+
+						<!-- wp:post-date {"isLink":true} /-->
+					</div>
+					<!-- /wp:group -->
+
+					<!-- wp:post-content {"className":"e-content","layout":{"type":"constrained"}} /-->
+
+					<!-- wp:hej-micro/location {"fontSize":"small"} /-->
+
+					<!-- wp:hej-micro/comments-link {"showIcon":true,"fontSize":"small"} /-->
+				</article>
+				<!-- /wp:group -->
+			<!-- /wp:post-template -->
+
+			<!-- wp:query-pagination {"layout":{"type":"flex","justifyContent":"space-between"}} -->
+				<!-- wp:query-pagination-previous /-->
+
+				<!-- wp:query-pagination-numbers /-->
+
+				<!-- wp:query-pagination-next /-->
+			<!-- /wp:query-pagination -->
+
+			<!-- wp:query-no-results -->
+				<!-- wp:paragraph -->
+				<p>{{no_results}}</p>
+				<!-- /wp:paragraph -->
+			<!-- /wp:query-no-results -->
+		</div>
+		<!-- /wp:query -->
+	</div>
+	<!-- /wp:group -->
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer"} /-->

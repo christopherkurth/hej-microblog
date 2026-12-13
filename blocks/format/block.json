@@ -1,0 +1,40 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "hej-micro/format",
+	"title": "Micro post format",
+	"category": "hej-micro",
+	"description": "Shows the post format of the micro post with icon and label, optionally linked to the format archive.",
+	"keywords": [ "microblog", "post format" ],
+	"textdomain": "hej-microblog",
+	"usesContext": [ "postId", "postType" ],
+	"attributes": {
+		"display": {
+			"type": "string",
+			"enum": [ "icon-label", "icon", "label" ],
+			"default": "icon-label"
+		},
+		"isLink": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"color": {
+			"text": true,
+			"background": true,
+			"link": true
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"editorScript": "hej-micro-blocks",
+	"style": "hej-micro-frontend"
+}

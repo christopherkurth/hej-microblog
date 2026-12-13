@@ -1,0 +1,165 @@
+# Changelog
+
+All notable changes to HEJ Microblog.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+Versions 0.x were internal development versions. 1.0.0-beta.1 is the first public release; versions with a suffix (`-beta.N`, `-rc.N`) are pre-releases.
+
+## [1.0.0-beta.1] – 2026-12-13
+
+Tested with: WordPress 7.2 · MSLS 3.1.1 · Bricks 2.5 · PHP 8.4
+
+First public release. It contains everything built in the development versions 0.1.0–0.6.1 (details in their sections of CHANGELOG.md):
+
+- **Post type and URLs (0.1.0):** micro posts without a title (`hej_micro`), timestamp permalinks (locked after publishing), fallback titles, archives and feeds per post format, URL base in the permalink settings, settings page per site, uninstall routine
+- **Editor (0.2.0):** a calm block editor with seven blocks, templates per format, format bar above the canvas, sidebar panel "Microblog", no patterns, block directory or Openverse
+- **Photos (0.3.0):** location data (GPS in EXIF/XMP, place names in XMP/IPTC) is removed from every file of the images of micro posts, in place and without re-encoding (JPEG, HEIC/HEIF, AVIF, WebP, PNG), stored privately before; camera data is kept and completed; status in the editor, the media library, the REST API and WP-CLI
+- **Output (0.4.0):** camera data line, gallery slider, blocks for format, camera data, location and format navigation, block theme templates, Bricks condition, dynamic tags and format attributes
+- **Feeds and search engines (0.5.0):** optional main feed, full content in feeds, indexing per format and post, SEOPress integration, social images with optional Image Socialiser, sitemaps
+- **Location, Fediverse, comments (0.6.0, 0.6.1):** location from a photo in the Geodata fields, optional federation with the ActivityPub plugin (Note without title, images as attachments, held back while location data remains), comments with microformats, comments link block and tags, format column and filter in the admin list
+
+### Added
+
+- Plugin headers for updates through Git Updater (`Update URI`, `GitHub Plugin URI`, `Primary Branch: main`, `Release Asset: true`) and the filter `gu_override_dot_org`, so updates keep coming from GitHub even if a plugin with the same slug appears on wordpress.org
+- Pre-release updates: while the installed version is a pre-release, the plugin turns on the Git Updater filter `gu_dev_release_asset` for itself, so a beta follows the next beta, release candidate or stable release; filter `hej_micro/prerelease_updates`
+- readme: status, stability promise until 1.0.0, requirements, installation, updates (also for betas)
+
+## [0.6.1] – 2026-12-13
+
+Tested with: WordPress 7.2 · MSLS 3.1.1 · Bricks 2.5 · PHP 8.4
+
+### Added
+
+- Block "Micro post comments link" (`hej-micro/comments-link`): link to the comments with the same label and target as the Bricks tags `{micro_comments_label}` and `{micro_comments_url}` ("Write a comment" → `#respond`, "1 comment" / "3 comments" → `#comments`), nothing if comments are closed and there are none. Optional speech bubble icon (`showIcon`, Tabler Icons `message`, MIT), editor preview with `ServerSideRender`
+- The block theme archive template shows the comments link below the content of each entry
+
+## [0.6.0] – 2026-12-12
+
+Tested with: WordPress 7.2 · MSLS 3.1.1 · Bricks 2.5 · PHP 8.4
+
+### Added
+
+- Location of a micro post in the editor sidebar "Microblog": current location, "Show location publicly" and "Remove location". The Geodata fields `geo_latitude`, `geo_longitude`, `geo_address` and `geo_public` are registered for micro posts unless another plugin registered them, sanitized, editable with `edit_post` and in the REST API only in the context `edit`. Filter `hej_micro/location_ui` hides the panel
+- "Use location from photo": copies the stored location of an image used in the micro post into the Geodata fields, address from the place of the photo (e.g. "Jena, Thüringen, Deutschland"), always private first. With several images a selection with file and place name, no map and no coordinates. REST `POST hej-micro/v1/posts/<id>/location-from-image` (`edit_post` for post and image, the image must be used in the post); filters `hej_micro/location_address`, `hej_micro/location_from_image` (`false` lets a location plugin take over), action `hej_micro/location_from_image_saved`. The image status endpoint returns `has_coordinates` and `place_label` for the selection, never coordinates
+- Optional federation with the ActivityPub plugin (tested with 9.5.0): HEJ Microblog works fully without it. Whether micro posts are federated is decided only by the supported post types in the ActivityPub settings (no automatic support; filter `hej_micro/activitypub_support`, default `false`); all ActivityPub filters act only while micro posts are selected there. Federated micro posts are sent as `Note` without `name`, `summary` and title. Render context `federation` (syndication: no slider, no camera data line, no location in the text, no empty paragraphs) wherever ActivityPub transforms a post, also in REST requests of the editor and in the outbox cron
+- Images attached by ActivityPub are removed from the federated text, captions stay as paragraphs; images beyond the maximum number of attachments stay in the text (filter `hej_micro/activitypub_dedupe_images`). EXIF data of the attachments only if camera data is shown for the micro post
+- Location sent to the Fediverse as `Place` only if `geo_public` is on (ActivityPub alone also sends it without `geo_public`); filter `hej_micro/activitypub_location`
+- Option "Do not federate micro posts while location data could not be removed from an image" (`hej_micro_hold_federation_on_gps_failure`, on by default, new section "Fediverse", only while ActivityPub is active, with its status and a notice with a link to the ActivityPub settings while micro posts are not selected there): micro posts with images in status `failed`, `pending` or not checked are not federated (filter `hej_micro/hold_federation`, function `hej_micro_is_federation_held()`); notice in the editor sidebar and before publishing
+- Editor notices: "Only the first N images are shown in the Fediverse." when a micro post has more images than ActivityPub sends (only while micro posts are federated; without ActivityPub the editor configuration has no ActivityPub part), and a warning for images whose alternative text is empty or looks like a file name (independent of ActivityPub; filter `hej_micro/alt_filename_patterns`)
+- Comments in the block theme single template: `core/comments` with title, list, pagination and form, microformats `h-cite p-comment`, `p-author h-card`, `dt-published`/`u-url` on the comment date, `e-content`; the block "Fediverse reactions" of ActivityPub exactly once while micro posts are federated (filter `hej_micro/template_reactions`; the copy ActivityPub adds through block hooks is removed from this template). No comments in the archive template
+- Admin list of micro posts: column "Format" before the title (icon and label from the format labels, "Standard" without format, linked to the list of that format; icon only on small screens) and the filter "All formats" with "Standard" and all available formats instead of the core drop-down (core query var `post_format`, "Standard" = no format term, kept on pagination and search, combinable with the status views; format terms of all rows in one query)
+- Icon for "Standard" (Tabler Icons `article`)
+- Bricks dynamic tags `{micro_comments_url}` (`#comments`, `#respond` without comments) and `{micro_comments_label}` ("Write a comment", "1 comment", "n comments"; filter `hej_micro/comments_label`), functions `hej_micro_get_comments_url()` and `hej_micro_get_comments_label()`
+
+### Changed
+
+- Editor previews in the REST API stay in the context `single`, but every transformation by ActivityPub uses `federation`, also when the Bricks preview correction is active
+- The removed location data of photos (`_hej_micro_gps`) is only used to fill the Geodata fields with "Use location from photo"; it is still never output
+
+### Fixed
+
+- The editor script did not run: `sprintf` was declared twice (SyntaxError), so the format bar, the sidebar panel and the location data status were missing in the editor
+
+## [0.5.0] – 2026-12-12
+
+Tested with: WordPress 7.2 · MSLS 3.1.1 · Bricks 2.5 · PHP 8.4
+
+### Added
+
+- Option "Include micro posts in the main feed" (`hej_micro_in_main_feed`, off by default, section "Feeds"): micro posts appear in `/feed/` and its variants in addition to posts; category, tag, author, date, search and comment feeds stay unchanged (filter `hej_micro/main_feed_post_types`). `/micro/feed/` and `/micro/<format>/feed/` always exist
+- Feed output of micro posts: always the full content (also with "For each post in a feed, include: Excerpt"), galleries as a plain sequence of images with their captions, no slider markup or controls, no camera data line, no location, no empty paragraphs; empty item title by default (filter `hej_micro/feed_title`, e.g. for the fallback title)
+- Render context "feed" next to "single" and "list"; syndication contexts get plain markup (`Display::is_syndication()`, filters `hej_micro/contexts` and `hej_micro/syndication_contexts` for later contexts such as federation)
+- Indexing: defaults per post format including "without format" (`hej_micro_robots`, default noindex everywhere) and for the microblog and format archives (`hej_micro_robots_archive`, default index), section "Search engines"; per micro post "Indexing: Default / Index / Noindex" in the editor sidebar (meta `_hej_micro_robots`). Central resolution `Seo\Robots::is_indexable()` with the filter `hej_micro/indexable` and the function `hej_micro_is_indexable()`, archives with `hej_micro/archive_indexable`. Noindex is always "noindex, follow"
+- Robots output via `wp_robots` without an SEO plugin; with SEOPress the result is passed to SEOPress (one robots tag), its checkbox "noindex" of a post also applies; with other SEO plugins nothing is output (filter `hej_micro/seo_mode`)
+- SEOPress: fallback title instead of an empty title or only the site name (a title set in the post wins), meta description from the text of the micro post if it has none (filters `hej_micro/meta_description`, `hej_micro/meta_description_length`), first image of the micro post with dimensions and alt text for `og:image` and `twitter:image` (see "Social image")
+- Option "Social image" (`hej_micro_social_image`, section "Search engines"): "First image, then Image Socialiser" (default), "First image" or "Image Socialiser". An image set in the post in SEOPress always wins, then an image chosen in the post in Image Socialiser. Central decision `Seo\SocialImage::source()` (filter `hej_micro/social_image_source`)
+- Optional integration of Image Socialiser (Simon Kraft): detected by `IMAGE_SOCIALISER_VERSION`, used only if micro posts are enabled there and it outputs through SEOPress (filter `hej_micro/image_socialiser_available`). Its image is dropped through `image_socialiser_resolved_image` for micro posts that use another source; the SEOPress value is captured at the lowest and decided at the highest priority, so the result does not depend on the load order and `og:image`/`twitter:image` appear once. Card text: on save, the fallback title is written to its title field `_image_socialiser_title` (only if empty or still our last value, remembered in `_hej_micro_is_title`; also after the REST API wrote the meta; filter `hej_micro/image_socialiser_sync_title`), so its hash and editor preview follow text changes; `image_socialiser_binding_text` stays as a fallback for an empty field; WP-CLI `wp hej-micro image-socialiser sync-titles [--dry-run]` for existing micro posts; uninstall with "remove all content" deletes `_hej_micro_is_title` and `_image_socialiser_title` where it still holds that value. Without Image Socialiser the options that need it are disabled with a notice; notices also appear if micro posts are not enabled there
+- Notices on the settings page and in the editor sidebar that the values are passed to SEOPress, and where SEOPress settings for micro posts contradict them (post type noindex, archive noindex, site-wide noindex, sitemap)
+- Sitemaps list only indexable micro posts: core sitemap (`wp_sitemaps_posts_query_args`, the post type is removed if none is indexable) and SEOPress sitemap (same selection, post type removed from the index if none is indexable); selected in the database with `tax_query`/`meta_query` (filter `hej_micro/sitemap_query_args`)
+
+## [0.4.0] – 2026-12-12
+
+Tested with: WordPress 7.2 · MSLS 3.1.1 · Bricks 2.5 · PHP 8.4
+
+### Added
+
+- Camera data line below images and gallery images of micro posts (camera, lens, focal length with 35 mm equivalent for small sensors, aperture, shutter speed, ISO), only if camera data is shown for the post; translatable formatting with the filters `hej_micro/camera_data_parts`, `hej_micro/camera_data_separator` and `hej_micro/auto_camera_data`
+- Gallery slider for gallery blocks of micro posts: scroll snap without JavaScript, previous/next buttons, dots, counter, arrow keys and a live region from a small script; carousel semantics, no autoplay, reduced motion; aspect ratio from the first image (`--hej-micro-slider-aspect-ratio`, filter `hej_micro/gallery_slider_aspect_ratio`), filter `hej_micro/gallery_slider`, CSS variables and stable classes
+- Blocks `hej-micro/format`, `hej-micro/camera-data`, `hej-micro/location` and `hej-micro/format-nav` (category "Microblog")
+- Block theme templates "Single micro post" and "Micro post archive" (also for the format archives) with microformats2 (`h-feed`, `h-entry`, `p-name`, `e-content`, `dt-published`, `u-url`, `u-photo`); the theme can override them
+- Archive titles "Micro posts" and "Micro posts: <format>" (filter `hej_micro/archive_title`)
+- Bricks: condition "Microblog → Post format" and the dynamic tags `{micro_format}`, `{micro_format_label}`, `{micro_format_icon}`, `{micro_format_url}`, `{micro_title}`, `{micro_camera}`, `{micro_camera_body}`, `{micro_camera_lens}`, `{micro_camera_exposure}`, `{micro_location}`, also inside query loops
+- Public location from the WordPress Geodata fields, only if `geo_public` is true (filters `hej_micro/location_public`, `hej_micro/location`)
+- Functions `hej_micro_get_format()`, `hej_micro_get_format_url()`, `hej_micro_get_camera_data()`, `hej_micro_get_location()`
+- Frontend styles and the slider script load only where they are needed
+- Camera data and location (automatic camera line, blocks "Camera data" and "Location", Bricks tags `{micro_camera*}` and `{micro_location}`) only on the page of the micro post; in archives and loops only with the new option "Show camera data and location in lists and archives" (`hej_micro_details_in_lists`, off by default). Function `hej_micro_show_details()`, filters `hej_micro/show_details` and `hej_micro/details_context`; the Bricks builder preview follows the template type
+- Empty paragraph blocks of micro posts (only whitespace, `&nbsp;` or `<br>`) are not rendered; the stored content stays unchanged
+- `format-<slug>` and `data-micro-format` on the entry of the templates and on the gallery slider; `{micro_format}` returns `standard` without a format
+- Bricks: `format-<slug>` and `data-micro-format` added automatically to the root of query loops over micro posts (per loop item) and to "Post Content" rendering a micro post; existing classes and attributes are kept; filter `hej_micro/bricks_format_attributes`
+
+### Fixed
+
+- Format archives (`/micro/<format>/`) listed regular posts with the same format as well and were not treated as the micro post archive
+
+## [0.3.0] – 2026-12-12
+
+Tested with: WordPress 7.2 · MSLS 3.1.1 · Bricks 2.5 · PHP 8.4
+
+### Added
+
+- Location data is removed from the images of micro posts (uploaded to a micro post, or used in one when it is saved): GPS in EXIF and XMP and place names in XMP and IPTC-IIM, from the uploaded file, "-scaled", every size, the kept original (also HEIC) and embedded images. The image is never re-encoded: the metadata blocks are changed in place with the same length, camera and exposure data, orientation and color profile stay
+- Formats: JPEG, HEIC/HEIF, AVIF, WebP and PNG; built-in cleaner without external libraries (`src/Gps/`)
+- Safe replacement: a cleaned file is checked (structure, no location data, camera data unchanged), written to a temporary file, read back and decoded before it replaces the original; afterwards every file is read again. Uploads are never blocked; problems give the status "failed"
+- Location data is read before removal and stored privately in the attachment meta `_hej_micro_gps` (decimal coordinates, altitude, direction, GPS time, place), not in the REST API; status in `_hej_micro_gps_status` (`none`, `pending`, `removed`, `failed`) and `_hej_micro_gps_report`
+- Camera data in `image_meta`: make, lens make and model, exposure compensation, 35 mm focal length; all camera fields for HEIC
+- Editor: list of the images with their status in the sidebar panel "Microblog", warning and "Remove location data again" for failed images, check before publishing with a hint that federation can start right away
+- Media library: column and attachment details field "Location data" with "Remove location data again"
+- REST endpoints `hej-micro/v1/images` (status, strip; `edit_post` per image, no coordinates in responses)
+- WP-CLI: `wp hej-micro gps status|strip|inspect`
+- Section "System status" on Settings → Microblog with notices on micro post screens, the media library and the settings page if a requirement is missing; check on activation
+- Function `hej_micro_get_attachment_gps()` with filter `hej_micro/attachment_gps`, function `hej_micro_get_gps_status()`, action `hej_micro/gps_removed`, filter `hej_micro/system_status`
+
+### Changed
+
+- Uninstall with "Also remove all content" also deletes the stored location data of all images
+
+## [0.2.0] – 2026-12-12
+
+Tested with: WordPress 7.2 · MSLS 3.1.1 · Bricks 2.5 · PHP 8.4
+
+### Added
+
+- Calm block editor for micro posts: only paragraph, image, gallery, embed, quote, audio and video (filter `hej_micro/allowed_blocks`), no block patterns, no block directory, no Openverse, no panels for excerpt, page attributes, template, featured image and permalink
+- Templates per post format with a locked main block (filter `hej_micro/format_templates`); new micros start with the format "status" and the placeholder "What’s happening?"
+- Format switch: empty or untouched content gets the new template; real content is kept, the main blocks of the previous template are unlocked and a notice offers "Insert template"
+- Format bar above the editor canvas, over its full width: one chip per format (icon and label, active format highlighted, `aria-pressed`), swipeable on phones; it sets the same format as the sidebar selection, so templates, notice and unlocking apply the same way
+- Labels and icons of the post formats in one place (class `Formats`, filters `hej_micro/format_labels` and `hej_micro/format_icons`); icons from Tabler Icons (MIT), see `assets/icons/NOTICE.md`
+- Sidebar panel "Microblog" with "Show camera data" (Default / Show / Hide, meta `_hej_micro_show_exif`) and the extension slot `window.hejMicro.editor.SidebarFill`
+- Section "Display" on Settings → Microblog with "Show camera data by default" (option `hej_micro_show_exif`, off by default)
+- Function `hej_micro_show_exif( $post )` and filter `hej_micro/show_exif`
+- Asset URLs derived from the plugin folder (works as a plugin and bundled inside a theme); translations of the editor script as JSON files
+- "Micro post" right after "Post" in the "+ New" menu of the admin bar, other items keep their order (filter `hej_micro/admin_bar_after`)
+- The "Patterns" toolbar button of Ollie Pro is not loaded for micro posts (filter `hej_micro/editor_unloaded_blocks`)
+
+### Changed
+
+- Labels: "Micro post" / "Micro posts" instead of "Micro" / "Micros" (e.g. "Add new micro post", "All micro posts"); the menu stays "Microblog". Fallback title "Micro post from {date}, {time}"
+- Menu icon: `post` from `@wordpress/icons` (GPL-2.0-or-later) instead of the dashicon, painted in the admin color scheme
+- Format bar spans the full width of the editor; chips are centered and scroll from the left only if they do not fit, without a visible scrollbar
+
+## [0.1.0] – 2026-12-12
+
+Tested with: WordPress 7.2 · MSLS 3.1.1 · Bricks 2.5 · PHP 8.4
+
+### Added
+
+- Post type `hej_micro` without title: public, REST API, archive with feed, author, excerpt, comments, revisions, custom fields and post formats
+- All core post formats for micro posts; if the theme declares no post format support, the plugin adds it and removes the format selection from regular posts (filters `hej_micro/post_formats`, `hej_micro/restrict_post_formats_to_micro`)
+- Permalinks with the UNIX timestamp of the post date: scheduled posts follow the scheduled time, published posts keep their slug for good (meta `_hej_micro_slug_locked`), drafts are left alone
+- Display title from the first words of the content, otherwise "Micro from {date}, {time}", for the admin list and the document title; nothing is stored (filters `hej_micro/fallback_title`, `hej_micro/fallback_title_words`, function `hej_micro_get_fallback_title()`)
+- Field "Microblog base" on Settings → Permalinks (option `hej_micro_slug`, default `micro`)
+- Post format archives `/<base>/<format>/` with feeds and pagination
+- Settings page Settings → Microblog with the current URL base and the option to delete all content on uninstall; later sections hook into `hej_micro/settings/sections`
+- Rewrite rules are regenerated on activation, deactivation and once after a version or URL base change
+- Uninstall routine per site: removes all `hej_micro_*` options, and if enabled all micro posts with their meta and their images that are not used elsewhere

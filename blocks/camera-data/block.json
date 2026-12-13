@@ -1,0 +1,28 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "hej-micro/camera-data",
+	"title": "Micro post camera data",
+	"category": "hej-micro",
+	"description": "Shows the camera data of the first image of the micro post that has camera data, if showing camera data is turned on.",
+	"keywords": [ "microblog", "exif" ],
+	"textdomain": "hej-microblog",
+	"usesContext": [ "postId", "postType" ],
+	"supports": {
+		"html": false,
+		"color": {
+			"text": true,
+			"background": true
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"editorScript": "hej-micro-blocks",
+	"style": "hej-micro-frontend"
+}

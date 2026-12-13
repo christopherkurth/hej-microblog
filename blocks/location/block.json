@@ -1,0 +1,35 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "hej-micro/location",
+	"title": "Micro post location",
+	"category": "hej-micro",
+	"description": "Shows the place name or the coordinates of the micro post, only if the location is public.",
+	"keywords": [ "microblog", "geo" ],
+	"textdomain": "hej-microblog",
+	"usesContext": [ "postId", "postType" ],
+	"attributes": {
+		"display": {
+			"type": "string",
+			"enum": [ "auto", "address", "coordinates" ],
+			"default": "auto"
+		}
+	},
+	"supports": {
+		"html": false,
+		"color": {
+			"text": true,
+			"background": true
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"editorScript": "hej-micro-blocks",
+	"style": "hej-micro-frontend"
+}

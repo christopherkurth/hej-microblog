@@ -1,0 +1,54 @@
+/**
+ * HEJ Microblog – column "Format" in the admin list of micro posts.
+ *
+ * Only admin styles, nothing of the theme. On small screens only the icon
+ * is visible; the label stays the accessible name of the link.
+ *
+ * @package hej-microblog
+ */
+
+.fixed .column-hej_micro_format {
+	width: 8em;
+}
+
+.hej-micro-format-column {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375em;
+	min-height: 24px;
+	text-decoration: none;
+}
+
+.hej-micro-format-column__icon {
+	display: inline-flex;
+	flex: none;
+}
+
+.hej-micro-format-column__icon svg {
+	width: 20px;
+	height: 20px;
+}
+
+.hej-micro-format-column:hover .hej-micro-format-column__label,
+.hej-micro-format-column:focus .hej-micro-format-column__label {
+	text-decoration: underline;
+}
+
+@media screen and (max-width: 782px) {
+	.hej-micro-format-column {
+		min-width: 44px;
+		min-height: 44px;
+	}
+
+	.hej-micro-format-column__label {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+		border: 0;
+	}
+}
