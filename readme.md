@@ -105,6 +105,17 @@ wp plugin check "$PWD/dist/hej-microblog" --slug=hej-microblog   # Plugin Check 
 
 `.distignore` is the one rule for what ships (also what goes to SVN `trunk/`).
 
+### Tests
+
+```sh
+composer test              # without WordPress: location data removal (tests/standalone/gps-test.php), indexing rules (seo-test.php)
+composer test:playground   # with WordPress, in a throwaway WordPress Playground (tests/wordpress/run.sh)
+```
+
+The tests are plain PHP scripts that count their checks and exit with 1 on a failure; there is no test framework. `composer test` needs PHP with GD (exif and ImageMagick add checks if available) and runs in the `tests` job of `lint.yml`. The test images are generated at runtime with invented camera data, and the coordinates are drawn anew on every run.
+
+`composer test:playground` runs `tests/wordpress/render-test.php` with WP-CLI in two throwaway Playground sites (SQLite, plugin from the release folder): `core` (the plugin alone, English, Twenty Twenty-Five) and `integrations` (with SEOPress and ActivityPub from WordPress.org, German). `HEJ_TESTS_ONLY=core` runs one pass; logs go to `tests/output/wordpress/`. The render test refuses to run outside that Playground, so it never touches a site with real data. The checks for Bricks (commercial theme) and the real Image Socialiser (not on WordPress.org) are manual: a blueprint cannot install them, so the passes skip them.
+
 ### Screenshots
 
 `composer screenshots` (`bin/screenshots/run.sh`) makes `.wordpress-org/screenshot-1.png` … `-7.png` (1280 × 960, taken at 2× with Playwright/Chromium, shrunk with ImageMagick, optimised with pngquant to under 300 KB); the captions are under "Screenshots" in `readme.txt`, in the same order. Needs `npm ci`, ImageMagick, pngquant and exiftool (`brew install imagemagick pngquant exiftool`); the first run downloads WordPress and Twenty Twenty-Five for the Playground.

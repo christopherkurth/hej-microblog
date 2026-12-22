@@ -8,6 +8,10 @@ Versions 0.x were internal development versions. 1.0.0-beta.1 is the first publi
 
 ## [Unreleased]
 
+### Added
+
+- Test suite, taken over from the former theme module and adapted to the plugin: `composer test` (no WordPress: removal of location data from JPEG, PNG, WebP, HEIC and AVIF; indexing rules; also the new `tests` job in `lint.yml`) and `composer test:playground` (render tests with WP-CLI in throwaway WordPress Playground sites, with and without SEOPress and ActivityPub). All test data is invented; the tests are not part of the release
+
 ## [1.0.0-beta.2] – 2026-12-22
 
 Tested with: WordPress 7.2 · Bricks 2.5 · HEJ Location 1.0.1 · PHP 8.4
