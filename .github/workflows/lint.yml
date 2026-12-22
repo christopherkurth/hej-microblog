@@ -74,6 +74,34 @@ jobs:
       - name: Lint CSS
         run: npm run lint:css
 
+  tests:
+    name: Tests without WordPress (PHP 8.3)
+    runs-on: ubuntu-latest
+
+    steps:
+      # Same SHA-256 workaround as above: actions/checkout cannot fetch here.
+      - name: Checkout (SHA-256)
+        run: |
+          git init --object-format=sha256 "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch --depth=1 origin "${{ github.ref }}"
+          git checkout --detach FETCH_HEAD
+
+      # GD draws the test images, exif reads them back as an independent check.
+      # The tests need no Composer packages. The render tests with WordPress
+      # (composer test:playground) run locally in a WordPress Playground.
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gd, exif
+          coverage: none
+          tools: composer
+
+      - name: Tests (composer test)
+        run: composer test
+
   plugin-check:
     name: Plugin Check (release build)
     runs-on: ubuntu-latest
