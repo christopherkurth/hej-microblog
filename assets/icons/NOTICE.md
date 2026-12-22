@@ -29,4 +29,6 @@ The previous and next buttons of the gallery slider use the icons `chevron-left`
 
 ## Menu icon
 
-The admin menu icon of the post type is the icon `post` from [`@wordpress/icons`](https://github.com/WordPress/gutenberg/tree/trunk/packages/icons) (GPL-2.0-or-later, by the contributors of the Gutenberg project), in its fill-based variant. Newer versions of the package draw `post` with strokes; the admin menu only recolors `fill`, so the fill variant is used. It is embedded in `src/PostType.php` (`MENU_ICON_SVG`) and passed to WordPress as a base64 SVG data URI, so it follows the admin color scheme.
+The admin menu icon of the post type is part of HEJ Microblog (GPL-2.0-or-later, like the plugin): the plugin icon (`.wordpress-org/icon.svg`, a circle above two lines) redrawn on a 20 × 20 grid as a single path with one `fill` and no stroke. The admin menu (`svg-painter.js`) only recolors `fill`, so the icon follows the admin color scheme in its normal, hover and current states. It is embedded in `src/PostType.php` (`MENU_ICON_SVG`) and passed to WordPress as a base64 SVG data URI.
+
+Until 1.0.0-beta.1 the menu icon was `post` from [`@wordpress/icons`](https://github.com/WordPress/gutenberg/tree/trunk/packages/icons) (GPL-2.0-or-later); it is no longer used.
