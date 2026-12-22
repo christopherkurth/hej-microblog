@@ -201,6 +201,19 @@ $data    = (array) rest_do_request( $request )->get_data();
 hmm_same( 'failed', $data['status'] ?? null, 'REST strip: still failed' );
 hmm_same( $before, md5_file( $track_file ), 'REST strip: file untouched' );
 
+hmm_section( 'Video with coordinates no rule recognizes, motion photo metadata track' );
+// An ilst item whose index points to no key: only the search for ISO 6709 text finds it.
+$orphan  = mov_box( 'meta', mov_hdlr( 'mdta' ) . mov_full( 'keys', pack( 'N', 1 ) . pack( 'N', 8 + 24 ) . 'mdta' . 'com.apple.quicktime.make' ) . mov_box( 'ilst', mov_box( pack( 'N', 5 ), mov_data( 1, $iso ) ) ) );
+$residue = hmm_upload( 'hej-test-residue.mp4', mov_movie( $orphan ), $micro->ID );
+hmm_same( AttachmentMeta::STATUS_FAILED, AttachmentMeta::get_status( $residue ), 'status failed' );
+hmm_same( 'residual_location', AttachmentMeta::get_report( $residue )['reason'], 'reason residual_location' );
+hmm_check( str_contains( (string) file_get_contents( (string) get_attached_file( $residue ) ), $iso ), 'original kept unchanged' );
+$motion_meta = hmm_upload( 'hej-test-motion-meta.mp4', mov_movie_with_sample( array( mov_mett( 'application/motionphoto-image-meta' ) ), mp_metadata_sample(), mov_box( 'udta', mov_qt_text( "\xA9xyz", $iso ) ) ), $micro->ID );
+hmm_same( AttachmentMeta::STATUS_REMOVED, AttachmentMeta::get_status( $motion_meta ), 'motion photo metadata track: location removed' );
+foreach ( array( 'compressed_movie', 'residual_location', 'unexpected_error' ) as $reason ) {
+	hmm_check( '' !== AttachmentMeta::reason_message( $reason ) && 'Unknown error.' !== AttachmentMeta::reason_message( $reason ), "reason message {$reason}" );
+}
+
 hmm_section( 'Federation gate' );
 $held_post = hmm_post( hmm_video_block( $track ) );
 hmm_check( in_array( $track, FederationGate::unclean_images( $held_post ), true ), 'failed video is unclean' );

@@ -187,6 +187,85 @@ check( 'video' === FileProcessor::detect( mov_box( 'wide', '' ) . mov_box( 'mdat
 check( 'video' === FileProcessor::detect( mov_box( 'moov', mov_mvhd() ) ), 'legacy MOV without ftyp (moov first)' );
 check( '' === FileProcessor::detect( "\0\0\0\x08abcd" ), 'unknown first box is not a video' );
 
+section( 'ftyp without a known brand' );
+$pana = mov_movie( mov_box( 'udta', $xyz ), null, true, mov_ftyp( 'pana', array( 'pana' ) ) );
+check( '' === FileProcessor::detect( $pana ), 'brand pana alone is not detected as a video' );
+$path = "{$dir}/unknown-brand.mp4";
+file_put_contents( $path, $pana );
+$report = $processor->inspect( $path );
+check( 'video' === $report->format && $report->has_location() && array() === $report->errors, 'with moov: checked as a video (' . $report->format . ', ' . implode( ',', $report->errors ) . ')' );
+check( FileProcessor::inspect_bytes( $pana )->has_location(), 'with moov: inspect_bytes() agrees' );
+$result = $processor->strip( $path );
+check( '' === $result['error'] && $result['changed'] && ! $processor->inspect( $path )->has_location(), 'with moov: cleaned (' . $result['error'] . ')' );
+foreach ( array(
+	'no moov'              => mov_ftyp( 'pana', array( 'pana' ) ) . mov_mdat() . mov_box( 'udta', $xyz ),
+	'broken box after it'  => mov_ftyp( 'pana', array( 'pana' ) ) . pack( 'N', 4 ) . 'moov' . str_repeat( "\0", 64 ),
+	'pure audio (M4A)'     => mov_ftyp( 'M4A ', array( 'M4A ' ) ) . mov_mdat(),
+	'unknown format'       => "\0\0\0\x08abcd" . str_repeat( 'x', 64 ),
+) as $label => $bytes ) {
+	$path = "{$dir}/unsupported.bin";
+	file_put_contents( $path, $bytes );
+	$hash   = md5_file( $path );
+	$report = $processor->inspect( $path );
+	check( array( 'unsupported_format' ) === $report->errors && ! $report->has_location(), "{$label}: unsupported_format (" . implode( ',', $report->errors ) . ')' );
+	$result = $processor->strip( $path );
+	check( 'unsupported_format' === $result['error'] && ! $result['changed'] && md5_file( $path ) === $hash, "{$label}: strip fails, original untouched (" . $result['error'] . ')' );
+}
+
+// ---------------------------------------------------------------------------
+// ISO 6709 text: with and without fraction and altitude, D, DM and DMS.
+// ---------------------------------------------------------------------------
+
+section( 'ISO 6709 forms' );
+$forms = array(
+	// Text of the latitude part, of the longitude part, and their values.
+	'D'       => array( '+12', '-045', 12.0, -45.0 ),
+	'D.d'     => array( '+12.5', '-045.25', 12.5, -45.25 ),
+	'DM'      => array( '+1230', '-04530', 12.5, -45.5 ),
+	'DM.m'    => array( '+1230.6', '-04530.3', 12 + 30.6 / 60, -( 45 + 30.3 / 60 ) ),
+	'DMS'     => array( '+123036', '-0453018', 12 + 30 / 60 + 36 / 3600, -( 45 + 30 / 60 + 18 / 3600 ) ),
+	'DMS.s'   => array( '-123036.5', '+0453018.25', -( 12 + 30 / 60 + 36.5 / 3600 ), 45 + 30 / 60 + 18.25 / 3600 ),
+);
+$altitudes = array( '' => null, '+034.5' => 34.5, '-12' => -12.0 );
+foreach ( $forms as $lat_form => $lat_part ) {
+	foreach ( $forms as $lng_form => $lng_part ) {
+		foreach ( $altitudes as $alt_text => $alt ) {
+			$text = $lat_part[0] . $lng_part[1] . $alt_text . '/';
+			try {
+				$gps = Movie::iso6709( $text );
+			} catch ( \Throwable $e ) {
+				fail( "{$text}: " . get_class( $e ) . ': ' . $e->getMessage() );
+				continue;
+			}
+			$ok = abs( ( $gps['latitude'] ?? 999 ) - $lat_part[2] ) < 0.000001 && abs( ( $gps['longitude'] ?? 999 ) - $lng_part[3] ) < 0.000001;
+			$ok = $ok && ( null === $alt ? ! isset( $gps['altitude'] ) : abs( ( $gps['altitude'] ?? 999 ) - $alt ) < 0.001 );
+			check( $ok, "{$lat_form} {$lng_form} altitude '{$alt_text}': {$text} decoded" );
+		}
+	}
+}
+foreach ( array( '+123-045/' => 'three latitude digits', '+12-04/' => 'two longitude digits', 'Example' => 'no coordinates' ) as $text => $label ) {
+	try {
+		check( array() === Movie::iso6709( $text ), "{$label}: not parseable" );
+	} catch ( \Throwable $e ) {
+		fail( "{$label}: " . get_class( $e ) . ': ' . $e->getMessage() );
+	}
+}
+
+foreach ( array( '+12-045/', '+12.5-045/', '+1234-04530/' ) as $text ) {
+	section( "ISO 6709 without longitude fraction and altitude in a video: {$text}" );
+	$path = "{$dir}/short-iso.mp4";
+	file_put_contents( $path, mov_movie( mov_box( 'udta', mov_qt_text( "\xA9xyz", $text ) ) ) );
+	try {
+		$report = $processor->inspect( $path );
+		check( $report->has_location() && array() === $report->errors, 'inspect finds the location (' . implode( ',', $report->errors ) . ')' );
+		$result = $processor->strip( $path );
+		check( '' === $result['error'] && $result['changed'], 'strip cleans it (' . $result['error'] . ')' );
+		check( ! str_contains( (string) file_get_contents( $path ), $text ), 'text gone' );
+	} catch ( \Throwable $e ) {
+		fail( 'exception: ' . get_class( $e ) . ': ' . $e->getMessage() );
+	}
+}
+
 // ---------------------------------------------------------------------------
 // Every place of location data.
 // ---------------------------------------------------------------------------
@@ -214,6 +293,8 @@ video_case( 'XMP UTF-16 in uuid', mov_movie( mov_uuid_xmp( $xmp16 ) ), array( $x
 $fragmented = mov_movie( mov_box( 'mvex', mov_full( 'trex', pack( 'NNNNN', 1, 1, 0, 0, 0 ) ) ) ) . mov_moof( mov_box( 'udta', $xyz ) ) . mov_mdat( 512 ) . mov_moof( '', mov_keys_meta( array( $apple[1] ) ) ) . mov_mdat( 512 );
 video_case( 'fragmented moof traf', $fragmented, array( $iso ) );
 
+video_case( 'track fragment outside of moof', mov_movie() . mov_box( 'traf', mov_full( 'tfhd', pack( 'N', 1 ), 0, 0x020000 ) . mov_box( 'udta', $xyz ) ), array( $iso ) );
+video_case( 'track outside of moov', mov_movie() . mov_video_trak( mov_box( 'udta', $xyz ) ), array( $iso ) );
 video_case( 'moov after mdat', mov_movie( mov_box( 'udta', $xyz ), null, true ), array( $iso ) );
 video_case( '64-bit mdat size', mov_movie( mov_box( 'udta', $xyz ), null, true, null, '', mov_box64( 'mdat', str_repeat( "\x42", 4096 ) ) ), array( $iso ) );
 $size0 = mov_ftyp() . mov_box( 'moov', mov_mvhd() . mov_video_trak() . mov_box( 'udta', $xyz ) ) . pack( 'N', 0 ) . 'mdat' . str_repeat( "\x42", 3000 );
@@ -244,6 +325,51 @@ failing_case( 'GoPro gpmd track', mov_movie( '', array( mov_video_trak(), mov_tr
 failing_case( 'camm track', mov_movie( '', array( mov_video_trak(), mov_trak( 'camm', array( mov_entry( 'camm' ) ) ) ) ), 'location_track' );
 failing_case( 'Sony rtmd track', mov_movie( '', array( mov_video_trak(), mov_trak( 'meta', array( mov_entry( 'rtmd' ) ) ) ) ), 'location_track' );
 failing_case( 'unknown metadata track', mov_movie( '', array( mov_video_trak(), mov_trak( 'meta', array( mov_entry( 'mett', "\0application/x-unknown\0" ) ) ) ) ), 'unknown_track' );
+
+// ---------------------------------------------------------------------------
+// Motion Photo metadata track (mett, application/motionphoto-image-meta).
+// ---------------------------------------------------------------------------
+
+/**
+ * A video that must stay clean (no location, no error) and byte-identical.
+ */
+function clean_case( string $name, string $bytes ): void {
+	global $dir, $processor;
+
+	section( "Video clean: {$name}" );
+	$path = "{$dir}/clean-" . preg_replace( '/[^a-z0-9]+/', '-', strtolower( $name ) ) . '.mp4';
+	file_put_contents( $path, $bytes );
+	$hash   = md5_file( $path );
+	$report = $processor->inspect( $path );
+	check( 'video' === $report->format, "format video ({$report->format})" );
+	check( ! $report->has_location() && array() === $report->errors, 'no location, no error (' . implode( ',', $report->errors ) . ')' );
+	$result = $processor->strip( $path );
+	check( '' === $result['error'] && ! $result['changed'] && md5_file( $path ) === $hash, 'stays byte-identical (' . $result['error'] . ')' );
+	check( array() === glob( "{$dir}/.*.tmp" ), 'no temporary file left' );
+}
+
+clean_case( 'motion photo metadata track', mov_movie_with_sample( array( mov_mett( 'application/motionphoto-image-meta' ) ), mp_metadata_sample() ) );
+clean_case( 'motion photo metadata track, 4-byte sizes, no frames', mov_movie_with_sample( array( mov_mett( 'application/motionphoto-image-meta' ) ), mp_metadata_sample( 0, true ) ) );
+clean_case( 'older microvideo metadata track', mov_movie_with_sample( array( mov_mett( 'application/microvideo-image-meta-stream' ) ), mp_metadata_sample( 3 ) ) );
+
+$mp_meta = array( mov_mett( 'application/motionphoto-image-meta' ) );
+$sample  = mp_metadata_sample();
+failing_case( 'motion photo track with text in its sample', mov_movie_with_sample( $mp_meta, $sample . mov_iso6709( $lat, $lng ) ), 'unknown_track' );
+failing_case( 'motion photo track with an unknown descriptor', mov_movie_with_sample( $mp_meta, mp_descr( 0xC0, mp_descr( 0xC7, mov_iso6709( $lat, $lng ) ) ) ), 'unknown_track' );
+failing_case( 'motion photo track with a wrong field size', mov_movie_with_sample( $mp_meta, mp_descr( 0xC0, mp_descr( 0xC4, mp_descr( 0xC5, mov_iso6709( $lat, $lng ) ) ) ) ), 'unknown_track' );
+failing_case( 'motion photo track with an empty sample table', mov_movie( '', array( mov_video_trak(), mov_trak( 'meta', $mp_meta ) ) ), 'unknown_track' );
+failing_case( 'motion photo track with a sample beyond the file', mov_movie( '', array( mov_video_trak(), mov_sample_trak( 'meta', $mp_meta, array( 64 ), 1 << 30 ) ) ), 'unknown_track' );
+failing_case( 'motion photo MIME type with another encoding', mov_movie_with_sample( array( mov_mett( 'application/motionphoto-image-meta', 'gzip' ) ), $sample ), 'unknown_track' );
+failing_case( 'other mett MIME type with a valid sample', mov_movie_with_sample( array( mov_mett( 'application/x-motionphoto-image-meta' ) ), $sample ), 'unknown_track' );
+failing_case( 'motion photo and unknown entry in one track', mov_movie_with_sample( array( mov_mett( 'application/motionphoto-image-meta' ), mov_mett( 'text/plain' ) ), $sample ), 'unknown_track' );
+
+// ---------------------------------------------------------------------------
+// Compressed movie header (moov/cmov).
+// ---------------------------------------------------------------------------
+
+$cmov = mov_box( 'cmov', mov_box( 'dcom', 'zlib' ) . mov_box( 'cmvd', pack( 'N', 4096 ) . gzcompress( str_repeat( 'x', 4096 ) ) ) );
+failing_case( 'compressed movie header', mov_ftyp( 'qt  ', array( 'qt  ' ) ) . mov_box( 'moov', $cmov ) . mov_mdat(), 'compressed_movie' );
+failing_case( 'compressed movie header next to a location', mov_movie( mov_box( 'udta', $xyz ) . $cmov ), 'compressed_movie' );
 
 // ---------------------------------------------------------------------------
 // Damaged files.
@@ -329,6 +455,85 @@ foreach ( $checks as $label => $corrupt ) {
 	check( array() === glob( "{$dir}/.*.tmp" ), "{$label}: no temporary file left" );
 }
 
+// ---------------------------------------------------------------------------
+// Unexpected errors (Throwable) while checking or cleaning.
+// ---------------------------------------------------------------------------
+
+/**
+ * Stream wrapper whose reads beyond the first bytes throw an Error, like a bug deep in a parser.
+ */
+final class Hej_Throwing_Stream {
+	public static string $data = '';
+	public $context;
+	private int $pos = 0;
+
+	public function stream_open( string $path, string $mode, int $options, ?string &$opened ): bool {
+		$this->pos = 0;
+		return str_contains( $mode, 'r' );
+	}
+
+	public function stream_read( int $count ): string {
+		if ( $this->pos >= FileProcessor::HEAD ) {
+			throw new \Error( 'Simulated bug' );
+		}
+		// Never past HEAD in one read, so PHP's read buffer cannot hide the later reads.
+		$chunk      = substr( self::$data, $this->pos, min( $count, FileProcessor::HEAD - $this->pos ) );
+		$this->pos += strlen( $chunk );
+		return $chunk;
+	}
+
+	public function stream_eof(): bool {
+		return $this->pos >= strlen( self::$data );
+	}
+
+	public function stream_seek( int $offset, int $whence ): bool {
+		$this->pos = SEEK_SET === $whence ? $offset : ( SEEK_CUR === $whence ? $this->pos + $offset : strlen( self::$data ) + $offset );
+		return true;
+	}
+
+	public function stream_tell(): int {
+		return $this->pos;
+	}
+
+	public function stream_stat(): array {
+		return array( 'size' => strlen( self::$data ), 'mode' => 0100644 );
+	}
+
+	public function url_stat( string $path, int $flags ): array {
+		return $this->stream_stat();
+	}
+}
+
+section( 'Unexpected errors' );
+stream_wrapper_register( 'hejthrow', Hej_Throwing_Stream::class );
+Hej_Throwing_Stream::$data = $good;
+try {
+	$report = $processor->inspect( 'hejthrow://clip.mp4' );
+	check( in_array( 'unexpected_error', $report->errors, true ) && ! $report->has_location(), 'inspect: unexpected_error (' . implode( ',', $report->errors ) . ')' );
+	$result = $processor->strip( 'hejthrow://clip.mp4' );
+	check( 'unexpected_error' === $result['error'] && ! $result['changed'], 'strip: unexpected_error (' . $result['error'] . ')' );
+} catch ( \Throwable $e ) {
+	fail( 'exception escaped: ' . get_class( $e ) . ': ' . $e->getMessage() );
+}
+stream_wrapper_unregister( 'hejthrow' );
+
+$thrower = static function (): void {
+	throw new \TypeError( 'Simulated bug' );
+};
+foreach ( array( 'video' => array( $good, 'mp4' ), 'photo' => array( sample_jpeg(), 'jpg' ) ) as $label => $case ) {
+	$path = "{$dir}/throwing.{$case[1]}";
+	file_put_contents( $path, $case[0] );
+	$hash = md5_file( $path );
+	try {
+		$result = ( new FileProcessor( $thrower ) )->strip( $path );
+		check( 'unexpected_error' === $result['error'] && ! $result['changed'], "{$label}: error while writing gives unexpected_error (" . $result['error'] . ')' );
+	} catch ( \Throwable $e ) {
+		fail( "{$label}: exception escaped: " . get_class( $e ) . ': ' . $e->getMessage() );
+	}
+	check( md5_file( $path ) === $hash, "{$label}: original untouched" );
+	check( array() === glob( "{$dir}/.*.tmp" ), "{$label}: no temporary file left" );
+}
+
 section( 'Read-only folder' );
 $ro = "{$dir}/readonly";
 mkdir( $ro );
@@ -344,11 +549,182 @@ if ( is_writable( $ro ) ) {
 chmod( $ro, 0755 );
 
 // ---------------------------------------------------------------------------
+// Coordinates left in udta or meta that no rule recognizes (ISO 6709 text).
+// ---------------------------------------------------------------------------
+
+$iso_plain = mov_iso6709( $lat, $lng );
+$keys_body = static function ( array $keys, array $items ): string {
+	$table = '';
+	foreach ( $keys as $key ) {
+		$table .= pack( 'N', 8 + strlen( $key ) ) . 'mdta' . $key;
+	}
+	$ilst = '';
+	foreach ( $items as $index => $item ) {
+		$ilst .= mov_box( pack( 'N', $index ), mov_data( $item[0], $item[1] ) );
+	}
+	return mov_box( 'meta', mov_hdlr( 'mdta' ) . mov_full( 'keys', pack( 'N', count( $keys ) ) . $table ) . mov_box( 'ilst', $ilst ) );
+};
+failing_case(
+	'ilst item pointing to no key',
+	mov_movie( $keys_body( array( 'com.apple.quicktime.make' ), array( 1 => array( 1, SAMPLE_MAKE ), 7 => array( 1, $iso_plain ) ) ) ),
+	'residual_location'
+);
+failing_case( 'ISO 6709 text in a comment', mov_movie( mov_box( 'udta', mov_qt_text( "\xA9cmt", 'Taken at ' . $iso_plain ) ) ), 'residual_location' );
+failing_case( 'ISO 6709 text in an unknown key, UTF-16BE', mov_movie( '', array( mov_video_trak( $keys_body( array( 'com.example.note' ), array( 1 => array( 2, mb_convert_encoding( $iso_plain, 'UTF-16BE', 'UTF-8' ) ) ) ) ), mov_sound_trak() ) ), 'residual_location' );
+failing_case( 'ISO 6709 text in an unknown udta box, UTF-16LE', mov_movie( mov_box( 'udta', mov_box( 'abcd', "\xFF\xFE" . mb_convert_encoding( 'pos ' . $iso_plain, 'UTF-16LE', 'UTF-8' ) ) ) ), 'residual_location' );
+failing_case( 'ISO 6709 text without fraction, ended by a slash', mov_movie( mov_box( 'udta', mov_qt_text( "\xA9cmt", '+1230-04530/' ) ) ), 'residual_location' );
+failing_case( 'ISO 6709 text in a fragment', mov_movie() . mov_moof( mov_box( 'udta', mov_qt_text( "\xA9cmt", $iso_plain ) ) ) . mov_mdat( 256 ), 'residual_location' );
+failing_case( 'ISO 6709 text in udta of a track meta', mov_movie( '', array( mov_video_trak( mov_box( 'udta', mov_box( 'meta', "\0\0\0\0" . mov_hdlr( 'mdir' ) . mov_box( 'free', $iso_plain ) ) ) ), mov_sound_trak() ) ), 'residual_location' );
+// The text crosses the boundary between two chunks of the search.
+$pad = 1048576 - 5 - 28;
+failing_case( 'ISO 6709 text across a chunk boundary', mov_movie( mov_box( 'udta', mov_box( 'free', str_repeat( "\0", $pad ) ) . mov_qt_text( "\xA9cmt", $iso_plain ) ) ), 'residual_location' );
+$jpeg_com = "\xFF\xD8" . segment( 0xFE, 'Note ' . $iso_plain ) . substr( gd_jpeg(), 2 );
+clean_case( 'dates, versions and numbers that are no coordinates', mov_movie( mov_box( 'udta', mov_qt_text( "\xA9day", '2001-02-03T14:30:00+0100' ) . mov_qt_text( "\xA9cmt", 'Version 1.2.3-045 build +12-045, call +49-30-1234567, offset -12.5+130, score +1.5-2.25' ) . $make ) . mov_keys_meta( array( $apple[2], $apple[3], $apple[4] ) ) ) );
+clean_case( 'ISO 6709 text inside cover image data', mov_movie( mov_box( 'udta', mov_mdir_meta( array( array( 'covr', 13, $jpeg_com ) ) ) ) ) );
+clean_case( 'ISO 6709 text in media data', mov_movie( '', null, false, null, '', mov_box( 'mdat', str_repeat( "\x42", 512 ) . $iso_plain . str_repeat( "\x42", 512 ) ) ) );
+clean_case( 'ISO 6709 text in a top-level free box', mov_movie( '', null, false, null, mov_box( 'free', $iso_plain ) ) );
+
+// ---------------------------------------------------------------------------
+// Random changes of the metadata (repeat with HEJ_TESTS_SEED).
+// ---------------------------------------------------------------------------
+
+section( 'Random changes of the metadata' );
+
+/**
+ * Every form of the planted coordinates a reader could find: the ISO text and its latitude, in ASCII and UTF-16.
+ */
+function planted_needles( string $iso ): array {
+	$needles = array();
+	foreach ( array( $iso, substr( $iso, 0, 8 ) ) as $text ) {
+		$needles[] = $text;
+		$needles[] = mb_convert_encoding( $text, 'UTF-16BE', 'UTF-8' );
+		$needles[] = mb_convert_encoding( $text, 'UTF-16LE', 'UTF-8' );
+	}
+	return $needles;
+}
+
+/**
+ * Ranges of every udta and meta box, found by a simple walker of its own (not the plugin's parser).
+ *
+ * Tolerant: a level whose boxes do not add up is left at the first bad box.
+ */
+function metadata_regions( string $bytes, int $start = 0, ?int $end = null, int $depth = 0 ): array {
+	$end   ??= strlen( $bytes );
+	$found   = array();
+	$pos     = $start;
+	while ( $depth < 16 && $pos + 8 <= $end ) {
+		$size = unpack( 'N', $bytes, $pos )[1];
+		$type = substr( $bytes, $pos + 4, 4 );
+		$body = $pos + 8;
+		if ( 1 === $size && $pos + 16 <= $end ) {
+			$size = unpack( 'J', $bytes, $pos + 8 )[1];
+			$body = $pos + 16;
+		} elseif ( 0 === $size ) {
+			$size = $end - $pos;
+		}
+		if ( $size < $body - $pos || $pos + $size > $end ) {
+			break;
+		}
+		$box_end = $pos + $size;
+		if ( 'udta' === $type || 'meta' === $type ) {
+			$found[] = array( $pos, $box_end );
+		}
+		if ( in_array( $type, array( 'moov', 'trak', 'moof', 'traf', 'udta' ), true ) ) {
+			$found = array_merge( $found, metadata_regions( $bytes, $body, $box_end, $depth + 1 ) );
+		} elseif ( 'meta' === $type ) {
+			// ISO layout (version and flags) or QuickTime layout.
+			$found = array_merge( $found, metadata_regions( $bytes, $body, $box_end, $depth + 1 ), metadata_regions( $bytes, $body + 4, $box_end, $depth + 1 ) );
+		}
+		$pos = $box_end;
+	}
+	return $found;
+}
+
+$utf16 = mb_convert_encoding( $iso_plain, 'UTF-16BE', 'UTF-8' );
+$bases = array(
+	'udta xyz'        => mov_movie( mov_box( 'udta', mov_qt_text( "\xA9xyz", $iso_plain ) . $make ) ),
+	'keys ilst'       => mov_movie( mov_keys_meta( array( array( 'com.apple.quicktime.make', 1, SAMPLE_MAKE ), array( 'com.apple.quicktime.location.ISO6709', 1, $iso_plain ), array( 'com.apple.quicktime.model', 1, SAMPLE_MODEL ) ) ), $iphone_tracks, false, mov_ftyp( 'qt  ', array( 'qt  ' ) ) ),
+	'keys ilst UTF16' => mov_movie( '', array( mov_video_trak( mov_keys_meta( array( array( 'com.apple.quicktime.location.ISO6709', 2, $utf16 ) ), true ) ), mov_sound_trak() ) ),
+	'mdir xyz'        => mov_movie( mov_box( 'udta', mov_mdir_meta( array( array( "\xA9xyz", 1, $iso_plain ) ) ) ) ),
+	'data atom xyz'   => mov_movie( mov_box( 'udta', mov_box( "\xA9xyz", mov_data( 1, $iso_plain ) ) ) ),
+	'fragment'        => mov_movie( mov_box( 'mvex', mov_full( 'trex', pack( 'NNNNN', 1, 1, 0, 0, 0 ) ) ) ) . mov_moof( mov_box( 'udta', mov_qt_text( "\xA9xyz", $iso_plain ) ) ) . mov_mdat( 256 ),
+);
+$needles    = planted_needles( $iso_plain );
+$rounds     = 400;
+$violations = 0;
+$failed     = 0;
+$crashes    = 0;
+$lengths    = 0;
+$names      = array_keys( $bases );
+for ( $round = 0; $round < $rounds; $round++ ) {
+	$name  = $names[ test_int( 0, count( $names ) - 1 ) ];
+	$bytes = $bases[ $name ];
+	// Change bytes of moov and moof (box headers more often), never the planted text itself.
+	$protected = value_ranges( $bytes, array( $iso_plain, $utf16 ) );
+	$heads     = array();
+	foreach ( array( 'udta', 'meta', 'keys', 'ilst', 'data', 'mdta', "\xA9xyz", 'trak', 'moof', 'traf', 'hdlr' ) as $type ) {
+		foreach ( value_ranges( $bytes, array( $type ) ) as $range ) {
+			$heads[] = $range[0] - 4;
+		}
+	}
+	$first = strpos( $bytes, 'moov' ) - 4;
+	$last  = strlen( $bytes ) - 1;
+	for ( $n = test_int( 1, 4 ); $n > 0; $n-- ) {
+		$pos = 0 === test_int( 0, 1 ) && array() !== $heads ? $heads[ test_int( 0, count( $heads ) - 1 ) ] + test_int( 0, 11 ) : test_int( $first, $last );
+		$hit = false;
+		foreach ( $protected as $range ) {
+			$hit = $hit || ( $pos >= $range[0] && $pos < $range[1] );
+		}
+		if ( $hit || $pos < $first || $pos > $last ) {
+			continue;
+		}
+		$bytes[ $pos ] = chr( 0 === test_int( 0, 2 ) ? ord( $bytes[ $pos ] ) ^ ( 1 << test_int( 0, 7 ) ) : test_int( 0, 255 ) );
+	}
+
+	$path = "{$dir}/random.mp4";
+	file_put_contents( $path, $bytes );
+	try {
+		$report = $processor->inspect( $path );
+		$result = $processor->strip( $path );
+	} catch ( \Throwable $e ) {
+		++$crashes;
+		fail( "round {$round} ({$name}): " . get_class( $e ) . ': ' . $e->getMessage() );
+		continue;
+	}
+	clearstatcache();
+	if ( filesize( $path ) !== strlen( $bytes ) ) {
+		++$lengths;
+	}
+	if ( array() !== glob( "{$dir}/.*.tmp" ) ) {
+		fail( "round {$round} ({$name}): temporary file left" );
+	}
+	if ( '' !== $result['error'] ) {
+		++$failed;
+		continue;
+	}
+	$after = (string) file_get_contents( $path );
+	foreach ( metadata_regions( $after ) as $region ) {
+		$text = substr( $after, $region[0], $region[1] - $region[0] );
+		foreach ( $needles as $needle ) {
+			if ( str_contains( $text, $needle ) ) {
+				++$violations;
+				fail( "round {$round} ({$name}): coordinates left in udta or meta without a failed status" );
+				break 2;
+			}
+		}
+	}
+}
+check( 0 === $crashes, "{$rounds} rounds: no exception" );
+check( 0 === $lengths, "{$rounds} rounds: same file length" );
+check( 0 === $violations, "{$rounds} rounds: no readable coordinates without a failed status" );
+fwrite( STDOUT, sprintf( "  info %d of %d changed files failed safely\n", $failed, $rounds ) );
+
+// ---------------------------------------------------------------------------
 // Large video (sparse file) with a small memory_limit.
 // ---------------------------------------------------------------------------
 
 section( 'Large video (sparse file, memory_limit 32M)' );
-foreach ( array( 'moov-first', 'moov-last' ) as $layout ) {
+foreach ( array( 'moov-first', 'moov-last', 'unknown-brand', 'unknown-no-moov', 'unknown-format' ) as $layout ) {
 	$cmd = escapeshellarg( PHP_BINARY ) . ' -d memory_limit=32M ' . escapeshellarg( __DIR__ . '/video-large-test.php' ) . ' ' . escapeshellarg( $dir ) . ' ' . $layout . ' 400 2>&1';
 	$out = (string) shell_exec( 'HEJ_TESTS_SEED=' . test_seed() . ' ' . $cmd );
 	$res = json_decode( trim( (string) strrchr( "\n" . trim( $out ), "\n" ) ), true );
@@ -360,6 +736,14 @@ foreach ( array( 'moov-first', 'moov-last' ) as $layout ) {
 		skip( "{$layout}: " . $res['skip'] );
 		continue;
 	}
+	if ( in_array( $layout, array( 'unknown-no-moov', 'unknown-format' ), true ) ) {
+		check( 'unsupported_format' === $res['errors'] && false === $res['found'], "{$layout}: unsupported_format in " . $res['size_mb'] . ' MB (' . $res['errors'] . ')' );
+		check( 'unsupported_format' === $res['error'] && false === $res['changed'], "{$layout}: strip fails (" . $res['error'] . ')' );
+		check( true === $res['same_size'] && true === $res['tail_same'], "{$layout}: file untouched" );
+		fwrite( STDOUT, sprintf( "  info %s: peak memory %.1f MB, %.1f s\n", $layout, $res['peak'] / 1048576, $res['seconds'] ) );
+		continue;
+	}
+	check( 'video' === $res['format'], "{$layout}: checked as a video ({$res['format']})" );
 	check( true === $res['found'], "{$layout}: location found in " . $res['size_mb'] . ' MB' );
 	check( '' === $res['error'] && true === $res['changed'], "{$layout}: strip without error (" . $res['error'] . ')' );
 	check( true === $res['clean'], "{$layout}: no location after strip" );

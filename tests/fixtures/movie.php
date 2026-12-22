@@ -175,6 +175,74 @@ function mov_movie( string $moov_extra = '', ?array $tracks = null, bool $moov_l
 	return $moov_last ? $ftyp . mov_box( 'wide', '' ) . $mdat . $moov . $tail : $ftyp . $moov . mov_box( 'free', str_repeat( "\0", 16 ) ) . $mdat . $tail;
 }
 
+/** Text metadata sample entry (mett): content encoding and MIME type, both zero-terminated. */
+function mov_mett( string $mime, string $encoding = '' ): string {
+	return mov_entry( 'mett', $encoding . "\0" . $mime . "\0" );
+}
+
+/**
+ * A track whose samples lie in one chunk at an absolute offset (stsz, stsc, stco).
+ *
+ * @param int[] $sizes Sample sizes.
+ */
+function mov_sample_trak( string $handler, array $entries, array $sizes, int $offset ): string {
+	$stsz = mov_full( 'stsz', pack( 'NN', 0, count( $sizes ) ) . ( array() === $sizes ? '' : pack( 'N*', ...$sizes ) ) );
+	$stsc = mov_full( 'stsc', pack( 'N', 1 ) . pack( 'NNN', 1, count( $sizes ), 1 ) );
+	$stco = mov_full( 'stco', pack( 'N', 1 ) . pack( 'N', $offset ) );
+	$stbl = mov_box( 'stbl', mov_stsd( ...$entries ) . mov_full( 'stts', pack( 'N', 0 ) ) . $stsc . $stsz . $stco );
+	$minf = mov_box( 'minf', mov_hdlr( 'alis' ) . mov_box( 'dinf', mov_full( 'dref', pack( 'N', 1 ) . mov_full( 'alis', '', 0, 1 ) ) ) . $stbl );
+	$mdia = mov_box( 'mdia', mov_full( 'mdhd', pack( 'NNNN', 0, 0, 600, 1200 ) . pack( 'nn', 0x55C4, 0 ) ) . mov_hdlr( $handler, 'Core Media' ) . $minf );
+	return mov_box( 'trak', mov_full( 'tkhd', pack( 'NNNNN', 0, 0, 3, 0, 1200 ) . str_repeat( "\0", 60 ), 0, 3 ) . $mdia );
+}
+
+/**
+ * A movie with a metadata track whose one sample sits in a second mdat at the end.
+ *
+ * The chunk offset is absolute, so the movie is built twice: once to learn where
+ * the sample lands, once with that offset (same length).
+ *
+ * @param string[] $entries Sample entries of the metadata track.
+ * @param string   $sample  Sample bytes.
+ */
+function mov_movie_with_sample( array $entries, string $sample, string $moov_extra = '' ): string {
+	$build = static function ( int $offset ) use ( $entries, $sample, $moov_extra ): string {
+		$tracks = array( mov_video_trak(), mov_sound_trak(), mov_sample_trak( 'meta', $entries, array( strlen( $sample ) ), $offset ) );
+		return mov_movie( $moov_extra, $tracks, false, null, mov_box( 'mdat', $sample ) );
+	};
+	$draft = $build( 0 );
+	return $build( strlen( $draft ) - strlen( $sample ) );
+}
+
+/** MPEG-4 descriptor (ISO/IEC 14496-1 7.2.2): tag, expandable size (1 or 4 bytes), payload. */
+function mp_descr( int $tag, string $payload, bool $long = false ): string {
+	$size = strlen( $payload );
+	if ( $long ) {
+		$head = chr( 0x80 | ( ( $size >> 21 ) & 0x7F ) ) . chr( 0x80 | ( ( $size >> 14 ) & 0x7F ) ) . chr( 0x80 | ( ( $size >> 7 ) & 0x7F ) ) . chr( $size & 0x7F );
+	} else {
+		$head = chr( $size );
+	}
+	return chr( $tag ) . $head . $payload;
+}
+
+/** Frame score descriptor (0xC3): float32 score, int64 presentation timestamp in µs. */
+function mp_frame_score( float $score, int $timestamp, bool $long = false ): string {
+	return mp_descr( 0xC3, pack( 'G', $score ) . pack( 'J', $timestamp ), $long );
+}
+
+/**
+ * The one sample of a Motion Photo metadata track ("application/motionphoto-image-meta"),
+ * as specified at https://developer.android.com/media/platform/motion-photo-format.
+ */
+function mp_metadata_sample( int $frames = 2, bool $long = false ): string {
+	$track = pack( 'N', $frames );
+	for ( $i = 0; $i < $frames; $i++ ) {
+		$track .= mp_frame_score( 0.25 * ( $i % 4 ), 33333 * $i, $long );
+	}
+	$score = mp_descr( 0xC1, pack( 'N', 1 ) . mp_frame_score( 0.5, 1500000, $long ) . mp_descr( 0xC2, $track, $long ), $long );
+	$flags = mp_descr( 0xC4, mp_descr( 0xC5, "\x80", $long ) . mp_descr( 0xC5, "\x00", $long ), $long );
+	return mp_descr( 0xC0, $score . $flags, $long );
+}
+
 /** Fragment: moof with mfhd and a traf, optional extras in moof and traf. */
 function mov_moof( string $traf_extra = '', string $moof_extra = '' ): string {
 	return mov_box( 'moof', mov_full( 'mfhd', pack( 'N', 1 ) ) . mov_box( 'traf', mov_full( 'tfhd', pack( 'N', 1 ), 0, 0x020000 ) . $traf_extra ) . $moof_extra );

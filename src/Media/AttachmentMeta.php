@@ -337,6 +337,9 @@ final class AttachmentMeta {
 			'video_unreadable'   => __( 'The photo contains a video (motion photo) that could not be read.', 'hej-microblog' ),
 			'limit_exceeded'     => __( 'The metadata of a file are too large or too deeply nested to be checked safely.', 'hej-microblog' ),
 			'xmp_encoding'       => __( 'A file contains XMP metadata in an encoding whose location data cannot be removed without changing its length.', 'hej-microblog' ),
+			'compressed_movie'   => __( 'The video stores its metadata compressed, so the plugin cannot check it for location data. The original was kept.', 'hej-microblog' ),
+			'residual_location'  => __( 'The metadata of a file contain coordinates that the plugin cannot remove safely, so the original was kept.', 'hej-microblog' ),
+			'unexpected_error'   => __( 'An unexpected error occurred while checking or cleaning a file, so the original was kept.', 'hej-microblog' ),
 			default              => __( 'Unknown error.', 'hej-microblog' ),
 		};
 	}

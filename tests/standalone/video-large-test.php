@@ -3,7 +3,12 @@
  * Child process of video-test.php: cleans a large sparse video with a small
  * memory_limit and prints the result as JSON (last line).
  *
- * Usage: php -d memory_limit=32M video-large-test.php <dir> <moov-first|moov-last> <size in MB>
+ * Usage: php -d memory_limit=32M video-large-test.php <dir> <layout> <size in MB>
+ *
+ * Layouts: moov-first, moov-last (brand mp42), unknown-brand (only the brand
+ * pana, moov last), unknown-no-moov (brand pana, no moov), unknown-format
+ * (no ftyp at all). The last two must fail with unsupported_format without
+ * the file being loaded.
  *
  * @package hej-microblog
  * @since   1.0.0-rc.1
@@ -41,6 +46,10 @@ list( $lat, $lng ) = random_coordinates();
 $iso  = mov_iso6709( $lat, $lng );
 $moov = mov_box( 'moov', mov_mvhd() . mov_video_trak() . mov_box( 'udta', mov_qt_text( "\xA9xyz", $iso ) ) );
 $ftyp = mov_ftyp( 'mp42', array( 'mp42', 'isom' ) );
+if ( str_starts_with( $layout, 'unknown-' ) ) {
+	$ftyp = 'unknown-format' === $layout ? mov_box( 'abcd', str_repeat( "\0", 8 ) ) : mov_ftyp( 'pana', array( 'pana' ) );
+	$moov = 'unknown-brand' === $layout ? $moov : mov_box( 'udta', mov_qt_text( "\xA9xyz", $iso ) );
+}
 $size = $mb * 1048576;
 $path = "{$dir}/large-{$layout}.mp4";
 
@@ -51,11 +60,11 @@ if ( 'moov-first' === $layout ) {
 	fwrite( $h, $moov );
 }
 $mdat_start = ftell( $h );
-$mdat_size  = $size - $mdat_start - ( 'moov-last' === $layout ? strlen( $moov ) : 0 );
+$mdat_size  = $size - $mdat_start - ( 'moov-first' !== $layout ? strlen( $moov ) : 0 );
 fwrite( $h, pack( 'N', 1 ) . 'mdat' . pack( 'NN', intdiv( $mdat_size, 4294967296 ), $mdat_size % 4294967296 ) );
 fseek( $h, $mdat_start + $mdat_size - 16 );
 fwrite( $h, 'END-OF-MEDIA-DAT' );
-if ( 'moov-last' === $layout ) {
+if ( 'moov-first' !== $layout ) {
 	fwrite( $h, $moov );
 }
 fclose( $h );
@@ -85,6 +94,8 @@ $out        = array(
 	'found'     => $before->has_location(),
 	'error'     => $result['error'],
 	'changed'   => $result['changed'],
+	'format'    => $before->format,
+	'errors'    => implode( ',', $before->errors ),
 	'clean'     => ! $after->has_location() && array() === $after->errors,
 	'same_size' => filesize( $path ) === $size_before,
 	'tail_same' => $tail_before === $tail_after,

@@ -36,6 +36,7 @@ declare(strict_types=1);
 
 namespace HejChris\Microblog\Gps;
 
+use HejChris\Microblog\Gps\Formats\Boxes;
 use HejChris\Microblog\Gps\Formats\Container;
 use HejChris\Microblog\Gps\Formats\Isobmff;
 use HejChris\Microblog\Gps\Formats\Jpeg;
@@ -51,7 +52,19 @@ defined( 'ABSPATH' ) || exit;
 /**
  * File level operations.
  *
+ * A file with a well-formed ftyp but no known brand is checked as a video
+ * (by stream) if it has a moov box, otherwise it is unsupported_format; a
+ * file of an unknown format is never loaded.
+ *
+ * An unexpected error (any Throwable) while checking or cleaning never
+ * escapes: it becomes the reason unexpected_error, the original stays and
+ * the temporary file is deleted, so an upload or a save goes on.
+ *
+ * The guard against direct access must stay within the first 50 lines of the
+ * file (Plugin Check looks no further), so details live here.
+ *
  * @since 0.3.0
+ * @since 1.0.0-rc.1 Unknown brands, unexpected errors.
  */
 final class FileProcessor {
 
@@ -88,9 +101,10 @@ final class FileProcessor {
 	 * Reason codes that make a complete removal impossible; the file stays untouched.
 	 *
 	 * @since 1.0.0-rc.1
+	 * @since 1.0.0-rc.1 compressed_movie, residual_location, unexpected_error.
 	 * @var string[]
 	 */
-	private const array BLOCKING = array( 'location_track', 'unknown_track', 'video_unreadable', 'limit_exceeded', 'xmp_encoding', 'extended_xmp', 'compressed_xmp', 'unsupported_item', 'unsupported_format', 'unreadable', 'parse_error' );
+	private const array BLOCKING = array( 'location_track', 'unknown_track', 'compressed_movie', 'residual_location', 'video_unreadable', 'limit_exceeded', 'xmp_encoding', 'extended_xmp', 'compressed_xmp', 'unsupported_item', 'unsupported_format', 'unreadable', 'parse_error', 'unexpected_error' );
 
 	/**
 	 * Chunk size of the comparison of a video copy.
@@ -99,6 +113,14 @@ final class FileProcessor {
 	 * @var int
 	 */
 	private const int CHUNK = 1048576;
+
+	/**
+	 * Most top-level boxes walked to find moov in a file with an unknown brand.
+	 *
+	 * @since 1.0.0-rc.1
+	 * @var int
+	 */
+	private const int TOP_LEVEL_BOXES = 100000;
 
 	/**
 	 * Optional callback with the path of the temporary file before it is checked (tests).
@@ -179,11 +201,17 @@ final class FileProcessor {
 	 * @since 0.3.0
 	 * @since 1.0.0-rc.1 Videos, and the videos of motion photos.
 	 *
+	 * @since 1.0.0-rc.1 Unexpected errors become unexpected_error.
+	 *
 	 * @param string $bytes File content.
 	 * @return Report
 	 */
 	public static function inspect_bytes( string $bytes ): Report {
-		return self::inspect_with_patches( $bytes )['report'];
+		try {
+			return self::inspect_with_patches( $bytes )['report'];
+		} catch ( Throwable $e ) {
+			return self::unexpected( self::detect( $bytes ) );
+		}
 	}
 
 	/**
@@ -195,23 +223,16 @@ final class FileProcessor {
 	 * @return array{report: Report, patches: array<int, string>}
 	 */
 	private static function inspect_with_patches( string $bytes ): array {
-		$format = self::detect( $bytes );
+		$reader = new StringReader( $bytes );
+		$format = self::resolve( self::detect( $bytes ), $bytes, $reader );
 
 		if ( 'video' === $format ) {
-			return Movie::scan( new StringReader( $bytes ), 0, strlen( $bytes ) );
+			return Movie::scan( $reader, 0, strlen( $bytes ) );
 		}
 
 		if ( ! isset( self::CONTAINERS[ $format ] ) ) {
-			$report         = new Report();
-			$report->format = $format;
-
-			// GIF has no metadata blocks for location data; everything else is unknown.
-			if ( 'gif' !== $format ) {
-				$report->add_error( 'unsupported_format' );
-			}
-
 			return array(
-				'report'  => $report,
+				'report'  => self::without_container( $format ),
 				'patches' => array(),
 			);
 		}
@@ -230,40 +251,97 @@ final class FileProcessor {
 	 * Inspects a file.
 	 *
 	 * @since 0.3.0
-	 * @since 1.0.0-rc.1 Reads videos through a FileReader instead of loading them.
+	 * @since 1.0.0-rc.1 Reads videos through a FileReader instead of loading them; never loads an
+	 *                   unknown format; unexpected errors become unexpected_error.
 	 *
 	 * @param string $path Absolute path.
 	 * @return Report
 	 */
 	public function inspect( string $path ): Report {
-		if ( 'video' === self::detect( self::head( $path ) ) ) {
+		try {
+			return self::inspect_path( $path );
+		} catch ( Throwable $e ) {
+			return self::unexpected( self::detect( self::head( $path ) ) );
+		}
+	}
+
+	/**
+	 * Inspects a file; may throw on a bug.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $path Absolute path.
+	 * @return Report
+	 */
+	private static function inspect_path( string $path ): Report {
+		$format = self::format_of( $path );
+
+		if ( 'video' === $format ) {
 			return self::scan_file( $path )['report'];
 		}
 
-		$bytes = self::read_file( $path );
+		// Only the image containers are read as a whole; an unknown format never is.
+		$bytes = isset( self::CONTAINERS[ $format ] ) ? self::read_file( $path ) : null;
 
-		if ( null === $bytes ) {
+		if ( null === $bytes && ( ! is_file( $path ) || ! is_readable( $path ) || isset( self::CONTAINERS[ $format ] ) ) ) {
 			$report = new Report();
 			$report->add_error( 'unreadable' );
 			return $report;
 		}
 
-		return self::inspect_bytes( $bytes );
+		return null === $bytes ? self::without_container( $format ) : self::inspect_bytes( $bytes );
 	}
 
 	/**
 	 * Removes the location data of a file.
 	 *
 	 * @since 0.3.0
-	 * @since 1.0.0-rc.1 Videos and motion photos.
+	 * @since 1.0.0-rc.1 Videos and motion photos; unexpected errors become unexpected_error.
 	 *
 	 * @param string $path Absolute path.
 	 * @return array{before: Report, after: Report, changed: bool, error: string}
 	 *         error is '' on success (or if there was nothing to remove).
 	 */
 	public function strip( string $path ): array {
-		if ( 'video' === self::detect( self::head( $path ) ) ) {
+		try {
+			return $this->strip_path( $path );
+		} catch ( Throwable $e ) {
+			// The temporary file is gone already (replace() and replace_video() delete it before rethrowing).
+			$report = self::unexpected( self::detect( self::head( $path ) ) );
+
+			return array(
+				'before'  => $report,
+				'after'   => $report,
+				'changed' => false,
+				'error'   => 'unexpected_error',
+			);
+		}
+	}
+
+	/**
+	 * Removes the location data of a file; may throw on a bug.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $path Absolute path.
+	 * @return array{before: Report, after: Report, changed: bool, error: string}
+	 */
+	private function strip_path( string $path ): array {
+		$format = self::format_of( $path );
+
+		if ( 'video' === $format ) {
 			return $this->strip_video( $path );
+		}
+
+		if ( ! isset( self::CONTAINERS[ $format ] ) ) {
+			$before = self::inspect_path( $path );
+
+			return array(
+				'before'  => $before,
+				'after'   => $before,
+				'changed' => false,
+				'error'   => $before->errors[0] ?? '',
+			);
 		}
 
 		$bytes  = self::read_file( $path );
@@ -490,15 +568,39 @@ final class FileProcessor {
 	/**
 	 * Copies a video to a temporary file, applies the replacements there, checks it and replaces the original.
 	 *
+	 * An unexpected error deletes the temporary file before it is passed on.
+	 *
 	 * @since 1.0.0-rc.1
 	 *
 	 * @param string             $path    Original path.
 	 * @param array<int, string> $patches Replacements (offset => bytes), sorted.
 	 * @param Report             $before  Report of the original.
 	 * @return string Reason code, '' on success.
+	 * @throws Throwable Passed on after the temporary file was deleted.
 	 */
 	private function replace_video( string $path, array $patches, Report $before ): string {
 		$temp = self::temp_path( $path );
+
+		try {
+			return $this->write_video( $path, $temp, $patches, $before );
+		} catch ( Throwable $e ) {
+			self::delete( $temp );
+			throw $e;
+		}
+	}
+
+	/**
+	 * Writes, checks and renames the copy of a video (see replace_video()).
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string             $path    Original path.
+	 * @param string             $temp    Path of the temporary copy.
+	 * @param array<int, string> $patches Replacements (offset => bytes), sorted.
+	 * @param Report             $before  Report of the original.
+	 * @return string Reason code, '' on success.
+	 */
+	private function write_video( string $path, string $temp, array $patches, Report $before ): string {
 		$size = (int) filesize( $path );
 
 		// Plain PHP library, also used outside of WordPress (tests): no WP_Filesystem; failures become a reason code.
@@ -652,15 +754,37 @@ final class FileProcessor {
 	 * Writes the new content via a checked temporary file.
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 An unexpected error deletes the temporary file before it is passed on.
 	 *
 	 * @param string $path   Original path.
 	 * @param string $format Container format.
 	 * @param string $content New content.
 	 * @return string Reason code, '' on success.
+	 * @throws Throwable Passed on after the temporary file was deleted.
 	 */
 	private function replace( string $path, string $format, string $content ): string {
 		$temp = self::temp_path( $path );
 
+		try {
+			return $this->write_checked( $path, $temp, $format, $content );
+		} catch ( Throwable $e ) {
+			self::delete( $temp );
+			throw $e;
+		}
+	}
+
+	/**
+	 * Writes, checks and renames the temporary file of an image (see replace()).
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $path    Original path.
+	 * @param string $temp    Path of the temporary file.
+	 * @param string $format  Container format.
+	 * @param string $content New content.
+	 * @return string Reason code, '' on success.
+	 */
+	private function write_checked( string $path, string $temp, string $format, string $content ): string {
 		// Plain PHP library, also used outside of WordPress (tests); errors are reported as reason code.
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents, WordPress.PHP.NoSilencedErrors.Discouraged
 		if ( strlen( $content ) !== @file_put_contents( $temp, $content, LOCK_EX ) ) {
@@ -796,6 +920,103 @@ final class FileProcessor {
 		$needed = (int) ( $width * $height * 5 * 1.2 );
 
 		return memory_get_usage() + $needed < $bytes;
+	}
+
+	/**
+	 * Format of a file: detect(), and video for a well-formed ftyp of an unknown brand with a moov box.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $path Path.
+	 * @return string Format as detect() names it.
+	 */
+	private static function format_of( string $path ): string {
+		$head   = self::head( $path );
+		$format = self::detect( $head );
+
+		if ( '' !== $format || array() === Movie::brands( $head ) ) {
+			return $format;
+		}
+
+		try {
+			return self::resolve( $format, $head, new FileReader( $path ) );
+		} catch ( RuntimeException $e ) {
+			return '';
+		}
+	}
+
+	/**
+	 * Turns an unknown ISOBMFF brand into video if the data has a moov box.
+	 *
+	 * Cameras write brands of their own (e.g. "pana"); detect() does not know them and must not guess.
+	 * Only the top-level box headers are read, so even a large file is never loaded.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $format Format from detect().
+	 * @param string $head   First bytes.
+	 * @param Reader $reader Data.
+	 * @return string video, or $format unchanged.
+	 */
+	private static function resolve( string $format, string $head, Reader $reader ): string {
+		if ( '' !== $format || array() === Movie::brands( $head ) ) {
+			return $format;
+		}
+
+		$count = 0;
+
+		try {
+			$boxes = Boxes::parse(
+				$reader,
+				0,
+				$reader->size(),
+				static function () use ( &$count ): void {
+					if ( ++$count > self::TOP_LEVEL_BOXES ) {
+						throw new RuntimeException( 'limit_exceeded' );
+					}
+				}
+			);
+		} catch ( RuntimeException $e ) {
+			return $format;
+		}
+
+		return null === Boxes::find( $boxes, 'moov' ) ? $format : 'video';
+	}
+
+	/**
+	 * Report of a file without a container that is checked: GIF is fine, anything else unsupported_format.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $format Format from detect().
+	 * @return Report
+	 */
+	private static function without_container( string $format ): Report {
+		$report         = new Report();
+		$report->format = $format;
+
+		// GIF has no metadata blocks for location data; everything else is unknown.
+		if ( 'gif' !== $format ) {
+			$report->add_error( 'unsupported_format' );
+		}
+
+		return $report;
+	}
+
+	/**
+	 * Report of a file whose check stopped with an unexpected error.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $format Format, as far as known.
+	 * @return Report
+	 */
+	private static function unexpected( string $format ): Report {
+		$report         = new Report();
+		$report->format = $format;
+		$report->add_error( 'unexpected_error' );
+
+		return $report;
 	}
 
 	/**

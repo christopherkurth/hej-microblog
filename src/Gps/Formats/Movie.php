@@ -30,8 +30,9 @@
  * location (gpmd, camm, rtmd, mebx with a location key) fail with
  * location_track, metadata tracks of an unknown kind with unknown_track;
  * mebx without a location key (iPhone: orientation, faces, Live Photo) is
- * fine. Subtitle tracks (e.g. of drones) are not evaluated. Plain PHP
- * without WordPress functions, so it can be tested on its own.
+ * fine (so is a proven motion photo metadata track, see the class). Subtitle
+ * tracks (e.g. of drones) are not evaluated. Plain PHP without WordPress
+ * functions, so it can be tested on its own.
  *
  * @package hej-microblog
  * @since   1.0.0-rc.1
@@ -50,6 +51,22 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Video parser.
+ *
+ * The metadata track of a Google motion photo is fine once its samples have
+ * been read and proven free of location data (MOTION_PHOTO_META). A
+ * compressed movie header (moov/cmov) cannot be checked without unpacking it
+ * and fails with compressed_movie.
+ *
+ * Last line of defence: once all rules ran, every udta and meta box (all
+ * levels) is searched for text in ISO 6709 form (ASCII and UTF-16) with the
+ * replacements applied. Text that is left fails with residual_location, so a
+ * value no rule recognized (an ilst item without its key, a comment) never
+ * passes as clean. Image data in these boxes is left out; the search reads in
+ * chunks and has its own byte limit.
+ *
+ * The guard against direct access must stay within the first 50 lines of the
+ * file (Plugin Check looks no further), so details live here, not in the
+ * file header.
  *
  * @since 1.0.0-rc.1
  */
@@ -82,16 +99,64 @@ final class Movie {
 	private const array LOCATION_ENTRIES = array( 'gpmd', 'camm', 'rtmd' );
 
 	/**
-	 * Default limits: nesting depth, number of boxes, bytes of one metadata box, bytes read in total.
+	 * MIME types of text metadata (mett) tracks that are fine once their samples are proven free of location data.
+	 *
+	 * Google's motion photos carry an optional metadata track with "application/motionphoto-image-meta"
+	 * (https://developer.android.com/media/platform/motion-photo-format, "Video Metadata Track with Machine
+	 * Intelligence Scoring"); its one sample is a MotionPhotoMetadataDescriptor with frame scores,
+	 * presentation timestamps and stabilization flags, nothing else. Older Pixel phones wrote
+	 * "application/microvideo-image-meta-stream" for the same track of their "MicroVideo" format, which is
+	 * not published: it is accepted only if its samples have exactly the same structure, otherwise it
+	 * stays unknown_track. Every other mett type stays unknown_track.
 	 *
 	 * @since 1.0.0-rc.1
-	 * @var array{depth: int, boxes: int, block: int, total: int}
+	 * @var string[]
+	 */
+	private const array MOTION_PHOTO_META = array( 'application/motionphoto-image-meta', 'application/microvideo-image-meta-stream' );
+
+	/**
+	 * Most samples and bytes of a motion photo metadata track that are read (the format has one small sample).
+	 *
+	 * @since 1.0.0-rc.1
+	 * @var array{samples: int, bytes: int}
+	 */
+	private const array MOTION_PHOTO_LIMITS = array(
+		'samples' => 16,
+		'bytes'   => 65536,
+	);
+
+	/**
+	 * Chunk size and overlap of the search for ISO 6709 text (the overlap is longer than any match).
+	 *
+	 * @since 1.0.0-rc.1
+	 * @var array{chunk: int, overlap: int}
+	 */
+	private const array SEARCH = array(
+		'chunk'   => 1048576,
+		'overlap' => 512,
+	);
+
+	/**
+	 * Data types of data atoms that hold images (JPEG, PNG, BMP): left out of the search for ISO 6709 text.
+	 *
+	 * @since 1.0.0-rc.1
+	 * @var int[]
+	 */
+	private const array IMAGE_TYPES = array( 13, 14, 27 );
+
+	/**
+	 * Default limits: nesting depth, number of boxes, bytes of one metadata box, bytes read in total,
+	 * bytes read by the search for ISO 6709 text.
+	 *
+	 * @since 1.0.0-rc.1
+	 * @var array{depth: int, boxes: int, block: int, total: int, search: int}
 	 */
 	private const array LIMITS = array(
-		'depth' => 12,
-		'boxes' => 200000,
-		'block' => 16777216,
-		'total' => 67108864,
+		'depth'  => 12,
+		'boxes'  => 200000,
+		'block'  => 16777216,
+		'total'  => 67108864,
+		'search' => 67108864,
 	);
 
 	/**
@@ -122,7 +187,7 @@ final class Movie {
 	 * Limits of this scan.
 	 *
 	 * @since 1.0.0-rc.1
-	 * @var array{depth: int, boxes: int, block: int, total: int}
+	 * @var array{depth: int, boxes: int, block: int, total: int, search: int}
 	 */
 	private array $limits;
 
@@ -141,6 +206,33 @@ final class Movie {
 	 * @var int
 	 */
 	private int $read = 0;
+
+	/**
+	 * Start and end of the movie in the data (chunk offsets of tracks count from the start).
+	 *
+	 * @since 1.0.0-rc.1
+	 * @var array{start: int, end: int}
+	 */
+	private array $range = array(
+		'start' => 0,
+		'end'   => 0,
+	);
+
+	/**
+	 * Ranges [start, end) of every udta and meta box, for the search for ISO 6709 text.
+	 *
+	 * @since 1.0.0-rc.1
+	 * @var array<int, array{0: int, 1: int}>
+	 */
+	private array $regions = array();
+
+	/**
+	 * Ranges [start, end) of image data inside those boxes, left out of the search.
+	 *
+	 * @since 1.0.0-rc.1
+	 * @var array<int, array{0: int, 1: int}>
+	 */
+	private array $images = array();
 
 	/**
 	 * Constructor.
@@ -240,10 +332,15 @@ final class Movie {
 	 * @return array{report: Report, patches: array<int, string>}
 	 */
 	public static function scan( Reader $reader, int $start, int $end, string $mode = 'movie', array $limits = array() ): array {
-		$movie = new self( $reader, $limits );
+		$movie        = new self( $reader, $limits );
+		$movie->range = array(
+			'start' => $start,
+			'end'   => $end,
+		);
 
 		try {
 			$movie->top( $start, $end, $mode );
+			$movie->search_residue();
 		} catch ( RuntimeException $e ) {
 			$code = in_array( $e->getMessage(), array( 'limit_exceeded', 'unreadable' ), true ) ? $e->getMessage() : 'parse_error';
 			$movie->report->add_error( $code );
@@ -305,6 +402,13 @@ final class Movie {
 				case 'moof':
 					$this->container( $box, 1, 'moof' );
 					break;
+				// A track or track fragment out of place (a broken parent box) still carries metadata that readers show.
+				case 'trak':
+					$this->track( $box, 1 );
+					break;
+				case 'traf':
+					$this->container( $box, 1, 'traf' );
+					break;
 				case 'meta':
 				case 'udta':
 				case 'uuid':
@@ -337,9 +441,13 @@ final class Movie {
 
 			if ( in_array( $type, array( 'meta', 'udta', 'uuid' ), true ) ) {
 				$this->metadata( $child, $depth + 1 );
-			} elseif ( 'moov' === $kind && 'trak' === $type ) {
+			} elseif ( 'moov' === $kind && 'cmov' === $type ) {
+				// A zlib-compressed movie header (old QuickTime) hides all of its metadata; unpacking it is out of scope.
+				$this->report->add_error( 'compressed_movie' );
+			} elseif ( 'trak' === $type ) {
+				// Tracks belong in moov and track fragments in moof; elsewhere they are read all the same.
 				$this->track( $child, $depth + 1 );
-			} elseif ( 'moof' === $kind && 'traf' === $type ) {
+			} elseif ( 'traf' === $type ) {
 				$this->container( $child, $depth + 1, 'traf' );
 			}
 		}
@@ -358,6 +466,7 @@ final class Movie {
 	private function track( array $box, int $depth ): void {
 		$handler = '';
 		$entries = array();
+		$stbl    = null;
 
 		foreach ( $this->children( (int) $box['body'], (int) $box['end'], $depth ) as $child ) {
 			if ( in_array( $child['type'], array( 'meta', 'udta', 'uuid' ), true ) ) {
@@ -373,12 +482,18 @@ final class Movie {
 				if ( 'hdlr' === $mdia['type'] ) {
 					$handler = $this->handler( $mdia );
 				} elseif ( 'minf' === $mdia['type'] ) {
-					$entries = $this->sample_entries( $mdia, $depth + 2 );
+					$tables  = array_values( array_filter( $this->children( $mdia['body'], $mdia['end'], $depth + 2 ), static fn( array $box ): bool => 'stbl' === $box['type'] ) );
+					$entries = array();
+					foreach ( $tables as $table ) {
+						$entries = array_merge( $entries, $this->sample_entries( $table, $depth + 3 ) );
+					}
+					// Samples are located through one sample table; more than one cannot be resolved for sure.
+					$stbl = 1 === count( $tables ) ? $tables[0] : null;
 				}
 			}
 		}
 
-		$this->classify_track( $handler, $entries );
+		$this->classify_track( $handler, $entries, $stbl );
 	}
 
 	/**
@@ -399,56 +514,59 @@ final class Movie {
 	}
 
 	/**
-	 * Lists the sample entries of a track (minf/stbl/stsd), with the keys of mebx entries.
+	 * Lists the sample entries of a track (stbl/stsd), with the keys of mebx entries and the MIME type of mett entries.
 	 *
 	 * @since 1.0.0-rc.1
 	 *
-	 * @param array<string, int|string> $minf  minf box.
+	 * @param array<string, int|string> $stbl  stbl box.
 	 * @param int                       $depth Depth of its children.
-	 * @return array<int, array{type: string, keys: string[]}>
+	 * @return array<int, array{type: string, keys: string[], encoding: string, mime: string}>
 	 * @throws RuntimeException On a structural problem or a limit.
 	 */
-	private function sample_entries( array $minf, int $depth ): array {
+	private function sample_entries( array $stbl, int $depth ): array {
 		$entries = array();
 
-		foreach ( $this->children( (int) $minf['body'], (int) $minf['end'], $depth ) as $stbl ) {
-			if ( 'stbl' !== $stbl['type'] ) {
+		foreach ( $this->children( (int) $stbl['body'], (int) $stbl['end'], $depth ) as $stsd ) {
+			if ( 'stsd' !== $stsd['type'] ) {
 				continue;
 			}
 
-			foreach ( $this->children( $stbl['body'], $stbl['end'], $depth + 1 ) as $stsd ) {
-				if ( 'stsd' !== $stsd['type'] ) {
-					continue;
-				}
+			if ( $stsd['end'] - $stsd['body'] < 8 ) {
+				throw new RuntimeException( 'parse_error' );
+			}
 
-				if ( $stsd['end'] - $stsd['body'] < 8 ) {
-					throw new RuntimeException( 'parse_error' );
-				}
+			foreach ( $this->children( $stsd['body'] + 8, $stsd['end'], $depth + 1 ) as $entry ) {
+				$keys = array();
+				$text = array( '', '' );
 
-				foreach ( $this->children( $stsd['body'] + 8, $stsd['end'], $depth + 2 ) as $entry ) {
-					$keys = array();
-
-					// mebx: 8 bytes of the sample entry, then a keys box with one box per key (keyd: namespace, name).
-					if ( 'mebx' === $entry['type'] && $entry['end'] - $entry['body'] > 8 ) {
-						foreach ( $this->children( $entry['body'] + 8, $entry['end'], $depth + 3 ) as $table ) {
-							if ( 'keys' !== $table['type'] ) {
-								continue;
-							}
-							foreach ( $this->children( $table['body'], $table['end'], $depth + 4 ) as $key ) {
-								foreach ( $this->children( $key['body'], $key['end'], $depth + 5 ) as $keyd ) {
-									if ( 'keyd' === $keyd['type'] && $keyd['end'] - $keyd['body'] > 4 ) {
-										$keys[] = $this->payload( $keyd['body'] + 4, $keyd['end'] - $keyd['body'] - 4 );
-									}
+				// mebx: 8 bytes of the sample entry, then a keys box with one box per key (keyd: namespace, name).
+				if ( 'mebx' === $entry['type'] && $entry['end'] - $entry['body'] > 8 ) {
+					foreach ( $this->children( $entry['body'] + 8, $entry['end'], $depth + 2 ) as $table ) {
+						if ( 'keys' !== $table['type'] ) {
+							continue;
+						}
+						foreach ( $this->children( $table['body'], $table['end'], $depth + 3 ) as $key ) {
+							foreach ( $this->children( $key['body'], $key['end'], $depth + 4 ) as $keyd ) {
+								if ( 'keyd' === $keyd['type'] && $keyd['end'] - $keyd['body'] > 4 ) {
+									$keys[] = $this->payload( $keyd['body'] + 4, $keyd['end'] - $keyd['body'] - 4 );
 								}
 							}
 						}
 					}
-
-					$entries[] = array(
-						'type' => $entry['type'],
-						'keys' => $keys,
-					);
 				}
+
+				// mett (ISO/IEC 14496-12, TextMetaDataSampleEntry): 8 bytes of the sample entry, then content_encoding and mime_format, each ending with a zero byte.
+				if ( 'mett' === $entry['type'] && $entry['end'] - $entry['body'] > 8 ) {
+					$parts = explode( "\0", $this->payload( $entry['body'] + 8, min( 512, $entry['end'] - $entry['body'] - 8 ) ), 3 );
+					$text  = 3 === count( $parts ) ? array( $parts[0], $parts[1] ) : array( '', '' );
+				}
+
+				$entries[] = array(
+					'type'     => $entry['type'],
+					'keys'     => $keys,
+					'encoding' => $text[0],
+					'mime'     => $text[1],
+				);
 			}
 		}
 
@@ -460,11 +578,13 @@ final class Movie {
 	 *
 	 * @since 1.0.0-rc.1
 	 *
-	 * @param string                                          $handler Handler type.
-	 * @param array<int, array{type: string, keys: string[]}> $entries Sample entries.
+	 * @param string                                                                          $handler Handler type.
+	 * @param array<int, array{type: string, keys: string[], encoding: string, mime: string}> $entries Sample entries.
+	 * @param array<string, int|string>|null                                                  $stbl    stbl box of the track.
 	 * @return void
+	 * @throws RuntimeException On a structural problem or a limit.
 	 */
-	private function classify_track( string $handler, array $entries ): void {
+	private function classify_track( string $handler, array $entries, ?array $stbl ): void {
 		if ( 'camm' === $handler ) {
 			$this->report->add_error( 'location_track' );
 			return;
@@ -482,7 +602,15 @@ final class Movie {
 			return;
 		}
 
+		$verify = false;
+
 		foreach ( $entries as $entry ) {
+			// Only plain text (no content encoding such as gzip) can be proven free of location data.
+			if ( 'mett' === $entry['type'] && '' === $entry['encoding'] && in_array( $entry['mime'], self::MOTION_PHOTO_META, true ) ) {
+				$verify = true;
+				continue;
+			}
+
 			if ( 'mebx' !== $entry['type'] ) {
 				$this->report->add_error( 'unknown_track' );
 				continue;
@@ -496,9 +624,278 @@ final class Movie {
 			}
 		}
 
-		if ( array() === $entries ) {
+		if ( array() === $entries || ( $verify && ! $this->motion_photo_samples_clean( $stbl ) ) ) {
 			$this->report->add_error( 'unknown_track' );
 		}
+	}
+
+	/**
+	 * Whether every sample of a motion photo metadata track is a MotionPhotoMetadataDescriptor and nothing else.
+	 *
+	 * The descriptor holds only a model version, frame scores (float), presentation timestamps (integer)
+	 * and stabilization flags. A sample is accepted only if it parses completely into exactly these
+	 * fields with their fixed sizes, so no byte is left for anything else, such as a location.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param array<string, int|string>|null $stbl stbl box of the track.
+	 * @return bool False if a sample cannot be found, read or parsed.
+	 * @throws RuntimeException On a structural problem or a limit.
+	 */
+	private function motion_photo_samples_clean( ?array $stbl ): bool {
+		$samples = null === $stbl ? null : $this->samples( $stbl );
+
+		if ( null === $samples || array() === $samples ) {
+			return false;
+		}
+
+		foreach ( $samples as $sample ) {
+			// Chunk offsets count from the start of the movie, which is not the start of the data in a motion photo.
+			$start = $this->range['start'] + $sample[0];
+
+			if ( $start + $sample[1] > $this->range['end'] ) {
+				return false;
+			}
+
+			if ( ! self::is_motion_photo_descriptor( $this->payload( $start, $sample[1] ) ) ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Offsets (relative to the movie) and sizes of the samples of a track, from stsz, stsc and stco/co64.
+	 *
+	 * Only for small tracks: more samples or bytes than MOTION_PHOTO_LIMITS give null.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param array<string, int|string> $stbl stbl box.
+	 * @return array<int, array{0: int, 1: int}>|null Null if the tables are missing, inconsistent or too large.
+	 * @throws RuntimeException On a structural problem or a limit.
+	 */
+	private function samples( array $stbl ): ?array {
+		$tables = array();
+
+		foreach ( $this->children( (int) $stbl['body'], (int) $stbl['end'], 1 ) as $child ) {
+			if ( in_array( $child['type'], array( 'stsz', 'stsc', 'stco', 'co64' ), true ) && ! isset( $tables[ $child['type'] ] ) ) {
+				$tables[ $child['type'] ] = $this->payload( $child['body'], min( 4096, $child['end'] - $child['body'] ) );
+			}
+		}
+
+		$max   = self::MOTION_PHOTO_LIMITS['samples'];
+		$stsz  = $tables['stsz'] ?? '';
+		$stsc  = $tables['stsc'] ?? '';
+		$co64  = ! isset( $tables['stco'] ) && isset( $tables['co64'] );
+		$stco  = $tables['stco'] ?? ( $tables['co64'] ?? '' );
+		$width = $co64 ? 8 : 4;
+
+		if ( strlen( $stsz ) < 12 || strlen( $stsc ) < 8 || strlen( $stco ) < 8 ) {
+			return null;
+		}
+
+		$fixed = (int) unpack( 'N', $stsz, 4 )[1];
+		$count = (int) unpack( 'N', $stsz, 8 )[1];
+
+		if ( $count > $max || ( 0 === $fixed && strlen( $stsz ) < 12 + 4 * $count ) ) {
+			return null;
+		}
+
+		$sizes = array();
+		for ( $i = 0; $i < $count; $i++ ) {
+			$sizes[] = 0 === $fixed ? (int) unpack( 'N', $stsz, 12 + 4 * $i )[1] : $fixed;
+		}
+
+		if ( array_sum( $sizes ) > self::MOTION_PHOTO_LIMITS['bytes'] ) {
+			return null;
+		}
+
+		$chunk_count = (int) unpack( 'N', $stco, 4 )[1];
+		$run_count   = (int) unpack( 'N', $stsc, 4 )[1];
+
+		if ( $chunk_count > $max || $run_count > $max || strlen( $stco ) < 8 + $width * $chunk_count || strlen( $stsc ) < 8 + 12 * $run_count ) {
+			return null;
+		}
+
+		$runs = array();
+		for ( $i = 0; $i < $run_count; $i++ ) {
+			$runs[] = array( (int) unpack( 'N', $stsc, 8 + 12 * $i )[1], (int) unpack( 'N', $stsc, 12 + 12 * $i )[1] );
+		}
+
+		// Samples fill the chunks in order; the last run whose first chunk is not after a chunk gives its number of samples.
+		$samples = array();
+		$next    = 0;
+
+		for ( $chunk = 0; $chunk < $chunk_count; $chunk++ ) {
+			$offset    = $co64 ? (int) unpack( 'J', $stco, 8 + 8 * $chunk )[1] : (int) unpack( 'N', $stco, 8 + 4 * $chunk )[1];
+			$per_chunk = 0;
+
+			foreach ( $runs as $run ) {
+				$per_chunk = $run[0] <= $chunk + 1 ? $run[1] : $per_chunk;
+			}
+
+			for ( $i = 0; $i < $per_chunk && $next < $count; $i++ ) {
+				if ( $offset < 0 ) {
+					return null;
+				}
+				$samples[] = array( $offset, $sizes[ $next ] );
+				$offset   += $sizes[ $next ];
+				++$next;
+			}
+		}
+
+		return $next === $count ? $samples : null;
+	}
+
+	/**
+	 * Whether data is exactly one MotionPhotoMetadataDescriptor (tag 0xC0) of Google's motion photo format.
+	 *
+	 * Structure (ISO/IEC 14496-1 descriptors, tags of the user private range): C0 holds C1 (score) and
+	 * C4 (flags), each at most once; C1 is a 32-bit model version, one C3 and one C2; C2 is a 32-bit count
+	 * and that many C3; C3 is a 32-bit float and a 64-bit timestamp (12 bytes); C4 holds up to two C5 of
+	 * one byte each.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $data Sample.
+	 * @return bool
+	 */
+	public static function is_motion_photo_descriptor( string $data ): bool {
+		$pos  = 0;
+		$root = self::descriptor( $data, $pos, strlen( $data ), 0xC0 );
+
+		if ( null === $root || strlen( $data ) !== $pos ) {
+			return false;
+		}
+
+		$pos  = $root[0];
+		$seen = array();
+
+		while ( $pos < $root[1] ) {
+			$tag = ord( $data[ $pos ] );
+
+			if ( isset( $seen[ $tag ] ) || ( 0xC1 !== $tag && 0xC4 !== $tag ) ) {
+				return false;
+			}
+
+			$seen[ $tag ] = true;
+			$body         = self::descriptor( $data, $pos, $root[1], $tag );
+
+			if ( null === $body || ! ( 0xC1 === $tag ? self::is_score_descriptor( $data, $body ) : self::is_flags_descriptor( $data, $body ) ) ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Whether a C1 body is a model version, one frame score and one track score.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string                $data Sample.
+	 * @param array{0: int, 1: int} $body Start and end of the body.
+	 * @return bool
+	 */
+	private static function is_score_descriptor( string $data, array $body ): bool {
+		$pos   = $body[0] + 4;
+		$frame = $pos <= $body[1] ? self::descriptor( $data, $pos, $body[1], 0xC3 ) : null;
+
+		if ( null === $frame || 12 !== $frame[1] - $frame[0] ) {
+			return false;
+		}
+
+		$track = self::descriptor( $data, $pos, $body[1], 0xC2 );
+
+		if ( null === $track || $pos !== $body[1] || $track[1] - $track[0] < 4 ) {
+			return false;
+		}
+
+		$count = (int) unpack( 'N', $data, $track[0] )[1];
+		$pos   = $track[0] + 4;
+
+		// Each frame needs 14 bytes at least: a count beyond the body is malformed, and the loop stays short.
+		if ( $count > intdiv( $track[1] - $pos, 14 ) ) {
+			return false;
+		}
+
+		for ( $i = 0; $i < $count; $i++ ) {
+			$frame = self::descriptor( $data, $pos, $track[1], 0xC3 );
+
+			if ( null === $frame || 12 !== $frame[1] - $frame[0] ) {
+				return false;
+			}
+		}
+
+		return $pos === $track[1];
+	}
+
+	/**
+	 * Whether a C4 body is up to two track flags of one byte each.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string                $data Sample.
+	 * @param array{0: int, 1: int} $body Start and end of the body.
+	 * @return bool
+	 */
+	private static function is_flags_descriptor( string $data, array $body ): bool {
+		$pos = $body[0];
+
+		for ( $i = 0; $i < 2 && $pos < $body[1]; $i++ ) {
+			$flag = self::descriptor( $data, $pos, $body[1], 0xC5 );
+
+			if ( null === $flag || 1 !== $flag[1] - $flag[0] ) {
+				return false;
+			}
+		}
+
+		return $pos === $body[1];
+	}
+
+	/**
+	 * Reads the header of a descriptor with an expected tag and moves behind it.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $data Data.
+	 * @param int    $pos  Start of the descriptor; on success the end of it.
+	 * @param int    $end  End of the enclosing range.
+	 * @param int    $tag  Expected tag.
+	 * @return array{0: int, 1: int}|null Start and end of the body, null if malformed.
+	 */
+	private static function descriptor( string $data, int &$pos, int $end, int $tag ): ?array {
+		if ( $pos >= $end || ord( $data[ $pos ] ) !== $tag ) {
+			return null;
+		}
+
+		$size = 0;
+		$at   = $pos + 1;
+
+		// Expandable size: up to four bytes of seven bits, the high bit announces another byte.
+		for ( $i = 0; $i < 4; $i++ ) {
+			if ( $at >= $end ) {
+				return null;
+			}
+
+			$byte = ord( $data[ $at++ ] );
+			$size = ( $size << 7 ) | ( $byte & 0x7F );
+
+			if ( 0 === ( $byte & 0x80 ) ) {
+				if ( $at + $size > $end ) {
+					return null;
+				}
+
+				$pos = $at + $size;
+
+				return array( $at, $at + $size );
+			}
+		}
+
+		return null;
 	}
 
 	/**
@@ -514,6 +911,10 @@ final class Movie {
 	private function metadata( array $box, int $depth ): void {
 		if ( $depth > $this->limits['depth'] ) {
 			throw new RuntimeException( 'limit_exceeded' );
+		}
+
+		if ( 'udta' === $box['type'] || 'meta' === $box['type'] ) {
+			$this->regions[] = array( (int) $box['start'], (int) $box['end'] );
 		}
 
 		switch ( $box['type'] ) {
@@ -878,6 +1279,10 @@ final class Movie {
 			$type  = (int) unpack( 'N', $this->payload( $data['body'], 4 ) )[1] & 0xFFFFFF;
 			$start = $data['body'] + 8;
 
+			if ( in_array( $type, self::IMAGE_TYPES, true ) ) {
+				$this->images[] = array( $start, $start + $length );
+			}
+
 			if ( 'covr' === $name && in_array( $type, array( 13, 14 ), true ) ) {
 				$this->cover( $start, $length );
 				continue;
@@ -1085,18 +1490,22 @@ final class Movie {
 	/**
 	 * Parses an ISO 6709 point: "+52.5200+013.4050+034.567/" (also DDMM and DDMMSS).
 	 *
+	 * Every part may come with or without a fraction, the altitude is optional.
+	 *
 	 * @since 1.0.0-rc.1
 	 *
 	 * @param string $text Text.
 	 * @return array<string, float> latitude, longitude, altitude; empty if not parseable.
 	 */
 	public static function iso6709( string $text ): array {
-		if ( ! preg_match( '/^\s*([+-])(\d+)(\.\d+)?([+-])(\d+)(\.\d+)?(?:([+-]\d+(?:\.\d+)?))?/', $text, $m ) ) {
+		// PREG_UNMATCHED_AS_NULL: without it, preg_match() drops trailing groups that did not match
+		// ("+12-045/" has no longitude fraction and no altitude), and every optional group is null here.
+		if ( ! preg_match( '/^\s*([+-])(\d+)(\.\d+)?([+-])(\d+)(\.\d+)?(?:([+-]\d+(?:\.\d+)?))?/', $text, $m, PREG_UNMATCHED_AS_NULL ) ) {
 			return array();
 		}
 
-		$lat = self::iso_part( $m[2], $m[3], 2 );
-		$lng = self::iso_part( $m[5], $m[6], 3 );
+		$lat = self::iso_part( (string) $m[2], (string) $m[3], 2 );
+		$lng = self::iso_part( (string) $m[5], (string) $m[6], 3 );
 
 		if ( null === $lat || null === $lng ) {
 			return array();
@@ -1177,6 +1586,171 @@ final class Movie {
 	 */
 	private static function neutral( string $value ): bool {
 		return '' === trim( $value, "\0 \t\r\n" );
+	}
+
+	/**
+	 * Searches every udta and meta box for ISO 6709 text that is left once the replacements are applied.
+	 *
+	 * The rules above clean what they recognize; this search does not trust them. It reads the boxes in
+	 * chunks (overlapping, so no text is cut), without image data, within its own byte limit, and records
+	 * residual_location for any text left.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @return void
+	 * @throws RuntimeException On a limit or a range outside of the data.
+	 */
+	private function search_residue(): void {
+		$read = 0;
+
+		foreach ( self::without( self::merged( $this->regions ), self::merged( $this->images ) ) as $segment ) {
+			$chunk = self::SEARCH['chunk'];
+
+			for ( $pos = $segment[0]; $pos < $segment[1]; $pos += $chunk ) {
+				$from  = max( $segment[0], $pos - self::SEARCH['overlap'] );
+				$to    = min( $segment[1], $pos + $chunk );
+				$read += $to - $from;
+
+				if ( $read > $this->limits['search'] ) {
+					throw new RuntimeException( 'limit_exceeded' );
+				}
+
+				if ( self::contains_iso6709( $this->patched( $this->reader->read( $from, $to - $from ), $from ) ) ) {
+					$this->report->add_error( 'residual_location' );
+					return;
+				}
+			}
+		}
+	}
+
+	/**
+	 * Applies the replacements that overlap a range to its bytes.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $bytes Bytes of the range.
+	 * @param int    $start Start of the range.
+	 * @return string
+	 */
+	private function patched( string $bytes, int $start ): string {
+		$end = $start + strlen( $bytes );
+
+		foreach ( $this->patches as $offset => $patch ) {
+			$length = strlen( $patch );
+
+			if ( $offset >= $end || $offset + $length <= $start ) {
+				continue;
+			}
+
+			$skip  = max( 0, $start - $offset );
+			$at    = max( 0, $offset - $start );
+			$part  = substr( $patch, $skip, min( $length - $skip, strlen( $bytes ) - $at ) );
+			$bytes = substr_replace( $bytes, $part, $at, strlen( $part ) );
+		}
+
+		return $bytes;
+	}
+
+	/**
+	 * Merges overlapping and nested ranges.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param array<int, array{0: int, 1: int}> $ranges Ranges [start, end).
+	 * @return array<int, array{0: int, 1: int}> Sorted, without overlaps.
+	 */
+	private static function merged( array $ranges ): array {
+		usort( $ranges, static fn( array $a, array $b ): int => $a[0] <=> $b[0] );
+
+		$merged = array();
+
+		foreach ( $ranges as $range ) {
+			$last = count( $merged ) - 1;
+
+			if ( $last >= 0 && $range[0] <= $merged[ $last ][1] ) {
+				$merged[ $last ][1] = max( $merged[ $last ][1], $range[1] );
+			} else {
+				$merged[] = $range;
+			}
+		}
+
+		return $merged;
+	}
+
+	/**
+	 * Removes ranges from ranges (both sorted and without overlaps).
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param array<int, array{0: int, 1: int}> $ranges  Ranges to keep.
+	 * @param array<int, array{0: int, 1: int}> $removed Ranges to leave out.
+	 * @return array<int, array{0: int, 1: int}>
+	 */
+	private static function without( array $ranges, array $removed ): array {
+		$result = array();
+
+		foreach ( $ranges as $range ) {
+			$start = $range[0];
+
+			foreach ( $removed as $gap ) {
+				if ( $gap[1] <= $start || $gap[0] >= $range[1] ) {
+					continue;
+				}
+
+				if ( $gap[0] > $start ) {
+					$result[] = array( $start, $gap[0] );
+				}
+
+				$start = max( $start, $gap[1] );
+			}
+
+			if ( $start < $range[1] ) {
+				$result[] = array( $start, $range[1] );
+			}
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Whether bytes contain a point in ISO 6709 form, as ASCII/UTF-8 or UTF-16 (either byte order).
+	 *
+	 * A match needs a latitude of 2, 4 or 6 digits and a longitude of 3, 5 or 7 digits, each with a
+	 * sign, and either a fraction in both parts ("+12.3456-045.6789") or the closing slash of ISO 6709
+	 * ("+1230-04530/"). Dates, times, versions and phone numbers do not have this form.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $bytes Bytes.
+	 * @return bool
+	 */
+	public static function contains_iso6709( string $bytes ): bool {
+		static $patterns = null;
+
+		if ( null === $patterns ) {
+			$patterns = array();
+
+			// One pattern per encoding: an ASCII character, or that character with a zero byte before (BE) or after (LE) it.
+			foreach ( array( '%s', '\x00%s', '%s\x00' ) as $unit ) {
+				$c        = static fn( string $chars ): string => '(?:' . sprintf( $unit, $chars ) . ')';
+				$sign     = $c( '[+-]' );
+				$digit    = $c( '\d' );
+				$fraction = '(?:' . $c( '\.' ) . $digit . '{1,15})';
+				$lat      = $sign . '(?:' . $digit . '{6}|' . $digit . '{4}|' . $digit . '{2})';
+				$lng      = $sign . '(?:' . $digit . '{7}|' . $digit . '{5}|' . $digit . '{3})';
+				$altitude = '(?:' . $sign . $digit . '{1,10}' . $fraction . '?)';
+
+				$patterns[] = '/(?<!' . $c( '[\d.]' ) . ')' . $lat . '(?:' . $fraction . $lng . $fraction . '|' . $fraction . '?' . $lng . $fraction . '?' . $altitude . '?' . $c( '\/' ) . ')/';
+			}
+		}
+
+		foreach ( $patterns as $pattern ) {
+			if ( 1 === preg_match( $pattern, $bytes ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
