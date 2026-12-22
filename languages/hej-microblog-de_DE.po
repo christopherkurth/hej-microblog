@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: German\n"
 "Last-Translator: Christopher Kurth\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-22T16:43:04+00:00\n"
+"PO-Revision-Date: 2026-12-22T17:09:05+00:00\n"
 "POT-Creation-Date: 2026-12-22T15:06:04+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: HEJ Microblog\n"
@@ -160,105 +160,117 @@ msgstr "Alle Formate"
 msgid "Filter by format"
 msgstr "Nach Format filtern"
 
-#: src/Admin/SeoSettings.php:131
+#: src/Admin/SeoSettings.php:173
 msgid "Micro posts"
 msgstr "Micro-Posts"
 
-#: src/Admin/SeoSettings.php:138
+#: src/Admin/SeoSettings.php:180
 msgid "Archives"
 msgstr "Archive"
 
-#: src/Admin/SeoSettings.php:146
-#: src/Admin/SeoSettings.php:275
+#: src/Admin/SeoSettings.php:190
+#: src/Admin/SeoSettings.php:365
 msgid "Social image"
 msgstr "Social-Media-Bild"
 
-#: src/Admin/SeoSettings.php:163
+#: src/Admin/SeoSettings.php:226
 msgid "Whether search engines may index micro posts. “Noindex” is always output as “noindex, follow”; such micro posts are not listed in the sitemaps. Each micro post can override the default of its format in the editor sidebar “Microblog”."
 msgstr "Ob Suchmaschinen Micro-Posts indexieren dürfen. „Noindex“ wird immer als „noindex, follow“ ausgegeben; solche Micro-Posts stehen nicht in den Sitemaps. Jeder Micro-Post kann die Voreinstellung seines Formats in der Editor-Seitenleiste „Microblog“ überschreiben."
 
-#: src/Admin/SeoSettings.php:171
+#: src/Admin/SeoSettings.php:234
 msgid "SEOPress is active: these values are passed to SEOPress, which outputs the robots tag and the sitemap. The SEOPress option “noindex” of a micro post also applies."
 msgstr "SEOPress ist aktiv: Diese Werte werden an SEOPress übergeben, das den Robots-Tag und die Sitemap ausgibt. Die SEOPress-Option „noindex“ eines Micro-Posts gilt zusätzlich."
 
-#: src/Admin/SeoSettings.php:176
+#: src/Admin/SeoSettings.php:239
 msgid "Another SEO plugin is active. HEJ Microblog outputs no robots tag; set the indexing of micro posts in that plugin. The core sitemap still lists only indexable micro posts."
 msgstr "Ein anderes SEO-Plugin ist aktiv. HEJ Microblog gibt keinen Robots-Tag aus; stelle die Indexierung von Micro-Posts in diesem Plugin ein. Die WordPress-Sitemap listet weiterhin nur indexierbare Micro-Posts."
 
-#: src/Admin/SeoSettings.php:185
+#: src/Admin/SeoSettings.php:248
 msgid "Open the SEOPress settings"
 msgstr "SEOPress-Einstellungen öffnen"
 
-#: src/Admin/SeoSettings.php:201
+#: src/Admin/SeoSettings.php:264
 msgid "Default per post format"
 msgstr "Voreinstellung pro Beitragsformat"
 
-#: src/Admin/SeoSettings.php:206
+#: src/Admin/SeoSettings.php:269
 msgid "Without format"
 msgstr "Ohne Format"
 
-#: src/Admin/SeoSettings.php:220
+#: src/Admin/SeoSettings.php:283
 msgid "Default for every format: noindex. Micro posts are short and often only make sense in context; index the formats that stand on their own."
 msgstr "Voreinstellung für jedes Format: noindex. Micro-Posts sind kurz und ergeben oft nur im Zusammenhang Sinn; indexiere die Formate, die für sich stehen."
 
-#: src/Admin/SeoSettings.php:239
+#: src/Admin/SeoSettings.php:302
 msgid "The microblog archive and the format archives, e.g."
 msgstr "Das Microblog-Archiv und die Format-Archive, z. B."
 
-#: src/Admin/SeoSettings.php:259
-msgid "First image, then Image Socialiser"
-msgstr "Erstes Bild, dann Image Socialiser"
+#: src/Admin/SeoSettings.php:324
+msgid "Micro posts use their first image, otherwise the default image of SEOPress."
+msgstr "Micro-Posts nutzen ihr erstes Bild, sonst das Standardbild von SEOPress."
 
-#: src/Admin/SeoSettings.php:260
-msgid "Micro posts with an image use their first image. Micro posts without an image use the image of Image Socialiser, otherwise the SEOPress default."
-msgstr "Micro-Posts mit Bild nutzen ihr erstes Bild. Micro-Posts ohne Bild nutzen das Bild von Image Socialiser, sonst die SEOPress-Voreinstellung."
+#. translators: %s: link to the plugin Image Socialiser.
+#: src/Admin/SeoSettings.php:327
+#, php-format
+msgid "%s (optional) can create images for micro posts without a photo."
+msgstr "%s (optional) kann Bilder für Micro-Posts ohne Foto erzeugen."
 
-#: src/Admin/SeoSettings.php:264
-msgid "First image"
-msgstr "Erstes Bild"
-
-#: src/Admin/SeoSettings.php:265
-msgid "Micro posts with an image use their first image. Micro posts without an image use the SEOPress default."
-msgstr "Micro-Posts mit Bild nutzen ihr erstes Bild. Micro-Posts ohne Bild nutzen die SEOPress-Voreinstellung."
-
-#: src/Admin/SeoSettings.php:269
+#: src/Admin/SeoSettings.php:328
+#: src/Admin/SeoSettings.php:349
 msgid "Image Socialiser"
 msgstr "Image Socialiser"
 
-#: src/Admin/SeoSettings.php:270
+#: src/Admin/SeoSettings.php:341
+msgid "First image, then Image Socialiser"
+msgstr "Erstes Bild, dann Image Socialiser"
+
+#: src/Admin/SeoSettings.php:342
+msgid "Micro posts with an image use their first image. Micro posts without an image use the image of Image Socialiser, otherwise the SEOPress default."
+msgstr "Micro-Posts mit Bild nutzen ihr erstes Bild. Micro-Posts ohne Bild nutzen das Bild von Image Socialiser, sonst die SEOPress-Voreinstellung."
+
+#: src/Admin/SeoSettings.php:345
+msgid "First image"
+msgstr "Erstes Bild"
+
+#: src/Admin/SeoSettings.php:346
+msgid "Micro posts with an image use their first image. Micro posts without an image use the SEOPress default."
+msgstr "Micro-Posts mit Bild nutzen ihr erstes Bild. Micro-Posts ohne Bild nutzen die SEOPress-Voreinstellung."
+
+#: src/Admin/SeoSettings.php:350
 msgid "Every micro post uses the image of Image Socialiser."
 msgstr "Jeder Micro-Post nutzt das Bild von Image Socialiser."
 
-#: src/Admin/SeoSettings.php:297
-msgid "Used for og:image and twitter:image through SEOPress. An image set in the micro post in SEOPress always wins, then an image chosen in the micro post in Image Socialiser."
-msgstr "Wird über SEOPress für og:image und twitter:image verwendet. Ein im Micro-Post in SEOPress gesetztes Bild hat immer Vorrang, danach ein im Micro-Post in Image Socialiser gewähltes Bild."
+#: src/Admin/SeoSettings.php:358
+msgid "Image Socialiser creates a share image for every post: its text on a design you set up once."
+msgstr "Image Socialiser erzeugt für jeden Beitrag ein Vorschaubild zum Teilen: seinen Text auf einem Design, das du einmal einrichtest."
 
-#: src/Admin/SeoSettings.php:304
+#: src/Admin/SeoSettings.php:360
+#: src/Admin/SeoSettings.php:392
 msgid "Open the Image Socialiser settings"
 msgstr "Image-Socialiser-Einstellungen öffnen"
 
-#: src/Admin/SeoSettings.php:321
-msgid "Image Socialiser is not active. Until it is, every option uses the first image of the micro post and otherwise the SEOPress default."
-msgstr "Image Socialiser ist nicht aktiv. Bis dahin nutzt jede Option das erste Bild des Micro-Posts und sonst die SEOPress-Voreinstellung."
+#: src/Admin/SeoSettings.php:385
+msgid "Used for og:image and twitter:image through SEOPress. An image set in the micro post in SEOPress always wins, then an image chosen in the micro post in Image Socialiser."
+msgstr "Wird über SEOPress für og:image und twitter:image verwendet. Ein im Micro-Post in SEOPress gesetztes Bild hat immer Vorrang, danach ein im Micro-Post in Image Socialiser gewähltes Bild."
 
-#: src/Admin/SeoSettings.php:328
+#: src/Admin/SeoSettings.php:411
 msgid "Image Socialiser is active, but micro posts are not enabled there (Settings → Social Images → General → Post types). Until they are, every option uses the first image of the micro post and otherwise the SEOPress default."
 msgstr "Image Socialiser ist aktiv, aber Micro-Posts sind dort nicht eingeschaltet (Einstellungen → Social-Media-Bilder → Allgemein → Inhaltstypen). Bis dahin nutzt jede Option das erste Bild des Micro-Posts und sonst die SEOPress-Voreinstellung."
 
-#: src/Admin/SeoSettings.php:330
+#: src/Admin/SeoSettings.php:413
 msgid "Image Socialiser still generates images for micro posts, but they are only used where an image was chosen in the micro post. Disable micro posts in Image Socialiser to skip the generation."
 msgstr "Image Socialiser erzeugt weiterhin Bilder für Micro-Posts, sie werden aber nur genutzt, wo im Micro-Post ein Bild gewählt wurde. Schalte Micro-Posts in Image Socialiser aus, um die Erzeugung zu überspringen."
 
-#: src/Admin/SeoSettings.php:334
+#: src/Admin/SeoSettings.php:417
 msgid "Image Socialiser does not output its images through SEOPress. HEJ Microblog leaves it alone; this setting only applies with SEOPress."
 msgstr "Image Socialiser gibt seine Bilder nicht über SEOPress aus. HEJ Microblog greift dort nicht ein; diese Einstellung gilt nur mit SEOPress."
 
-#: src/Admin/SeoSettings.php:359
+#: src/Admin/SeoSettings.php:442
 #: assets/js/editor.js:439
 msgid "Index"
 msgstr "Indexieren"
 
-#: src/Admin/SeoSettings.php:362
+#: src/Admin/SeoSettings.php:445
 #: assets/js/editor.js:443
 msgid "Noindex"
 msgstr "Nicht indexieren (noindex)"

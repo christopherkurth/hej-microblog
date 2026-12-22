@@ -123,6 +123,7 @@ All settings are removed. The micro posts, their images and the stored location 
 * Breaking: no more updates through Git Updater. Sites on 1.0.0-beta.1 install this version once from the release ZIP.
 * Breaking for extensions: Settings → Microblog has tabs with one option group each; `hej_microblog_settings_sections` fires once per tab with `( $tab, $page, $group )`.
 * Settings → Microblog in tabs (General, Search engines, Fediverse, Advanced), each saved on its own; "Settings" link in the plugin list.
+* Social image setting only where it has an effect: with SEOPress alone a short explanation, the choice only with Image Socialiser, nothing without SEOPress. The stored value stays.
 * Standalone plugin instead of a theme module; compiled German translations included.
 * HEJ Location: the plugin supplies the stored location of photos to HEJ Location (`hej_location_attachment_gps`); while the location panel is hidden, "Location from photo" does not write the Geodata fields.
 * Fix: the comments title of the block theme template no longer shows an empty post title.

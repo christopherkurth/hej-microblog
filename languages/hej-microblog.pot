@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T16:43:03+00:00\n"
+"POT-Creation-Date: 2026-12-22T17:09:04+00:00\n"
 "Project-Id-Version: HEJ Microblog 1.0.0-beta.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hej-microblog\n"
 "X-Domain: hej-microblog\n"
@@ -161,105 +161,117 @@ msgstr ""
 msgid "Filter by format"
 msgstr ""
 
-#: src/Admin/SeoSettings.php:131
+#: src/Admin/SeoSettings.php:173
 msgid "Micro posts"
 msgstr ""
 
-#: src/Admin/SeoSettings.php:138
+#: src/Admin/SeoSettings.php:180
 msgid "Archives"
 msgstr ""
 
-#: src/Admin/SeoSettings.php:146
-#: src/Admin/SeoSettings.php:275
+#: src/Admin/SeoSettings.php:190
+#: src/Admin/SeoSettings.php:365
 msgid "Social image"
 msgstr ""
 
-#: src/Admin/SeoSettings.php:163
+#: src/Admin/SeoSettings.php:226
 msgid "Whether search engines may index micro posts. “Noindex” is always output as “noindex, follow”; such micro posts are not listed in the sitemaps. Each micro post can override the default of its format in the editor sidebar “Microblog”."
 msgstr ""
 
-#: src/Admin/SeoSettings.php:171
+#: src/Admin/SeoSettings.php:234
 msgid "SEOPress is active: these values are passed to SEOPress, which outputs the robots tag and the sitemap. The SEOPress option “noindex” of a micro post also applies."
 msgstr ""
 
-#: src/Admin/SeoSettings.php:176
+#: src/Admin/SeoSettings.php:239
 msgid "Another SEO plugin is active. HEJ Microblog outputs no robots tag; set the indexing of micro posts in that plugin. The core sitemap still lists only indexable micro posts."
 msgstr ""
 
-#: src/Admin/SeoSettings.php:185
+#: src/Admin/SeoSettings.php:248
 msgid "Open the SEOPress settings"
 msgstr ""
 
-#: src/Admin/SeoSettings.php:201
+#: src/Admin/SeoSettings.php:264
 msgid "Default per post format"
 msgstr ""
 
-#: src/Admin/SeoSettings.php:206
+#: src/Admin/SeoSettings.php:269
 msgid "Without format"
 msgstr ""
 
-#: src/Admin/SeoSettings.php:220
+#: src/Admin/SeoSettings.php:283
 msgid "Default for every format: noindex. Micro posts are short and often only make sense in context; index the formats that stand on their own."
 msgstr ""
 
-#: src/Admin/SeoSettings.php:239
+#: src/Admin/SeoSettings.php:302
 msgid "The microblog archive and the format archives, e.g."
 msgstr ""
 
-#: src/Admin/SeoSettings.php:259
-msgid "First image, then Image Socialiser"
+#: src/Admin/SeoSettings.php:324
+msgid "Micro posts use their first image, otherwise the default image of SEOPress."
 msgstr ""
 
-#: src/Admin/SeoSettings.php:260
-msgid "Micro posts with an image use their first image. Micro posts without an image use the image of Image Socialiser, otherwise the SEOPress default."
-msgstr ""
-
-#: src/Admin/SeoSettings.php:264
-msgid "First image"
-msgstr ""
-
-#: src/Admin/SeoSettings.php:265
-msgid "Micro posts with an image use their first image. Micro posts without an image use the SEOPress default."
-msgstr ""
-
-#: src/Admin/SeoSettings.php:269
-msgid "Image Socialiser"
-msgstr ""
-
-#: src/Admin/SeoSettings.php:270
-msgid "Every micro post uses the image of Image Socialiser."
-msgstr ""
-
-#: src/Admin/SeoSettings.php:297
-msgid "Used for og:image and twitter:image through SEOPress. An image set in the micro post in SEOPress always wins, then an image chosen in the micro post in Image Socialiser."
-msgstr ""
-
-#: src/Admin/SeoSettings.php:304
-msgid "Open the Image Socialiser settings"
-msgstr ""
-
-#: src/Admin/SeoSettings.php:321
-msgid "Image Socialiser is not active. Until it is, every option uses the first image of the micro post and otherwise the SEOPress default."
+#. translators: %s: link to the plugin Image Socialiser.
+#: src/Admin/SeoSettings.php:327
+#, php-format
+msgid "%s (optional) can create images for micro posts without a photo."
 msgstr ""
 
 #: src/Admin/SeoSettings.php:328
+#: src/Admin/SeoSettings.php:349
+msgid "Image Socialiser"
+msgstr ""
+
+#: src/Admin/SeoSettings.php:341
+msgid "First image, then Image Socialiser"
+msgstr ""
+
+#: src/Admin/SeoSettings.php:342
+msgid "Micro posts with an image use their first image. Micro posts without an image use the image of Image Socialiser, otherwise the SEOPress default."
+msgstr ""
+
+#: src/Admin/SeoSettings.php:345
+msgid "First image"
+msgstr ""
+
+#: src/Admin/SeoSettings.php:346
+msgid "Micro posts with an image use their first image. Micro posts without an image use the SEOPress default."
+msgstr ""
+
+#: src/Admin/SeoSettings.php:350
+msgid "Every micro post uses the image of Image Socialiser."
+msgstr ""
+
+#: src/Admin/SeoSettings.php:358
+msgid "Image Socialiser creates a share image for every post: its text on a design you set up once."
+msgstr ""
+
+#: src/Admin/SeoSettings.php:360
+#: src/Admin/SeoSettings.php:392
+msgid "Open the Image Socialiser settings"
+msgstr ""
+
+#: src/Admin/SeoSettings.php:385
+msgid "Used for og:image and twitter:image through SEOPress. An image set in the micro post in SEOPress always wins, then an image chosen in the micro post in Image Socialiser."
+msgstr ""
+
+#: src/Admin/SeoSettings.php:411
 msgid "Image Socialiser is active, but micro posts are not enabled there (Settings → Social Images → General → Post types). Until they are, every option uses the first image of the micro post and otherwise the SEOPress default."
 msgstr ""
 
-#: src/Admin/SeoSettings.php:330
+#: src/Admin/SeoSettings.php:413
 msgid "Image Socialiser still generates images for micro posts, but they are only used where an image was chosen in the micro post. Disable micro posts in Image Socialiser to skip the generation."
 msgstr ""
 
-#: src/Admin/SeoSettings.php:334
+#: src/Admin/SeoSettings.php:417
 msgid "Image Socialiser does not output its images through SEOPress. HEJ Microblog leaves it alone; this setting only applies with SEOPress."
 msgstr ""
 
-#: src/Admin/SeoSettings.php:359
+#: src/Admin/SeoSettings.php:442
 #: assets/js/editor.js:439
 msgid "Index"
 msgstr ""
 
-#: src/Admin/SeoSettings.php:362
+#: src/Admin/SeoSettings.php:445
 #: assets/js/editor.js:443
 msgid "Noindex"
 msgstr ""

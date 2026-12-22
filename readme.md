@@ -410,7 +410,7 @@ Without SEOPress the plugin only sets the document `<title>` (see "Display title
 
 Optional: [Image Socialiser](https://github.com/krafit/image-socialiser) by Simon Kraft (GPL-2.0) generates branded Open Graph images per post as static files and passes them to SEOPress. HEJ Microblog works without it.
 
-**Settings → Microblog → Search engines → Social image** (option `hej_micro_social_image`):
+**Settings → Microblog → Search engines → Social image** (option `hej_micro_social_image`). The field only appears with SEOPress, because the social image is output through SEOPress. With SEOPress alone it has no choice: it says that micro posts use their first image, otherwise the SEOPress default image, and links Image Socialiser once. With SEOPress and Image Socialiser active, it offers three options:
 
 - **First image, then Image Socialiser** (`first_image_then_plugin`, default): micro posts with an image use their first image; micro posts without an image use the image of Image Socialiser if it is available, otherwise the SEOPress default.
 - **First image** (`first_image`): micro posts with an image use their first image; without an image the SEOPress value stays.
@@ -422,7 +422,7 @@ Order of precedence, per network (`og:image`, `twitter:image`):
 2. An image chosen in the micro post in Image Socialiser (its sidebar), if Image Socialiser is available.
 3. The setting above.
 
-Image Socialiser counts as available if it is active, micro posts are enabled there (Settings → Social Images → General → Post types) and it outputs through SEOPress (it picks the first active SEO plugin it supports). Otherwise every setting behaves like "First image", the options that need it are disabled, and the settings page says why. With "First image" and micro posts enabled in Image Socialiser, a notice says that its images are generated but not used.
+Image Socialiser counts as available if it is active, micro posts are enabled there (Settings → Social Images → General → Post types) and it outputs through SEOPress (it picks the first active SEO plugin it supports). Otherwise every setting behaves like "First image". While Image Socialiser is active but not available, a notice on the settings page says why. With "First image" and micro posts enabled in Image Socialiser, a notice says that its images are generated but not used.
 
 How the result stays the same in any load order:
 
@@ -475,7 +475,7 @@ The URL base `micro` can be changed under **Settings → Permalinks → Microblo
   - **Display → Camera data:** **Show camera data by default** (option `hej_micro_show_exif`, off by default). Each micro post can override it in the editor.
   - **Display → Lists and archives:** **Show camera data and location in lists and archives** (option `hej_micro_details_in_lists`, off by default). Off: camera data and location only appear on the page of the micro post, see "Output → Details".
   - **Feeds → Main feed:** **Include micro posts in the main feed** (option `hej_micro_in_main_feed`, off by default), see "Feeds".
-- **Search engines:** indexing per post format and of the archives, see "Search engines"; source of the social image, see "Social image and Image Socialiser". With SEOPress, notices show how the values reach SEOPress and where its settings contradict them.
+- **Search engines:** indexing per post format and of the archives, see "Search engines"; source of the social image (only with SEOPress; a choice only with Image Socialiser as well), see "Social image and Image Socialiser". With SEOPress, notices show how the values reach SEOPress and where its settings contradict them.
 - **Fediverse** (only with the ActivityPub plugin active): status of ActivityPub and **Do not federate micro posts while location data could not be removed from an image** (option `hej_micro_hold_federation_on_gps_failure`, on by default), see "Fediverse".
 - **Advanced**
   - **Uninstall → Delete content:** **Also remove all content when the plugin is deleted** (off by default).

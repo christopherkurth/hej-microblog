@@ -34,6 +34,12 @@
 	font-weight: 400;
 }
 
+/* Social image: what Image Socialiser is, above the options. */
+.form-table p.hej-micro-field-intro {
+	max-width: 640px;
+	margin: 0 0 12px;
+}
+
 /* Social image: one option per paragraph, its description below. */
 .form-table p.hej-micro-choice {
 	max-width: 640px;
