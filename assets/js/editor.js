@@ -18,7 +18,8 @@
  *   if ActivityPub federates micro posts (config.activitypub)
  *   and for missing alternative texts.
  *
- * @package hej-microblog
+ * @param {Object} wp     WordPress script globals (window.wp).
+ * @param {Object} config Editor configuration (window.hejMicroEditorConfig).
  */
 
 ( function ( wp, config ) {
@@ -29,12 +30,7 @@
 	}
 
 	const { __, _n, sprintf } = wp.i18n;
-	const {
-		createElement: el,
-		createPortal,
-		useEffect,
-		useState,
-	} = wp.element;
+	const { createElement: el, createPortal, useEffect, useState } = wp.element;
 	const { select, dispatch, subscribe, useSelect } = wp.data;
 	const { createBlocksFromInnerBlocksTemplate, getBlockType } = wp.blocks;
 	const { Button, SelectControl, createSlotFill } = wp.components;
@@ -70,7 +66,10 @@
 			return next( options );
 		}
 
-		if ( false === options.parse && 'function' === typeof window.Response ) {
+		if (
+			false === options.parse &&
+			'function' === typeof window.Response
+		) {
 			return Promise.resolve(
 				new window.Response( '[]', {
 					status: 200,
@@ -245,7 +244,7 @@
 				actions: [
 					{
 						label: __( 'Insert template', 'hej-microblog' ),
-						onClick: function () {
+						onClick() {
 							insertTemplate( format );
 						},
 					},
@@ -332,11 +331,11 @@
 	function robotsDefaultLabel( format ) {
 		const defaults = config.robots || {};
 		const index = 'index' === defaults[ format ];
-		const known = ( config.formats || [] ).find( function ( item ) {
+		const knownFormat = ( config.formats || [] ).find( function ( item ) {
 			return item.slug === format;
 		} );
 
-		if ( ! known ) {
+		if ( ! knownFormat ) {
 			return index
 				? __( 'Default (index)', 'hej-microblog' )
 				: __( 'Default (noindex)', 'hej-microblog' );
@@ -346,13 +345,13 @@
 			? sprintf(
 					/* translators: %s: post format, e.g. Image. */
 					__( 'Default (%s: index)', 'hej-microblog' ),
-					known.label
-			  )
+					knownFormat.label
+				)
 			: sprintf(
 					/* translators: %s: post format, e.g. Image. */
 					__( 'Default (%s: noindex)', 'hej-microblog' ),
-					known.label
-			  );
+					knownFormat.label
+				);
 	}
 
 	function MicroblogPanel() {
@@ -371,7 +370,10 @@
 			'meta'
 		);
 
-		if ( config.postType !== data.postType || ! PluginDocumentSettingPanel ) {
+		if (
+			config.postType !== data.postType ||
+			! PluginDocumentSettingPanel
+		) {
 			return null;
 		}
 
@@ -421,18 +423,21 @@
 							? __(
 									'Passed to SEOPress. Its option “noindex” of this post also applies.',
 									'hej-microblog'
-							  )
+								)
 							: __(
 									'Whether search engines may index this micro post.',
 									'hej-microblog'
-							  ),
+								),
 						value: robotsValue,
 						options: [
 							{
 								value: '',
 								label: robotsDefaultLabel( data.format ),
 							},
-							{ value: 'index', label: __( 'Index', 'hej-microblog' ) },
+							{
+								value: 'index',
+								label: __( 'Index', 'hej-microblog' ),
+							},
 							{
 								value: 'noindex',
 								label: __( 'Noindex', 'hej-microblog' ),
@@ -440,12 +445,14 @@
 						],
 						onChange( next ) {
 							setMeta(
-								Object.assign( {}, meta, { [ robotsKey ]: next } )
+								Object.assign( {}, meta, {
+									[ robotsKey ]: next,
+								} )
 							);
 						},
 						__next40pxDefaultSize: true,
 						__nextHasNoMarginBottom: true,
-				  } )
+					} )
 				: null,
 			missing.length
 				? el(
@@ -462,7 +469,7 @@
 							},
 							__( 'Insert template', 'hej-microblog' )
 						)
-				  )
+					)
 				: null,
 			el( SidebarSlot, {
 				fillProps: {
@@ -538,7 +545,10 @@
 			place();
 
 			const observer = new window.MutationObserver( schedule );
-			observer.observe( document.body, { childList: true, subtree: true } );
+			observer.observe( document.body, {
+				childList: true,
+				subtree: true,
+			} );
 
 			return function () {
 				observer.disconnect();
@@ -602,7 +612,7 @@
 									dangerouslySetInnerHTML: {
 										__html: item.icon,
 									},
-							  } )
+								} )
 							: null,
 						el(
 							'span',
@@ -652,7 +662,7 @@
 		.map( function ( pattern ) {
 			try {
 				return new RegExp( pattern, 'i' );
-			} catch ( error ) {
+			} catch {
 				return null;
 			}
 		} )
@@ -669,7 +679,11 @@
 		( blocks || [] ).forEach( function ( block ) {
 			const attrs = block.attributes || {};
 
-			if ( ( 'core/image' === block.name || 'core/cover' === block.name ) && attrs.id ) {
+			if (
+				( 'core/image' === block.name ||
+					'core/cover' === block.name ) &&
+				attrs.id
+			) {
 				list.push( { id: Number( attrs.id ), alt: attrs.alt || '' } );
 			}
 			if (
@@ -677,13 +691,19 @@
 				attrs.mediaId &&
 				'video' !== attrs.mediaType
 			) {
-				list.push( { id: Number( attrs.mediaId ), alt: attrs.mediaAlt || '' } );
+				list.push( {
+					id: Number( attrs.mediaId ),
+					alt: attrs.mediaAlt || '',
+				} );
 			}
 			if ( 'core/gallery' === block.name ) {
 				// Galleries before WordPress 5.9 keep their images in attributes.
 				if ( Array.isArray( attrs.images ) && attrs.images.length ) {
 					attrs.images.forEach( function ( image ) {
-						list.push( { id: Number( image.id ), alt: image.alt || '' } );
+						list.push( {
+							id: Number( image.id ),
+							alt: image.alt || '',
+						} );
 					} );
 				} else if ( Array.isArray( attrs.ids ) ) {
 					attrs.ids.forEach( function ( id ) {
@@ -709,7 +729,10 @@
 
 			return {
 				images: JSON.stringify( images ),
-				featured: Number( editor.getEditedPostAttribute( 'featured_media' ) ) || 0,
+				featured:
+					Number(
+						editor.getEditedPostAttribute( 'featured_media' )
+					) || 0,
 				saving: editor.isSavingPost() && ! editor.isAutosavingPost(),
 			};
 		}, [] );
@@ -751,6 +774,8 @@
 				}
 				setWasSaving( state.saving );
 			},
+			// Only a change of state.saving counts; wasSaving is its previous value.
+			// eslint-disable-next-line react-hooks/exhaustive-deps
 			[ state.saving ]
 		);
 
@@ -765,11 +790,14 @@
 				setLoading( true );
 
 				wp.apiFetch( {
-					path: config.gpsPath + '?ids=' + encodeURIComponent( idList ),
+					path:
+						config.gpsPath + '?ids=' + encodeURIComponent( idList ),
 				} )
 					.then( function ( response ) {
 						if ( active ) {
-							setItems( Array.isArray( response ) ? response : [] );
+							setItems(
+								Array.isArray( response ) ? response : []
+							);
 						}
 					} )
 					.catch( function () {
@@ -838,7 +866,10 @@
 							.catch( function ( response ) {
 								setError(
 									( response && response.message ) ||
-										__( 'The request failed.', 'hej-microblog' )
+										__(
+											'The request failed.',
+											'hej-microblog'
+										)
 								);
 							} )
 							.finally( function () {
@@ -882,7 +913,7 @@
 								'span',
 								{ className: 'hej-micro-gps__reason' },
 								item.reason_message
-						  )
+							)
 						: null,
 					'failed' === item.status || 'pending' === item.status
 						? el( StripButton, { id: item.id, strip } )
@@ -1032,11 +1063,11 @@
 					? __(
 							'Describe what the image shows (image block → Alternative text). Screen readers read it, and the Fediverse shows it as image description.',
 							'hej-microblog'
-					  )
+						)
 					: __(
 							'Describe what the image shows (image block → Alternative text). Screen readers read it to people who cannot see the image.',
 							'hej-microblog'
-					  )
+						)
 			)
 		);
 	}
@@ -1068,7 +1099,7 @@
 							'hej-microblog'
 						),
 						max
-				  )
+					)
 		);
 	}
 
@@ -1094,7 +1125,8 @@
 		const longitude = meta[ GEO.longitude ] || '';
 		const address = meta[ GEO.address ] || '';
 		const isPublic = 1 === Number( meta[ GEO.public ] );
-		const hasLocation = '' !== address || ( '' !== latitude && '' !== longitude );
+		const hasLocation =
+			'' !== address || ( '' !== latitude && '' !== longitude );
 		const candidates = items.filter( function ( item ) {
 			return item.has_coordinates;
 		} );
@@ -1136,7 +1168,7 @@
 							: __(
 									'The location is private until you show it publicly.',
 									'hej-microblog'
-							  )
+								)
 					);
 				} )
 				.catch( function ( response ) {
@@ -1157,7 +1189,7 @@
 						__( '%1$s (%2$s)', 'hej-microblog' ),
 						item.filename,
 						item.place_label
-				  )
+					)
 				: item.filename;
 		}
 
@@ -1188,7 +1220,7 @@
 							edit( { [ GEO.public ]: next ? 1 : 0 } );
 						},
 						__nextHasNoMarginBottom: true,
-				  } )
+					} )
 				: null,
 			candidates.length > 1
 				? el( SelectControl, {
@@ -1205,14 +1237,14 @@
 						},
 						__next40pxDefaultSize: true,
 						__nextHasNoMarginBottom: true,
-				  } )
+					} )
 				: null,
 			1 === candidates.length
 				? el(
 						'p',
 						{ className: 'hej-micro-location__source' },
 						candidateLabel( candidates[ 0 ] )
-				  )
+					)
 				: null,
 			candidates.length
 				? el(
@@ -1225,7 +1257,7 @@
 							onClick: takeLocation,
 						},
 						__( 'Use location from photo', 'hej-microblog' )
-				  )
+					)
 				: null,
 			hasLocation
 				? el(
@@ -1246,10 +1278,14 @@
 							},
 						},
 						__( 'Remove location', 'hej-microblog' )
-				  )
+					)
 				: null,
 			message
-				? el( 'p', { className: 'hej-micro-location__message' }, message )
+				? el(
+						'p',
+						{ className: 'hej-micro-location__message' },
+						message
+					)
 				: null,
 			error
 				? el( Notice, { status: 'error', isDismissible: false }, error )
@@ -1286,7 +1322,7 @@
 							),
 							failed.join( ', ' )
 						)
-				  )
+					)
 				: null,
 			failed.length && holdsFederation() ? holdNotice() : null,
 			el( ImageList, { items, strip: data.strip } ),
@@ -1306,14 +1342,17 @@
 			attachments
 				? el(
 						'div',
-						{ className: 'hej-micro-gps-panel hej-micro-fediverse' },
+						{
+							className:
+								'hej-micro-gps-panel hej-micro-fediverse',
+						},
 						el(
 							'h3',
 							{ className: 'hej-micro-gps-panel__title' },
 							__( 'Fediverse', 'hej-microblog' )
 						),
 						attachments
-				  )
+					)
 				: null,
 			alt.length
 				? el(
@@ -1325,7 +1364,7 @@
 							__( 'Alternative text', 'hej-microblog' )
 						),
 						el( AltNotice, { names: alt } )
-				  )
+					)
 				: null,
 			el( GpsSection, { data } )
 		);
@@ -1354,11 +1393,11 @@
 					? __(
 							'Location data could not be removed from some images. ActivityPub can federate the post right after publishing: other servers would receive the location.',
 							'hej-microblog'
-					  )
+						)
 					: __(
 							'Location data could not be removed from some images. Anyone who downloads the published images can read the location.',
 							'hej-microblog'
-					  )
+						)
 			);
 		} else if ( unchecked.length ) {
 			message = el(
@@ -1417,7 +1456,7 @@
 							className: 'hej-micro-fediverse-prepublish',
 						},
 						attachments
-				  )
+					)
 				: null,
 			alt.length
 				? el(
@@ -1428,7 +1467,7 @@
 							className: 'hej-micro-alt-prepublish',
 						},
 						el( AltNotice, { names: alt } )
-				  )
+					)
 				: null
 		);
 	}

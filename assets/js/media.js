@@ -6,7 +6,8 @@
  * later by Backbone, so the click is delegated) and the edit screen.
  * Configured through window.hejMicroMediaConfig (REST path).
  *
- * @package hej-microblog
+ * @param {Object} wp     WordPress script globals (window.wp).
+ * @param {Object} config Media library configuration (window.hejMicroMediaConfig).
  */
 
 ( function ( wp, config ) {
@@ -38,7 +39,10 @@
 			reason.remove();
 		}
 
-		if ( button && ( 'removed' === item.status || 'none' === item.status ) ) {
+		if (
+			button &&
+			( 'removed' === item.status || 'none' === item.status )
+		) {
 			button.remove();
 		}
 	}

@@ -103,6 +103,7 @@
 
 /* Narrow viewports: only the active chip shows its label. */
 @media (max-width: 599px) {
+
 	.hej-micro-format-bar {
 		padding: 6px 12px;
 		scroll-padding-inline: 12px;
@@ -120,6 +121,9 @@
 		margin: -1px;
 		padding: 0;
 		overflow: hidden;
+
+		/* Fallback of clip-path, as in the core .screen-reader-text. */
+		/* stylelint-disable-next-line property-no-deprecated */
 		clip: rect(0, 0, 0, 0);
 		clip-path: inset(50%);
 		white-space: nowrap;
@@ -129,6 +133,7 @@
 
 /* Windows high contrast: keep the active chip visible. */
 @media (forced-colors: active) {
+
 	.hej-micro-format-bar__chip[aria-pressed="true"] {
 		border-width: 3px;
 		forced-color-adjust: none;
@@ -137,7 +142,8 @@
 	}
 }
 
-/* Location data of the images (sidebar "Microblog", check before publishing). */
+/* Location data of the images (sidebar "Microblog", check before
+   publishing). */
 .hej-micro-gps-panel {
 	display: flex;
 	flex-direction: column;
@@ -224,7 +230,8 @@
 	min-height: 44px;
 }
 
-/* Location of the post, Fediverse and alternative text (sidebar "Microblog"). */
+/* Location of the post, Fediverse and alternative text (sidebar
+   "Microblog"). */
 .hej-micro-location__current {
 	margin: 0;
 	overflow-wrap: anywhere;
