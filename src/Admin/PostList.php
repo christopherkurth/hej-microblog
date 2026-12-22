@@ -68,7 +68,7 @@ final class PostList {
 	private const string STYLE = 'hej-micro-post-list';
 
 	/**
-	 * Stylesheet, relative to the module folder.
+	 * Stylesheet, relative to the plugin folder.
 	 *
 	 * @since 0.6.0
 	 * @var string
@@ -406,11 +406,7 @@ final class PostList {
 			return;
 		}
 
-		$url = Assets::url( self::STYLE_FILE );
-
-		if ( '' !== $url ) {
-			wp_enqueue_style( self::STYLE, $url, array(), Assets::version( self::STYLE_FILE ) );
-		}
+		wp_enqueue_style( self::STYLE, Assets::url( self::STYLE_FILE ), array(), Assets::version( self::STYLE_FILE ) );
 	}
 
 	/**

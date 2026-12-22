@@ -8,7 +8,7 @@
  * ServerSideRender for the post of the block context (also inside a Query
  * Loop) and a short hint if there is nothing to show.
  *
- * @package hej-microblog
+ * @param {Object} wp WordPress script globals (window.wp).
  */
 
 ( function ( wp ) {
@@ -54,7 +54,7 @@
 								{ title: __( 'Settings', 'hej-microblog' ) },
 								controls( props )
 							)
-					  )
+						)
 					: null,
 				el(
 					'div',
@@ -95,7 +95,10 @@
 						__nextHasNoMarginBottom: true,
 					} ),
 					el( ToggleControl, {
-						label: __( 'Link to the format archive', 'hej-microblog' ),
+						label: __(
+							'Link to the format archive',
+							'hej-microblog'
+						),
 						checked: !! attributes.isLink,
 						onChange: ( isLink ) => setAttributes( { isLink } ),
 						__nextHasNoMarginBottom: true,

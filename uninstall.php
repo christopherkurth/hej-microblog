@@ -1,6 +1,6 @@
 <?php
 /**
- * Uninstall routine of HEJ Microblog (only runs when deleted as a plugin).
+ * Uninstall routine of HEJ Microblog (runs when the plugin is deleted).
  *
  * Runs on every site of a network:
  * - always: removes all options with the prefix hej_micro_,
@@ -97,7 +97,7 @@ $hej_micro_uninstall = static function (): void {
 					'post_status'      => 'any',
 					'numberposts'      => -1,
 					'fields'           => 'ids',
-					'suppress_filters' => true,
+					'suppress_filters' => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- Uninstall must find every attachment, whatever query filters other plugins add.
 				)
 			);
 

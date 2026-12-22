@@ -1,0 +1,47 @@
+{
+    "name": "hejchris/hej-microblog",
+    "description": "Microblog posts without titles: a post type with timestamp permalinks, post format archives and feeds.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "authors": [
+        {
+            "name": "Christopher Kurth",
+            "homepage": "https://christopherkurth.com"
+        }
+    ],
+    "require-dev": {
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+        "phpcompatibility/phpcompatibility-wp": "^3.0",
+        "phpstan/phpstan": "^2.1",
+        "szepeviktor/phpstan-wordpress": "^2.0",
+        "wp-coding-standards/wpcs": "^3.1"
+    },
+    "config": {
+        "platform": {
+            "php": "8.3.0"
+        },
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        },
+        "sort-packages": true,
+        "process-timeout": 0
+    },
+    "minimum-stability": "alpha",
+    "prefer-stable": true,
+    "scripts": {
+        "lint": "phpcs",
+        "lint:fix": "phpcbf",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "release": "bin/build-release.sh",
+        "check-version": "bin/check-version.sh",
+        "screenshots": "bin/screenshots/run.sh"
+    },
+    "scripts-descriptions": {
+        "lint": "Check the code with PHPCS (WordPress Coding Standards, PHPCompatibility).",
+        "lint:fix": "Fix what PHPCS can fix automatically.",
+        "analyse": "Run PHPStan.",
+        "release": "Build the release ZIP in dist/ (the files allowed by .distignore).",
+        "check-version": "Check that all version numbers match: composer check-version -- 1.0.0-beta.2",
+        "screenshots": "Take the WordPress.org screenshots into .wordpress-org/ (throwaway WordPress Playground, gone afterwards)."
+    }
+}

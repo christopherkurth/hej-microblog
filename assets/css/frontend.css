@@ -101,7 +101,7 @@
 }
 
 .hej-micro-slider__track:focus-visible {
-	outline: 2px solid currentColor;
+	outline: 2px solid currentcolor;
 	outline-offset: 2px;
 }
 
@@ -227,7 +227,7 @@
 
 .hej-micro-slider__button:focus-visible,
 .hej-micro-slider__dot:focus-visible {
-	outline: 2px solid currentColor;
+	outline: 2px solid currentcolor;
 	outline-offset: 2px;
 }
 

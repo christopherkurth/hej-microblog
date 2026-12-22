@@ -9,8 +9,6 @@
  * scrolling is instant with prefers-reduced-motion.
  *
  * Plain JavaScript without dependencies.
- *
- * @package hej-microblog
  */
 
 ( function () {
@@ -39,7 +37,7 @@
 		const slides = track
 			? Array.from( track.children ).filter( ( child ) =>
 					child.classList.contains( 'hej-micro-slider__slide' )
-			  )
+				)
 			: [];
 		const controls = slider.querySelector( '.hej-micro-slider__controls' );
 
@@ -128,7 +126,9 @@
 			announce = true;
 			// Scroll only the track (scrollIntoView could also move the page).
 			track.scrollBy( {
-				left: isRtl() ? rect.right - start.right : rect.left - start.left,
+				left: isRtl()
+					? rect.right - start.right
+					: rect.left - start.left,
 				behavior: behavior(),
 			} );
 
@@ -167,7 +167,12 @@
 		} );
 
 		track.addEventListener( 'keydown', ( event ) => {
-			if ( event.target !== track || event.altKey || event.ctrlKey || event.metaKey ) {
+			if (
+				event.target !== track ||
+				event.altKey ||
+				event.ctrlKey ||
+				event.metaKey
+			) {
 				return;
 			}
 
@@ -197,9 +202,7 @@
 	}
 
 	function init() {
-		document
-			.querySelectorAll( '[data-hej-micro-slider]' )
-			.forEach( setup );
+		document.querySelectorAll( '[data-hej-micro-slider]' ).forEach( setup );
 	}
 
 	if ( document.readyState === 'loading' ) {

@@ -1,0 +1,111 @@
+name: Lint
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: PHPCS, PHPStan, php -l (PHP 8.3), JS and CSS lint
+    runs-on: ubuntu-latest
+
+    steps:
+      # This repository uses the SHA-256 object format. actions/checkout
+      # cannot fetch from such repositories ("couldn't find remote ref",
+      # exit 128), so the checkout is done with plain git instead.
+      - name: Checkout (SHA-256)
+        run: |
+          git --version
+          git init --object-format=sha256 "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch --depth=1 origin "${{ github.ref }}"
+          git checkout --detach FETCH_HEAD
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+
+      # The oldest supported PHP must parse every file (PHPCompatibility checks
+      # the rest).
+      - name: Syntax (php -l)
+        run: |
+          find . -name '*.php' -not -path './vendor/*' -not -path './node_modules/*' -print0 \
+            | xargs -0 -n 1 php -l > /dev/null
+
+      # .mo and script JSON must match the current .po (also checked by bin/build-release.sh).
+      - name: Translations
+        run: php bin/check-translations.php
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Lint (PHPCS)
+        run: composer lint
+
+      - name: Analyse (PHPStan)
+        run: composer analyse
+
+      # setup-node only installs Node; it does not check out the repository,
+      # so the SHA-256 workaround above is not needed here.
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      # The scripts in assets/js/ ship without a build step; only lint them.
+      - name: Lint JS
+        run: npm run lint:js
+
+      - name: Lint CSS
+        run: npm run lint:css
+
+  plugin-check:
+    name: Plugin Check (release build)
+    runs-on: ubuntu-latest
+
+    steps:
+      # Same SHA-256 workaround as above: actions/checkout cannot fetch here.
+      - name: Checkout (SHA-256)
+        run: |
+          git init --object-format=sha256 "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch --depth=1 origin "${{ github.ref }}"
+          git checkout --detach FETCH_HEAD
+
+      # bin/build-release.sh checks the translations with PHP.
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      # The files of the ZIP, by .distignore: Plugin Check sees what ships.
+      # The script also stops if a translation (.mo, script JSON) is missing
+      # or does not match the current .po.
+      - name: Release folder
+        run: bin/build-release.sh --dir-only
+
+      # Composite action without a checkout of its own: it scans build-dir in
+      # wp-env (Docker). Not strict: errors fail the job, warnings show as
+      # annotations.
+      - name: Plugin Check
+        uses: WordPress/plugin-check-action@v1
+        with:
+          build-dir: dist/hej-microblog
+          slug: hej-microblog

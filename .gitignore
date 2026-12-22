@@ -1,0 +1,9 @@
+/vendor/
+/node_modules/
+.DS_Store
+*.zip
+.phpcs-cache
+/dist/
+/CLAUDE.local.md
+/.cache/
+/tests/output/

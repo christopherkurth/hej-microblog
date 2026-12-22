@@ -77,7 +77,7 @@ final class ImageSocialiserCommand {
 				'fields'           => 'ids',
 				'orderby'          => 'ID',
 				'order'            => 'ASC',
-				'suppress_filters' => true,
+				'suppress_filters' => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- Maintenance command: every micro post, whatever query filters other plugins add (e.g. by language).
 			)
 		);
 		$counts  = array_fill_keys( array( ImageSocialiser::SYNC_WRITTEN, ImageSocialiser::SYNC_CURRENT, ImageSocialiser::SYNC_OWN, ImageSocialiser::SYNC_SKIPPED ), 0 );

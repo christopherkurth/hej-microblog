@@ -235,7 +235,7 @@ final class Sitemaps {
 				'order'                  => 'ASC',
 				'no_found_rows'          => true,
 				'ignore_sticky_posts'    => true,
-				'suppress_filters'       => true,
+				'suppress_filters'       => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- Plain ID selection, cached across requests: query filters of other plugins must not change it.
 				'update_post_meta_cache' => false,
 				'update_post_term_cache' => false,
 			),

@@ -41,6 +41,8 @@ declare(strict_types=1);
 
 namespace HejChris\Microblog\Seo;
 
+defined( 'ABSPATH' ) || exit;
+
 use HejChris\Microblog\FallbackTitle;
 use HejChris\Microblog\Formats;
 use HejChris\Microblog\Media\PostImages;
@@ -48,8 +50,6 @@ use HejChris\Microblog\Options;
 use HejChris\Microblog\Output\PostData;
 use HejChris\Microblog\PostType;
 use WP_Post;
-
-defined( 'ABSPATH' ) || exit;
 
 /**
  * Passes robots, titles, descriptions and images of micro posts to SEOPress.

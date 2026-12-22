@@ -45,7 +45,7 @@ final class Blocks {
 	public const string EDITOR_SCRIPT = 'hej-micro-blocks';
 
 	/**
-	 * Editor script, relative to the module folder.
+	 * Editor script, relative to the plugin folder.
 	 *
 	 * @since 0.4.0
 	 * @var string
@@ -87,18 +87,14 @@ final class Blocks {
 	 * @return void
 	 */
 	public static function register_blocks(): void {
-		$url = Assets::url( self::EDITOR_SCRIPT_FILE );
-
-		if ( '' !== $url ) {
-			wp_register_script(
-				self::EDITOR_SCRIPT,
-				$url,
-				array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render' ),
-				Assets::version( self::EDITOR_SCRIPT_FILE ),
-				array( 'in_footer' => true )
-			);
-			wp_set_script_translations( self::EDITOR_SCRIPT, I18n::DOMAIN, HEJ_MICROBLOG_DIR . '/languages' );
-		}
+		wp_register_script(
+			self::EDITOR_SCRIPT,
+			Assets::url( self::EDITOR_SCRIPT_FILE ),
+			array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render' ),
+			Assets::version( self::EDITOR_SCRIPT_FILE ),
+			array( 'in_footer' => true )
+		);
+		wp_set_script_translations( self::EDITOR_SCRIPT, I18n::DOMAIN, HEJ_MICROBLOG_DIR . '/languages' );
 
 		foreach ( self::BLOCKS as $folder => $class ) {
 			register_block_type(

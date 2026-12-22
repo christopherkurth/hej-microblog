@@ -1,0 +1,46 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "HEJ Microblog screenshots",
+		"description": "Throwaway site for composer screenshots (bin/screenshots/run.sh). Mounts: dist/hej-microblog -> /wordpress/wp-content/plugins/hej-microblog, bin/screenshots -> /screenshots, the prepared photos -> /photos.",
+		"author": "hej-microblog"
+	},
+	"landingPage": "/wp-admin/",
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "latest"
+	},
+	"steps": [
+		{
+			"step": "mkdir",
+			"path": "/wordpress/wp-content/mu-plugins"
+		},
+		{
+			"step": "cp",
+			"fromPath": "/screenshots/guard.php",
+			"toPath": "/wordpress/wp-content/mu-plugins/hej-microblog-screenshots-guard.php"
+		},
+		{
+			"step": "setSiteLanguage",
+			"language": "en_US"
+		},
+		{
+			"step": "installTheme",
+			"themeData": {
+				"resource": "wordpress.org/themes",
+				"slug": "twentytwentyfive"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "activatePlugin",
+			"pluginPath": "hej-microblog/hej-microblog.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --exec='define( \"HEJ_MICROBLOG_SCREENSHOTS_PLAYGROUND\", true );' eval-file /screenshots/seed.php --use-include"
+		}
+	]
+}

@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<ruleset name="HEJ Microblog">
+	<description>Coding standards for the HEJ Microblog plugin.</description>
+
+	<!-- What to check -->
+	<file>.</file>
+	<exclude-pattern>/vendor/*</exclude-pattern>
+	<exclude-pattern>/node_modules/*</exclude-pattern>
+	<!-- Release output of bin/build-release.sh: a copy of the sources. -->
+	<exclude-pattern>/dist/*</exclude-pattern>
+	<exclude-pattern>/tests/phpstan/*</exclude-pattern>
+
+	<!-- How to run -->
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg name="parallel" value="8"/>
+	<arg name="cache" value=".phpcs-cache"/>
+	<arg value="sp"/>
+
+	<!-- Targets -->
+	<config name="testVersion" value="8.3-"/>
+	<config name="minimum_wp_version" value="6.7"/>
+
+	<!-- Standards -->
+	<rule ref="WordPress"/>
+	<rule ref="PHPCompatibilityWP"/>
+
+	<!-- Text domain for translations -->
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="hej-microblog"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Everything global must be prefixed -->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="hej_micro"/>
+				<element value="HejChris\Microblog"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- TEMPORARY: the hooks are still named hej_micro/… (slash). They are
+	     renamed to hej_micro_… in a separate change; this exclusion goes away
+	     with that rename. -->
+	<rule ref="WordPress.NamingConventions.ValidHookName">
+		<properties>
+			<property name="additionalWordDelimiters" value="/"/>
+		</properties>
+	</rule>
+
+	<!-- PSR-4: class files in src/ are named like their class (SettingsPage.php) -->
+	<rule ref="WordPress.Files.FileName">
+		<exclude-pattern>/src/*</exclude-pattern>
+	</rule>
+</ruleset>

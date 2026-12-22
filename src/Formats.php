@@ -40,7 +40,7 @@ final class Formats {
 	public const array ORDER = array( 'status', 'image', 'gallery', 'link', 'quote', 'video', 'audio', 'aside', 'chat' );
 
 	/**
-	 * Folder of the icons, relative to the module folder.
+	 * Folder of the icons, relative to the plugin folder.
 	 *
 	 * @since 0.2.0
 	 * @var string

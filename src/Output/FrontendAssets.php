@@ -44,7 +44,7 @@ final class FrontendAssets {
 	public const string SLIDER_SCRIPT = 'hej-micro-slider';
 
 	/**
-	 * Stylesheet, relative to the module folder.
+	 * Stylesheet, relative to the plugin folder.
 	 *
 	 * @since 0.4.0
 	 * @var string
@@ -52,7 +52,7 @@ final class FrontendAssets {
 	private const string STYLE_FILE = 'assets/css/frontend.css';
 
 	/**
-	 * Slider script, relative to the module folder.
+	 * Slider script, relative to the plugin folder.
 	 *
 	 * @since 0.4.0
 	 * @var string
@@ -79,25 +79,17 @@ final class FrontendAssets {
 	 * @return void
 	 */
 	public static function register_assets(): void {
-		$style_url  = Assets::url( self::STYLE_FILE );
-		$script_url = Assets::url( self::SLIDER_FILE );
-
-		if ( '' !== $style_url ) {
-			wp_register_style( self::STYLE, $style_url, array(), Assets::version( self::STYLE_FILE ) );
-		}
-
-		if ( '' !== $script_url ) {
-			wp_register_script(
-				self::SLIDER_SCRIPT,
-				$script_url,
-				array(),
-				Assets::version( self::SLIDER_FILE ),
-				array(
-					'in_footer' => true,
-					'strategy'  => 'defer',
-				)
-			);
-		}
+		wp_register_style( self::STYLE, Assets::url( self::STYLE_FILE ), array(), Assets::version( self::STYLE_FILE ) );
+		wp_register_script(
+			self::SLIDER_SCRIPT,
+			Assets::url( self::SLIDER_FILE ),
+			array(),
+			Assets::version( self::SLIDER_FILE ),
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
 	}
 
 	/**

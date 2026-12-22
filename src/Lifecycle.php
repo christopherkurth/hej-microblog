@@ -1,6 +1,6 @@
 <?php
 /**
- * Activation and deactivation (only when installed as a plugin).
+ * Activation and deactivation.
  *
  * Activation drops the stored rewrite state, so the next request regenerates
  * the rules with the post type (Rewrite::maybe_flush()). Deactivation removes
@@ -12,12 +12,14 @@
  * (Admin\SystemStatus) and shows a notice once if one is missing. It never
  * aborts the activation.
  *
- * As a module bundled inside a theme these hooks never fire; there
- * Rewrite::maybe_flush() alone takes care of the rules.
+ * Rewrite::maybe_flush() regenerates the rules whenever the plugin version
+ * or the slug changes, so updates (which run no activation hook) and new sites
+ * of a network with the plugin network-activated get them as well.
  *
  * @package hej-microblog
  * @since   0.1.0
  * @since   0.3.0 Checks the requirements of the location data removal on activation.
+ * @since   1.0.0-beta.2 Plugin only: no copy bundled inside a theme.
  */
 
 declare(strict_types=1);

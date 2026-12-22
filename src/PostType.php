@@ -5,6 +5,7 @@
  * @package hej-microblog
  * @since   0.1.0
  * @since   0.2.0 Labels "Micro post", menu icon post from @wordpress/icons.
+ * @since   1.0.0-beta.2 Own menu icon, drawn after the plugin icon.
  */
 
 declare(strict_types=1);
@@ -29,15 +30,16 @@ final class PostType {
 	public const string NAME = 'hej_micro';
 
 	/**
-	 * Menu icon: "post" from @wordpress/icons (GPL-2.0-or-later), the fill
-	 * variant, so the admin menu can paint it in the colors of the admin
-	 * color scheme (svg-painter only replaces fill). See
-	 * assets/icons/NOTICE.md.
+	 * Menu icon: the plugin icon (circle and two lines) on a 20 × 20 grid,
+	 * part of this plugin (GPL-2.0-or-later). One path with one fill and no
+	 * stroke, because the admin menu's svg-painter only replaces fill to
+	 * follow the admin color scheme. See assets/icons/NOTICE.md.
 	 *
 	 * @since 0.2.0
+	 * @since 1.0.0-beta.2 Own icon instead of "post" from @wordpress/icons.
 	 * @var string
 	 */
-	private const string MENU_ICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="black" d="m7.3 9.7 1.4 1.4c.2-.2.3-.3.4-.5 0 0 0-.1.1-.1.3-.5.4-1.1.3-1.6L12 7 9 4 7.2 6.5c-.6-.1-1.1 0-1.6.3 0 0-.1 0-.1.1-.3.1-.4.2-.6.4l1.4 1.4L4 11v1h1l2.3-2.3zM4 20h9v-1.5H4V20zm0-5.5V16h16v-1.5H4z"/></svg>';
+	private const string MENU_ICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path fill="black" fill-rule="evenodd" d="M6 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM2 12h16v2H2v-2Zm0 4h9v2H2v-2Z"/></svg>';
 
 	/**
 	 * Whether this plugin added the theme support for post formats.

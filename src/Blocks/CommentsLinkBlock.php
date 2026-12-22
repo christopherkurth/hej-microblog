@@ -31,7 +31,7 @@ defined( 'ABSPATH' ) || exit;
 final class CommentsLinkBlock {
 
 	/**
-	 * Icon (Tabler Icons "message", MIT), relative to the module folder.
+	 * Icon (Tabler Icons "message", MIT), relative to the plugin folder.
 	 *
 	 * @since 0.6.1
 	 * @var string
