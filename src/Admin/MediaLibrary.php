@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace HejChris\Microblog\Admin;
 
 use HejChris\Microblog\Assets;
+use HejChris\Microblog\I18n;
 use HejChris\Microblog\Media\AttachmentGps;
 use HejChris\Microblog\Media\AttachmentMeta;
 use HejChris\Microblog\Rest\GpsController;
@@ -46,7 +47,7 @@ final class MediaLibrary {
 	public const string SCRIPT = 'hej-micro-media';
 
 	/**
-	 * Script file, relative to the module folder.
+	 * Script file, relative to the plugin folder.
 	 *
 	 * @since 0.3.0
 	 * @var string
@@ -54,7 +55,7 @@ final class MediaLibrary {
 	public const string SCRIPT_FILE = 'assets/js/media.js';
 
 	/**
-	 * Stylesheet file, relative to the module folder.
+	 * Stylesheet file, relative to the plugin folder.
 	 *
 	 * @since 0.3.0
 	 * @var string
@@ -206,15 +207,13 @@ final class MediaLibrary {
 			return;
 		}
 
-		$url = Assets::url( self::SCRIPT_FILE );
-
-		if ( '' === $url || wp_script_is( self::SCRIPT, 'enqueued' ) ) {
+		if ( wp_script_is( self::SCRIPT, 'enqueued' ) ) {
 			return;
 		}
 
-		wp_enqueue_script( self::SCRIPT, $url, array( 'wp-api-fetch', 'wp-i18n' ), Assets::version( self::SCRIPT_FILE ), array( 'in_footer' => true ) );
+		wp_enqueue_script( self::SCRIPT, Assets::url( self::SCRIPT_FILE ), array( 'wp-api-fetch', 'wp-i18n' ), Assets::version( self::SCRIPT_FILE ), array( 'in_footer' => true ) );
 		wp_add_inline_script( self::SCRIPT, 'window.hejMicroMediaConfig = ' . wp_json_encode( array( 'path' => GpsController::path() ), JSON_UNESCAPED_SLASHES ) . ';', 'before' );
-		wp_set_script_translations( self::SCRIPT, 'hej-microblog', HEJ_MICROBLOG_DIR . '/languages' );
+		wp_set_script_translations( self::SCRIPT, I18n::DOMAIN, HEJ_MICROBLOG_DIR . '/languages' );
 		wp_enqueue_style( self::SCRIPT, Assets::url( self::STYLE_FILE ), array(), Assets::version( self::STYLE_FILE ) );
 	}
 }

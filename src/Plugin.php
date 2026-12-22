@@ -10,11 +10,14 @@
  * @since   0.5.0 Boots feeds, robots, SEOPress, Image Socialiser and sitemaps.
  * @since   0.6.0 Boots the Geodata fields, "Location from photo", ActivityPub and its settings, the format column of the admin list.
  * @since   1.0.0-beta.1 Boots the Git Updater integration.
+ * @since   1.0.0-beta.2 No longer boots the Git Updater integration and the asset path filter.
  */
 
 declare(strict_types=1);
 
 namespace HejChris\Microblog;
+
+defined( 'ABSPATH' ) || exit;
 
 use HejChris\Microblog\Admin\DisplaySettings;
 use HejChris\Microblog\Admin\FediverseSettings;
@@ -52,8 +55,6 @@ use HejChris\Microblog\Seo\SeoPress;
 use HejChris\Microblog\Seo\Sitemaps;
 use HejChris\Microblog\Templates\BlockTemplates;
 
-defined( 'ABSPATH' ) || exit;
-
 /**
  * Wires up all components. Later stages add their components here.
  *
@@ -79,6 +80,7 @@ final class Plugin {
 	 * @since 0.5.0 Added feeds, robots, SEOPress, Image Socialiser, sitemaps and their settings.
 	 * @since 0.6.0 Added the Geodata fields, the location REST API, ActivityPub, attachments, the federation gate and their settings.
 	 * @since 1.0.0-beta.1 Added the Git Updater integration.
+	 * @since 1.0.0-beta.2 Removed the Git Updater integration and Assets::register().
 	 *
 	 * @return void
 	 */
@@ -94,7 +96,6 @@ final class Plugin {
 		FallbackTitle::register();
 		Rewrite::register();
 		PostMeta::register();
-		Assets::register();
 		FormatTemplates::register();
 		BlockTypes::register();
 		Editor::register();
@@ -122,7 +123,6 @@ final class Plugin {
 		ActivityPub::register();
 		Attachments::register();
 		FederationGate::register();
-		GitUpdater::register();
 
 		if ( is_admin() ) {
 			PermalinkSettings::register();

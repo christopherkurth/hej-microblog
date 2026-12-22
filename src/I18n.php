@@ -2,13 +2,14 @@
 /**
  * Loads the text domain hej-microblog.
  *
- * The translation files live in languages/ as <domain>-<locale>.mo (plus the
- * .l10n.php that WordPress prefers automatically). The domain is loaded with
- * load_textdomain() and an explicit path, so it works the same as a plugin and
- * as a copy bundled inside a theme.
+ * The bundled translations live in languages/ (<domain>-<locale>.mo, plus
+ * JSON files for the scripts). load_plugin_textdomain() only registers that
+ * folder; WordPress loads the domain just in time and again after a locale
+ * switch. A language pack in wp-content/languages/plugins/ takes precedence.
  *
  * @package hej-microblog
  * @since   0.1.0
+ * @since   1.0.0-beta.2 Uses load_plugin_textdomain(); no explicit path for a copy bundled inside a theme.
  */
 
 declare(strict_types=1);
@@ -35,30 +36,24 @@ final class I18n {
 	/**
 	 * Registers the hooks.
 	 *
-	 * Also runs on change_locale: just-in-time loading does not reload domains
-	 * that were loaded with an explicit path.
-	 *
 	 * @since 0.1.0
+	 * @since 1.0.0-beta.2 No longer hooks into change_locale: just-in-time loading handles locale switches.
 	 *
 	 * @return void
 	 */
 	public static function register(): void {
 		add_action( 'after_setup_theme', array( self::class, 'load' ) );
-		add_action( 'change_locale', array( self::class, 'load' ) );
 	}
 
 	/**
-	 * Loads the text domain for a locale.
+	 * Registers the languages/ folder of the plugin for the text domain.
 	 *
 	 * @since 0.1.0
+	 * @since 1.0.0-beta.2 No parameter; the locale is resolved by WordPress.
 	 *
-	 * @param mixed $locale Optional. Locale to load. Default determine_locale().
 	 * @return void
 	 */
-	public static function load( $locale = '' ): void {
-		$locale = is_string( $locale ) && '' !== $locale ? $locale : determine_locale();
-
-		unload_textdomain( self::DOMAIN, true );
-		load_textdomain( self::DOMAIN, HEJ_MICROBLOG_DIR . '/languages/' . self::DOMAIN . '-' . $locale . '.mo', $locale );
+	public static function load(): void {
+		load_plugin_textdomain( self::DOMAIN, false, dirname( plugin_basename( HEJ_MICROBLOG_FILE ) ) . '/languages' );
 	}
 }

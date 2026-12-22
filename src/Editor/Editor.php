@@ -56,7 +56,7 @@ final class Editor {
 	public const string SCRIPT = 'hej-micro-editor';
 
 	/**
-	 * Path of the editor script, relative to the module folder.
+	 * Path of the editor script, relative to the plugin folder.
 	 *
 	 * @since 0.2.0
 	 * @var string
@@ -72,7 +72,7 @@ final class Editor {
 	public const string STYLE = 'hej-micro-editor';
 
 	/**
-	 * Path of the editor stylesheet, relative to the module folder.
+	 * Path of the editor stylesheet, relative to the plugin folder.
 	 *
 	 * @since 0.2.0
 	 * @var string
@@ -211,15 +211,9 @@ final class Editor {
 			return;
 		}
 
-		$url = Assets::url( self::SCRIPT_FILE );
-
-		if ( '' === $url ) {
-			return;
-		}
-
 		wp_enqueue_script(
 			self::SCRIPT,
-			$url,
+			Assets::url( self::SCRIPT_FILE ),
 			array( 'wp-api-fetch', 'wp-blocks', 'wp-components', 'wp-core-data', 'wp-data', 'wp-dom-ready', 'wp-editor', 'wp-element', 'wp-i18n', 'wp-notices', 'wp-plugins' ),
 			Assets::version( self::SCRIPT_FILE ),
 			array( 'in_footer' => true )

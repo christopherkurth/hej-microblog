@@ -261,7 +261,7 @@ final class GpsCommand {
 				'post_type'        => PostType::NAME,
 				'post_status'      => 'any',
 				'numberposts'      => -1,
-				'suppress_filters' => true,
+				'suppress_filters' => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- Maintenance command: every micro post, whatever query filters other plugins add (e.g. by language).
 			)
 		);
 
@@ -275,7 +275,7 @@ final class GpsCommand {
 					'post_status'      => 'inherit',
 					'numberposts'      => -1,
 					'fields'           => 'ids',
-					'suppress_filters' => true,
+					'suppress_filters' => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- Maintenance command: every attached image, whatever query filters other plugins add.
 				)
 			);
 			$ids      = array_merge( $ids, array_map( 'intval', $children ) );
