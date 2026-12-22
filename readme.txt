@@ -100,6 +100,16 @@ Block themes get templates and blocks. Bricks gets its own integration. Classic 
 
 All settings are removed. The micro posts, their images and the stored location data are only removed if you turn on "Also remove all content when the plugin is deleted" under Settings → Microblog.
 
+== Screenshots ==
+
+1. A new status post in the block editor: the format bar above the canvas and the panel "Microblog" in the sidebar.
+2. An image post: the panel "Microblog" shows that the location data was removed from the photo, and can still use its location for the post.
+3. The micro post archive with its format navigation and posts in different formats.
+4. A gallery post with the accessible slider and the camera data of the current image.
+5. A single image post with its camera data below the photo.
+6. The list of micro posts with the format column and filter, and the menu icon.
+7. Settings → Microblog: URL base, display, feeds and the system status of the location data removal.
+
 == Privacy ==
 
 * GPS coordinates and place names are removed from the image files of micro posts before they are published. They are stored only in private post meta of the image (not in the REST API, never output).

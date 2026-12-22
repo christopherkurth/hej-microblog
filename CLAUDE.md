@@ -36,6 +36,8 @@ Git Updater integration.
   plain markup), `Output\PostData` is the one API for blocks (`blocks/`, `Blocks\*`), Bricks
   (`Bricks\*`, loaded from `includes/bricks.php` on `after_setup_theme` only if Bricks is active)
   and themes. Block templates in `templates/` only for block themes.
+- Menu icon `PostType::MENU_ICON_SVG`: the plugin icon on a 20 × 20 grid, one path with one `fill`
+  and no stroke (the admin's `svg-painter.js` only recolors `fill`), see `assets/icons/NOTICE.md`.
 - Integrations, each detected at runtime and optional: SEOPress (`Seo\*`, constant
   `SEOPRESS_VERSION`), ActivityPub (`Fediverse\*`, constant `ACTIVITYPUB_PLUGIN_VERSION`; federation
   is chosen only in the ActivityPub settings), Image Socialiser (`Seo\ImageSocialiser`), Bricks.
@@ -77,11 +79,21 @@ The exact WP-CLI command (PHP binary, `--url`) and which sites hold real data ar
 - `composer lint` / `composer lint:fix` — PHPCS (WPCS 3 + PHPCompatibility, PHP 8.3+)
 - `composer analyse` — PHPStan level 6
 - `php -l` with PHP 8.3 on every PHP file (CI does the same)
-- `npm ci`, `npm run lint:js` (assets/js), `npm run lint:css` (assets/css). Node version in `.nvmrc`.
+- `npm ci`, `npm run lint:js` (assets/js, bin/screenshots), `npm run lint:css` (assets/css). Node version in `.nvmrc`.
+  Dev dependencies for the screenshots: `@playwright/test`, `@wp-playground/cli` (pinned like HEJ Location).
 - Translations: `wp i18n make-pot . languages/hej-microblog.pot --exclude=vendor,node_modules,dist,tests,bin`,
   `wp i18n update-po languages/hej-microblog.pot languages/`, translate,
   `wp i18n make-mo languages`, `wp i18n make-json languages`. `.mo` and JSON are committed; the JSON
   name is the MD5 of the script path relative to the plugin (`assets/js/editor.js`).
+  `php bin/check-translations.php` checks that `.mo` and script JSON match the current `.po` (as
+  WP-CLI would build them: `.mo` without script-only strings, fuzzy entries included);
+  `bin/build-release.sh` and the `lint` job run it, so stale translations stop a release.
+- `composer screenshots` (`bin/screenshots/run.sh`, `HEJ_SHOTS_ONLY=1,4`) — WordPress.org screenshots
+  into `.wordpress-org/` from a throwaway WordPress Playground (`@wp-playground/cli`, SQLite,
+  `blueprint.json`, guard mu-plugin, `seed.php` refuses to run outside it); photos from
+  `.cache/screenshots/photos/` or drawn by `photos.mjs`, with invented EXIF/GPS (exiftool) so the
+  removal really runs and is verified. Captions in `readme.txt` under `== Screenshots ==`. Needs
+  ImageMagick, pngquant, exiftool. Look at every image after a run.
 - `composer release` (`bin/build-release.sh` → `dist/`), `bin/build-release.sh --dir-only`,
   `bin/check-version.sh <version>`; Plugin Check:
   `wp plugin check "$PWD/dist/hej-microblog" --slug=hej-microblog`.
@@ -100,6 +112,8 @@ After every change to PHP files run `composer lint` and `composer analyse`, afte
   with a suffix (`1.0.0-beta.2`) as pre-release, one without as normal release. No workflow deploys
   to WordPress.org; SVN is maintained by hand by the user.
 - Before a release: Plugin Check on `dist/hej-microblog` without errors.
+- `.wordpress-org/` (icons, banner, screenshots, its `README.md`) is the source of SVN `assets/`
+  and never ships in the ZIP.
 
 ## Repository format
 

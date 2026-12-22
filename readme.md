@@ -86,7 +86,9 @@ wp i18n make-mo languages
 wp i18n make-json languages   # one JSON per script: assets/js/editor.js, blocks.js, media.js
 ```
 
-The `.mo` and JSON files are committed and go into the release ZIP. WordPress finds a script's JSON by the MD5 of its path relative to the plugin folder (`assets/js/editor.js`), the same path the `.pot` references. `bin/build-release.sh` stops if a `.mo` or a script's JSON is missing or a JSON belongs to no script.
+The `.mo` and JSON files are committed and go into the release ZIP. WordPress finds a script's JSON by the MD5 of its path relative to the plugin folder (`assets/js/editor.js`), the same path the `.pot` references.
+
+`php bin/check-translations.php` checks that the compiled files match the current `.po`: the `.mo` must hold exactly its translated entries that PHP uses (WP-CLI leaves out strings used only by scripts), each script's JSON exactly the translated entries that reference the script, with the same translations; a missing file, a JSON that no script needs and a script that no longer exists fail as well. Fuzzy entries count as translated, because WP-CLI compiles them. It is plain PHP without gettext tools. `bin/build-release.sh` runs it first and stops on any difference, so a release (locally, in the `plugin-check` job and in `release.yml`) cannot ship stale translations; the `lint` job runs it as well.
 
 Release build (the same script as in CI):
 
@@ -98,6 +100,14 @@ wp plugin check "$PWD/dist/hej-microblog" --slug=hej-microblog   # Plugin Check 
 ```
 
 `.distignore` is the one rule for what ships (also what goes to SVN `trunk/`).
+
+### Screenshots
+
+`composer screenshots` (`bin/screenshots/run.sh`) makes `.wordpress-org/screenshot-1.png` … `-7.png` (1280 × 960, taken at 2× with Playwright/Chromium, shrunk with ImageMagick, optimised with pngquant to under 300 KB); the captions are under "Screenshots" in `readme.txt`, in the same order. Needs `npm ci`, ImageMagick, pngquant and exiftool (`brew install imagemagick pngquant exiftool`); the first run downloads WordPress and Twenty Twenty-Five for the Playground.
+
+HEJ Microblog has no database table of its own, so the screenshots are taken in a throwaway [WordPress Playground](https://wordpress.github.io/wordpress-playground/) (`@wp-playground/cli`, SQLite, `bin/screenshots/blueprint.json`): WordPress latest in English, Twenty Twenty-Five, the plugin from the release folder (`bin/build-release.sh --dir-only`) and no other plugin. No local WordPress install, site or database is touched. `bin/screenshots/guard.php` (must-use plugin inside the Playground) blocks mail, outgoing HTTP and update checks. `bin/screenshots/seed.php` (runs only in that Playground: it needs a constant of the blueprint and SQLite) adds invented micro posts in several formats by an invented author.
+
+Photos: JPEG files in `.cache/screenshots/photos/` (gitignored) are used if there are any, as copies with every metadata field removed. Otherwise `bin/screenshots/photos.mjs` draws plain landscape illustrations. Either way the copies get invented camera and GPS data (exiftool) and are uploaded to their micro post, so the removal of location data really runs; the script then downloads every uploaded file and stops if one still has location data. At the end it stops the Playground and proves that its process, its port and its temporary site folder are gone. `HEJ_SHOTS_ONLY=1,4 composer screenshots` retakes only some screenshots; `HEJ_SHOTS_PORT` changes the port (default 9417).
 
 ### Repository format
 
@@ -116,7 +126,7 @@ Workflows: `.github/workflows/lint.yml` (`php -l` with PHP 8.3, PHPCS, PHPStan, 
    ```
 
 3. `release.yml` runs on tags `major.minor.patch[-suffix]`: SHA-256 checkout, version check (stops on any difference), `bin/build-release.sh` (files by `.distignore`, translations checked, folder `hej-microblog/` in the ZIP, stops at 10 MB) and a GitHub release with the ZIP and the `CHANGELOG.md` section as text. A version with a suffix becomes a pre-release, one without a normal release.
-4. WordPress.org: by hand through SVN (`dist/hej-microblog/` → `trunk/`, `svn cp trunk tags/<version>`). No workflow deploys to WordPress.org.
+4. WordPress.org: by hand through SVN (`dist/hej-microblog/` → `trunk/`, `.wordpress-org/` without its `README.md` → `assets/`, `svn cp trunk tags/<version>`). No workflow deploys to WordPress.org.
 
 ## Features
 
@@ -584,4 +594,4 @@ Prefixes: functions, options and hooks `hej_micro`, post meta `_hej_micro_`, con
 
 GPL-2.0-or-later, see [LICENSE](LICENSE).
 
-The format icons in `assets/icons/formats/` and the arrows of the gallery slider are from [Tabler Icons](https://tabler.io/icons) (MIT License), see [NOTICE.md](assets/icons/NOTICE.md). The admin menu icon is `post` from `@wordpress/icons` (GPL-2.0-or-later), see the same file.
+The format icons in `assets/icons/formats/` and the arrows of the gallery slider are from [Tabler Icons](https://tabler.io/icons) (MIT License), see [NOTICE.md](assets/icons/NOTICE.md). The admin menu icon is the plugin's own (GPL-2.0-or-later), drawn after the plugin icon.

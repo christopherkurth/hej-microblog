@@ -18,6 +18,8 @@ HEJ Microblog is now a standalone plugin, developed only in its own repository. 
 - Plugin header: `Plugin URI` is the GitHub repository, `Author URI` has no tracking parameters
 - The compiled German translations (`.mo`, JSON for the editor, block and media library scripts) are part of the repository and the release ZIP
 - JavaScript and CSS follow the WordPress coding standards (formatting only)
+- Menu icon: the plugin's own icon (a circle above two lines, like the plugin icon) instead of `post` from `@wordpress/icons`; one path with one fill, so the admin color scheme paints it in its normal, hover and current states
+- `bin/build-release.sh` stops if a `.mo` or script JSON does not match the current `.po` (before, it only checked that the files exist); the check also runs in the `lint` workflow
 
 ### Removed
 
@@ -31,6 +33,9 @@ HEJ Microblog is now a standalone plugin, developed only in its own repository. 
 - `bin/build-release.sh` (release folder and ZIP by `.distignore`, checks that every translation file is present) and `bin/check-version.sh`
 - GitHub Actions: `lint.yml` (`php -l` with PHP 8.3, PHPCS, PHPStan, JS and CSS lint, Plugin Check on the release folder) and `release.yml` (GitHub release on a version tag; versions with a suffix such as `1.0.0-beta.2` as pre-release)
 - `CLAUDE.md` with architecture, rules and commands
+- `bin/check-translations.php`: checks that `.mo` and script JSON hold exactly what WP-CLI builds from the current `.po`
+- WordPress.org assets in `.wordpress-org/` (icons, banner, screenshots) with a `README.md`; not part of the release ZIP
+- `composer screenshots` (`bin/screenshots/`): the WordPress.org screenshots, taken with Playwright in a throwaway WordPress Playground with invented content; photos get invented camera and GPS data, and the run checks that the plugin removed the location data. Captions in `readme.txt` under "Screenshots"; dev dependencies `@playwright/test` and `@wp-playground/cli`
 
 ## [1.0.0-beta.1] – 2026-12-13
 
