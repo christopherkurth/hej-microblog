@@ -40,7 +40,9 @@ Git Updater integration.
   parser shared with `Isobmff`), `Formats\MotionPhoto` (video inside a JPEG or HEIF). Every change
   keeps the length; a video is copied to a temporary file in the same folder, patched, verified and
   then renamed (`FileProcessor::strip_video()`). Anything that cannot be checked for sure is
-  "failed" with a reason (`FileProcessor::BLOCKING`), never "clean". Position tracks are reported
+  "failed" with a reason (`FileProcessor::BLOCKING`), never "clean"; before "clean", `Movie` searches every
+  `udta`/`meta` for ISO 6709 text left (`residual_location`), and a Throwable inside `FileProcessor`
+  becomes `unexpected_error` (never escapes, temporary file deleted). Position tracks are reported
   (`location_track`), not removed. `PostImages::ids()` stays images only (SEO, social image, camera
   data); `PostImages::media_ids()` adds videos for the GPS hooks, the federation gate and WP-CLI.
 - HEJ Location (`Location\HejLocation`): answers `hej_location_attachment_gps` (priority 10) with
