@@ -56,8 +56,16 @@ jobs:
       - name: Check version numbers
         run: bin/check-version.sh "${{ steps.version.outputs.tag }}"
 
+      # bin/build-release.sh checks the translations with PHP.
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
       # The ZIP holds the folder hej-microblog/ with the files .distignore
-      # allows (translations included and checked); the script stops at 10 MB.
+      # allows (translations included and checked against the .po: a stale
+      # .mo or script JSON stops the release); the script stops at 10 MB.
       - name: Build release ZIP
         run: bin/build-release.sh
 

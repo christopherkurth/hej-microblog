@@ -43,6 +43,10 @@ jobs:
           find . -name '*.php' -not -path './vendor/*' -not -path './node_modules/*' -print0 \
             | xargs -0 -n 1 php -l > /dev/null
 
+      # .mo and script JSON must match the current .po (also checked by bin/build-release.sh).
+      - name: Translations
+        run: php bin/check-translations.php
+
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
 
@@ -84,8 +88,16 @@ jobs:
           git fetch --depth=1 origin "${{ github.ref }}"
           git checkout --detach FETCH_HEAD
 
+      # bin/build-release.sh checks the translations with PHP.
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
       # The files of the ZIP, by .distignore: Plugin Check sees what ships.
-      # The script also stops if a translation (.mo, script JSON) is missing.
+      # The script also stops if a translation (.mo, script JSON) is missing
+      # or does not match the current .po.
       - name: Release folder
         run: bin/build-release.sh --dir-only
 

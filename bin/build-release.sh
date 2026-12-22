@@ -8,9 +8,11 @@
 # script runs locally (composer release) and in CI, so Plugin Check and the
 # GitHub release see the same files.
 #
-# Before copying, the translations are checked: every languages/*.po needs its
-# .mo, and every script referenced in a .po needs the JSON file WordPress
-# loads for it (<domain>-<locale>-<md5 of the path relative to the plugin>.json).
+# Before copying, the translations are checked (bin/check-translations.php): every
+# languages/*.po needs its .mo, and every script referenced in a .po the JSON file WordPress loads
+# for it (<domain>-<locale>-<md5 of the path relative to the plugin>.json), and both must hold
+# exactly what wp i18n make-mo / make-json would build from the current .po; a JSON file that no
+# script needs stops the build too. Needs PHP (PHP=… picks the binary).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -25,44 +27,7 @@ if [[ "${1:-}" == "--dir-only" ]]; then
 	dir_only=1
 fi
 
-md5_of() {
-	if command -v md5sum > /dev/null; then
-		printf '%s' "$1" | md5sum | cut -d ' ' -f 1
-	else
-		printf '%s' "$1" | md5 -q
-	fi
-}
-
-status=0
-shopt -s nullglob
-for po in languages/"$slug"-*.po; do
-	base="${po%.po}"
-	if [[ ! -f "$base.mo" ]]; then
-		echo "$base.mo is missing: run wp i18n make-mo languages." >&2
-		status=1
-	fi
-	# Scripts with strings in this .po (references like "#: assets/js/editor.js:12").
-	for script in $(grep -o 'assets/js/[A-Za-z0-9_./-]*\.js' "$po" | sort -u); do
-		json="$base-$(md5_of "$script").json"
-		if [[ ! -f "$script" ]]; then
-			echo "$po references $script, which does not exist: update the .pot and .po." >&2
-			status=1
-		elif [[ ! -f "$json" ]]; then
-			echo "$json ($script) is missing: run wp i18n make-json languages." >&2
-			status=1
-		fi
-	done
-done
-for json in languages/"$slug"-*-*.json; do
-	source=$(sed -n 's/.*"source":"\([^"]*\)".*/\1/p' "$json" | sed 's#\\/#/#g')
-	if [[ -z "$source" || ! -f "$source" ]]; then
-		echo "$json belongs to no script ('$source'): remove it and run wp i18n make-json languages." >&2
-		status=1
-	fi
-done
-if [[ "$status" -ne 0 ]]; then
-	exit "$status"
-fi
+"${PHP:-php}" bin/check-translations.php
 
 version=$(sed -n 's/^ \* Version: *\([^ ]*\).*/\1/p' "$slug.php" | head -n 1)
 
