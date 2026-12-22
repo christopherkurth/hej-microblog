@@ -1,0 +1,37 @@
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+	level: 6
+	phpVersion: 80300
+	paths:
+		- hej-microblog.php
+		- includes
+		- src
+		- uninstall.php
+	bootstrapFiles:
+		- tests/phpstan/bootstrap.php
+	# Filter results are untrusted: other plugins can return anything, whatever
+	# the hook's docblock says. The defensive type checks after apply_filters()
+	# are intended, so PHPDoc types must not count as certain.
+	treatPhpDocTypesAsCertain: false
+	# Symbols only, never executed: WP-CLI, Bricks, ActivityPub and Image
+	# Socialiser are no dependencies of the plugin.
+	scanFiles:
+		- tests/phpstan/wp-cli-stubs.php
+		- tests/phpstan/bricks-stubs.php
+		- tests/phpstan/integration-stubs.php
+	ignoreErrors:
+		# wp_get_object_terms() with fields all_with_object_id adds the dynamic
+		# property object_id to each WP_Term; the core class does not declare it.
+		-
+			message: '#^Access to an undefined property WP_Term::\$object_id\.$#'
+			path: src/Admin/PostList.php
+		# The stubs describe one version of Bricks and Image Socialiser. The
+		# method_exists() checks guard against other versions at runtime and stay.
+		-
+			message: '#^Call to function method_exists\(\) with .+ will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			paths:
+				- src/Bricks/*
+				- src/Seo/ImageSocialiser.php

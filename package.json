@@ -1,0 +1,27 @@
+{
+	"name": "hej-microblog",
+	"version": "1.0.0-beta.1",
+	"private": true,
+	"description": "Lint tools of the HEJ Microblog WordPress plugin (the scripts in assets/js/ have no build step).",
+	"license": "GPL-2.0-or-later",
+	"engines": {
+		"node": ">=26.0.0"
+	},
+	"scripts": {
+		"lint:js": "wp-scripts lint-js assets/js",
+		"lint:css": "wp-scripts lint-style \"assets/css/*.css\""
+	},
+	"overrides": {
+		"typescript-eslint": "8.76.0",
+		"@typescript-eslint/parser": "8.76.0",
+		"@typescript-eslint/eslint-plugin": "8.76.0",
+		"@typescript-eslint/utils": "8.76.0",
+		"@typescript-eslint/types": "8.76.0",
+		"@typescript-eslint/visitor-keys": "8.76.0",
+		"@typescript-eslint/scope-manager": "8.76.0",
+		"@typescript-eslint/typescript-estree": "8.76.0"
+	},
+	"devDependencies": {
+		"@wordpress/scripts": "^38.0.1"
+	}
+}
