@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T20:08:54+00:00\n"
+"POT-Creation-Date: 2026-12-22T20:49:51+00:00\n"
 "Project-Id-Version: HEJ Microblog 1.0.0-beta.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hej-microblog\n"
 "X-Domain: hej-microblog\n"
@@ -724,6 +724,18 @@ msgid "A file contains XMP metadata in an encoding whose location data cannot be
 msgstr ""
 
 #: src/Media/AttachmentMeta.php:340
+msgid "The video stores its metadata compressed, so the plugin cannot check it for location data. The original was kept."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:341
+msgid "The metadata of a file contain coordinates that the plugin cannot remove safely, so the original was kept."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:342
+msgid "An unexpected error occurred while checking or cleaning a file, so the original was kept."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:343
 msgid "Unknown error."
 msgstr ""
 

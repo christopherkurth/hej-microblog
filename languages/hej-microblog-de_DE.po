@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: German\n"
 "Last-Translator: Christopher Kurth\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-22T20:08:55+00:00\n"
+"PO-Revision-Date: 2026-12-22T20:49:52+00:00\n"
 "POT-Creation-Date: 2026-12-22T15:06:04+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: HEJ Microblog\n"
@@ -723,6 +723,18 @@ msgid "A file contains XMP metadata in an encoding whose location data cannot be
 msgstr "Eine Datei enthält XMP-Metadaten in einer Kodierung, aus der sich die Ortsdaten nicht entfernen lassen, ohne ihre Länge zu ändern."
 
 #: src/Media/AttachmentMeta.php:340
+msgid "The video stores its metadata compressed, so the plugin cannot check it for location data. The original was kept."
+msgstr "Das Video speichert seine Metadaten komprimiert, deshalb kann das Plugin sie nicht auf Ortsdaten prüfen. Das Original wurde behalten."
+
+#: src/Media/AttachmentMeta.php:341
+msgid "The metadata of a file contain coordinates that the plugin cannot remove safely, so the original was kept."
+msgstr "Die Metadaten einer Datei enthalten Koordinaten, die das Plugin nicht sicher entfernen kann, deshalb wurde das Original behalten."
+
+#: src/Media/AttachmentMeta.php:342
+msgid "An unexpected error occurred while checking or cleaning a file, so the original was kept."
+msgstr "Beim Prüfen oder Bereinigen einer Datei ist ein unerwarteter Fehler aufgetreten, deshalb wurde das Original behalten."
+
+#: src/Media/AttachmentMeta.php:343
 msgid "Unknown error."
 msgstr "Unbekannter Fehler."
 
