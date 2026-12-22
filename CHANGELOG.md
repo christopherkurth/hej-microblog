@@ -8,26 +8,99 @@ Versions 0.x were internal development versions. 1.0.0-beta.1 is the first publi
 
 ## [Unreleased]
 
-HEJ Microblog is now a standalone plugin, developed only in its own repository. It is no longer a module of a theme. Data, settings, URLs, REST routes, public functions and hooks are unchanged, except for the removed filter `hej_micro/prerelease_updates`.
+## [1.0.0-beta.2] – 2026-12-22
 
-### Changed
+Tested with: WordPress 7.2 · Bricks 2.5 · HEJ Location 1.0.1 · PHP 8.4
 
-- Plugin only: the double-load guard, the asset URL lookup for a copy bundled inside a theme and the filter `load_script_textdomain_relative_path` are gone; asset URLs come from `plugins_url()`, and WordPress derives the script translation paths (`assets/js/…`) itself
-- Translations are loaded with `load_plugin_textdomain()` (still on `after_setup_theme`); WordPress reloads them after a locale switch, and a language pack in `wp-content/languages/plugins/` takes precedence over the bundled files
-- `HEJ_MICROBLOG_VERSION` is a literal instead of being read from the plugin header
-- Plugin header: `Plugin URI` is the GitHub repository, `Author URI` has no tracking parameters
-- The compiled German translations (`.mo`, JSON for the editor, block and media library scripts) are part of the repository and the release ZIP
-- JavaScript and CSS follow the WordPress coding standards (formatting only)
-- Menu icon: the plugin's own icon (a circle above two lines, like the plugin icon) instead of `post` from `@wordpress/icons`; one path with one fill, so the admin color scheme paints it in its normal, hover and current states
-- `bin/build-release.sh` stops if a `.mo` or script JSON does not match the current `.po` (before, it only checked that the files exist); the check also runs in the `lint` workflow
+HEJ Microblog is now a standalone plugin, developed only in its own repository. It is no longer a module of a theme. Its own hooks and public functions now use the prefix `hej_microblog_`. Data, settings, URLs, blocks, REST routes, the WP-CLI command and the Bricks tags are unchanged, so no data changes on update.
 
-### Removed
+### Breaking
 
-- Git Updater integration (`GitUpdater`, filters `gu_override_dot_org` and `gu_dev_release_asset`) and the filter `hej_micro/prerelease_updates`; updates come from release ZIPs and later WordPress.org
-- Plugin headers `Update URI`, `GitHub Plugin URI`, `Primary Branch` and `Release Asset`
+- **Hooks and public functions renamed** to the prefix `hej_microblog_`, without aliases for the old names: code that hooks into HEJ Microblog or calls its functions must use the new names. The filter `hej_micro/prerelease_updates` is removed (see "Removed").
+
+  | Old | New | Type |
+  | --- | --- | --- |
+  | `hej_micro/activitypub_dedupe_images` | `hej_microblog_activitypub_dedupe_images` | filter |
+  | `hej_micro/activitypub_location` | `hej_microblog_activitypub_location` | filter |
+  | `hej_micro/activitypub_support` | `hej_microblog_activitypub_support` | filter |
+  | `hej_micro/admin_bar_after` | `hej_microblog_admin_bar_after` | filter |
+  | `hej_micro/allowed_blocks` | `hej_microblog_allowed_blocks` | filter |
+  | `hej_micro/alt_filename_patterns` | `hej_microblog_alt_filename_patterns` | filter |
+  | `hej_micro/archive_indexable` | `hej_microblog_archive_indexable` | filter |
+  | `hej_micro/archive_title` | `hej_microblog_archive_title` | filter |
+  | `hej_micro/attachment_gps` | `hej_microblog_attachment_gps` | filter |
+  | `hej_micro/auto_camera_data` | `hej_microblog_auto_camera_data` | filter |
+  | `hej_micro/bricks_format_attributes` | `hej_microblog_bricks_format_attributes` | filter |
+  | `hej_micro/camera_data_parts` | `hej_microblog_camera_data_parts` | filter |
+  | `hej_micro/camera_data_separator` | `hej_microblog_camera_data_separator` | filter |
+  | `hej_micro/comments_label` | `hej_microblog_comments_label` | filter |
+  | `hej_micro/contexts` | `hej_microblog_contexts` | filter |
+  | `hej_micro/details_context` | `hej_microblog_details_context` | filter |
+  | `hej_micro/editor_unloaded_blocks` | `hej_microblog_editor_unloaded_blocks` | filter |
+  | `hej_micro/fallback_title` | `hej_microblog_fallback_title` | filter |
+  | `hej_micro/fallback_title_words` | `hej_microblog_fallback_title_words` | filter |
+  | `hej_micro/feed_title` | `hej_microblog_feed_title` | filter |
+  | `hej_micro/format_icons` | `hej_microblog_format_icons` | filter |
+  | `hej_micro/format_labels` | `hej_microblog_format_labels` | filter |
+  | `hej_micro/format_templates` | `hej_microblog_format_templates` | filter |
+  | `hej_micro/gallery_slider` | `hej_microblog_gallery_slider` | filter |
+  | `hej_micro/gallery_slider_aspect_ratio` | `hej_microblog_gallery_slider_aspect_ratio` | filter |
+  | `hej_micro/gps_removed` | `hej_microblog_gps_removed` | action |
+  | `hej_micro/hold_federation` | `hej_microblog_hold_federation` | filter |
+  | `hej_micro/image_socialiser_available` | `hej_microblog_image_socialiser_available` | filter |
+  | `hej_micro/image_socialiser_sync_title` | `hej_microblog_image_socialiser_sync_title` | filter |
+  | `hej_micro/indexable` | `hej_microblog_indexable` | filter |
+  | `hej_micro/location` | `hej_microblog_location` | filter |
+  | `hej_micro/location_address` | `hej_microblog_location_address` | filter |
+  | `hej_micro/location_from_image` | `hej_microblog_location_from_image` | filter |
+  | `hej_micro/location_from_image_saved` | `hej_microblog_location_from_image_saved` | action |
+  | `hej_micro/location_public` | `hej_microblog_location_public` | filter |
+  | `hej_micro/location_ui` | `hej_microblog_location_ui` | filter |
+  | `hej_micro/main_feed_post_types` | `hej_microblog_main_feed_post_types` | filter |
+  | `hej_micro/meta_description` | `hej_microblog_meta_description` | filter |
+  | `hej_micro/meta_description_length` | `hej_microblog_meta_description_length` | filter |
+  | `hej_micro/post_formats` | `hej_microblog_post_formats` | filter |
+  | `hej_micro/restrict_post_formats_to_micro` | `hej_microblog_restrict_post_formats_to_micro` | filter |
+  | `hej_micro/seo_mode` | `hej_microblog_seo_mode` | filter |
+  | `hej_micro/settings/sections` | `hej_microblog_settings_sections` | action |
+  | `hej_micro/show_details` | `hej_microblog_show_details` | filter |
+  | `hej_micro/show_exif` | `hej_microblog_show_exif` | filter |
+  | `hej_micro/sitemap_query_args` | `hej_microblog_sitemap_query_args` | filter |
+  | `hej_micro/social_image_source` | `hej_microblog_social_image_source` | filter |
+  | `hej_micro/syndication_contexts` | `hej_microblog_syndication_contexts` | filter |
+  | `hej_micro/system_status` | `hej_microblog_system_status` | filter |
+  | `hej_micro/template_reactions` | `hej_microblog_template_reactions` | filter |
+
+  | Old | New |
+  | --- | --- |
+  | `hej_micro_get_fallback_title()` | `hej_microblog_get_fallback_title()` |
+  | `hej_micro_get_slug()` | `hej_microblog_get_slug()` |
+  | `hej_micro_show_exif()` | `hej_microblog_show_exif()` |
+  | `hej_micro_get_attachment_gps()` | `hej_microblog_get_attachment_gps()` |
+  | `hej_micro_get_gps_status()` | `hej_microblog_get_gps_status()` |
+  | `hej_micro_get_format()` | `hej_microblog_get_format()` |
+  | `hej_micro_get_format_url()` | `hej_microblog_get_format_url()` |
+  | `hej_micro_get_camera_data()` | `hej_microblog_get_camera_data()` |
+  | `hej_micro_get_location()` | `hej_microblog_get_location()` |
+  | `hej_micro_show_details()` | `hej_microblog_show_details()` |
+  | `hej_micro_is_indexable()` | `hej_microblog_is_indexable()` |
+  | `hej_micro_get_comments_url()` | `hej_microblog_get_comments_url()` |
+  | `hej_micro_get_comments_label()` | `hej_microblog_get_comments_label()` |
+  | `hej_micro_is_federation_held()` | `hej_microblog_is_federation_held()` |
+
+  Not renamed, because stored data or interfaces depend on them: the post type `hej_micro` and the core hooks derived from it (e.g. `save_post_hej_micro`), the post and attachment meta `_hej_micro_…`, the options `hej_micro_…` (and the settings sections and transient named like them; the settings groups changed, see below), the blocks and REST namespace `hej-micro/…`, the REST error codes `hej_micro_…`, the WP-CLI command `wp hej-micro`, the Bricks tags `{micro_…}` and the Bricks condition `hej_micro_post_format`, CSS classes, script handles, URLs and template slugs.
+- **No more updates through Git Updater** (see "Removed"): a site running 1.0.0-beta.1 does not get this version offered. Install 1.0.0-beta.2 once from the release ZIP (**Plugins → Add New → Upload Plugin**, then "Replace current with uploaded"); settings and content stay.
+- **Settings in tabs, one option group per tab:** the action `hej_microblog_settings_sections` now fires once per tab and gets a new first parameter: `( $tab, $page, $group )` instead of `( $page, $group )`. `$page` is the tab's page slug (`hej-microblog-<tab>` instead of `hej-microblog`) and `$group` its option group (`hej_micro_settings_<tab>`); the single group `hej_micro_settings` and the constant `SettingsPage::GROUP` are gone. Callbacks check `$tab` and register their settings on the group of the tab that shows them, with `add_action( …, …, 10, 3 )`. One group for all tabs would not work: options.php stores every option of the submitted group and resets those missing from the request. The groups are not stored, so nothing changes in the database.
+- With **HEJ Location** older than 1.0.1, its integration only knows the old hook names and no longer hides the location panel of micro posts. Update HEJ Location to 1.0.1 or later.
+
+### Fixed
+
+- Block theme template of a single micro post: the comments title no longer shows the empty post title ("2 responses to “”"); it reads "One response" / "2 responses" (`showPostTitle` off), and nothing without comments. Sites that customized the template in the Site Editor keep their own copy.
 
 ### Added
 
+- "Settings" link to Settings → Microblog in the plugin list
+- HEJ Location integration: HEJ Microblog answers HEJ Location's filter `hej_location_attachment_gps` itself (priority 10) with the location it stored before removing it from the image files, in HEJ Location's format (`lat`, `lng` as float, `captured_at` as Unix time from the GPS time stamp or the camera's capture time, otherwise `null`). An earlier answer is kept; without stored data the answer is `null`. Without HEJ Location nothing happens (`Location\HejLocation`)
 - `readme.txt` for WordPress.org
 - Development tools: Composer with PHPCS (WordPress Coding Standards, PHPCompatibility for PHP 8.3+) and PHPStan (level 6, stubs for WP-CLI, Bricks, ActivityPub and Image Socialiser), ESLint and Stylelint through `@wordpress/scripts` (the scripts keep shipping without a build step)
 - `bin/build-release.sh` (release folder and ZIP by `.distignore`, checks that every translation file is present) and `bin/check-version.sh`
@@ -36,6 +109,29 @@ HEJ Microblog is now a standalone plugin, developed only in its own repository. 
 - `bin/check-translations.php`: checks that `.mo` and script JSON hold exactly what WP-CLI builds from the current `.po`
 - WordPress.org assets in `.wordpress-org/` (icons, banner, screenshots) with a `README.md`; not part of the release ZIP
 - `composer screenshots` (`bin/screenshots/`): the WordPress.org screenshots, taken with Playwright in a throwaway WordPress Playground with invented content; photos get invented camera and GPS data, and the run checks that the plugin removed the location data. Captions in `readme.txt` under "Screenshots"; dev dependencies `@playwright/test` and `@wp-playground/cli`
+
+### Changed
+
+- **Settings → Microblog in tabs**, built and styled like HEJ Location (`nav-tab-wrapper`, parameter `tab`, `aria-current` on the open tab): "General" (Microblog base, Display, Feeds), "Search engines" (indexing, social image and the SEOPress notices), "Fediverse" (only with ActivityPub) and "Advanced" (Uninstall, then the system status outside the form). An unknown or unavailable tab opens "General". Each tab is saved on its own and stays open after saving, with the success notice; the values of the other tabs are kept. Option names, defaults and their effect are unchanged
+- Settings page heading and browser title "HEJ Microblog" (not translated); the menu item stays "Microblog"
+- Settings page: checkboxes in fieldsets with one label each and their description linked (`aria-describedby`); the "Delete content" description starts with "Warning:"; the system status is a list with the state in words ("Available", "Missing (required)", "Not available") and decorative icons, no longer a table where colour carried the state; layout styles in `assets/css/settings.css`, loaded only on this page, also for narrow windows
+- The system status notice ("HEJ Microblog cannot remove location data from images") links to the tab "Advanced"
+- "Social image" (tab "Search engines") only appears where it has an effect: without SEOPress not at all; with SEOPress alone as one sentence ("Micro posts use their first image, otherwise the default image of SEOPress.") and a line that links Image Socialiser as optional, without a choice and without a notice; with SEOPress and Image Socialiser active the three options as before, with a short explanation of Image Socialiser, a link to its settings and the existing notices. The disabled options and the notice "Image Socialiser is not active" are gone. While the choice is not shown, its setting is not registered, so saving the tab keeps the stored value of `hej_micro_social_image`. Option, values, default and the decision in `Seo\SocialImage` are unchanged
+- Plugin only: the double-load guard, the asset URL lookup for a copy bundled inside a theme and the filter `load_script_textdomain_relative_path` are gone; asset URLs come from `plugins_url()`, and WordPress derives the script translation paths (`assets/js/…`) itself
+- Translations are loaded with `load_plugin_textdomain()` (still on `after_setup_theme`); WordPress reloads them after a locale switch, and a language pack in `wp-content/languages/plugins/` takes precedence over the bundled files
+- `HEJ_MICROBLOG_VERSION` is a literal instead of being read from the plugin header
+- Plugin header: `Plugin URI` is the GitHub repository, `Author URI` has no tracking parameters
+- The compiled German translations (`.mo`, JSON for the editor, block and media library scripts) are part of the repository and the release ZIP
+- JavaScript and CSS follow the WordPress coding standards (formatting only)
+- Menu icon: the plugin's own icon (a circle above two lines, like the plugin icon) instead of `post` from `@wordpress/icons`; one path with one fill, so the admin color scheme paints it in its normal, hover and current states
+- While the location panel is hidden with `hej_microblog_location_ui` (e.g. by HEJ Location), the REST route `POST hej-micro/v1/posts/<id>/location-from-image` no longer writes `geo_*` either and answers with the error `hej_micro_location_managed_elsewhere` (status 409) and a message that names the reason; before, it stayed available and could write exact coordinates past the location plugin (`Location\LocationUi`)
+- `phpcs.xml.dist`: prefix `hej_microblog`, no exception for slashes in hook names any more
+- `bin/build-release.sh` stops if a `.mo` or script JSON does not match the current `.po` (before, it only checked that the files exist); the check also runs in the `lint` workflow
+
+### Removed
+
+- Git Updater integration (`GitUpdater`, filters `gu_override_dot_org` and `gu_dev_release_asset`) and the filter `hej_micro/prerelease_updates`; updates come from release ZIPs and later WordPress.org
+- Plugin headers `Update URI`, `GitHub Plugin URI`, `Primary Branch` and `Release Asset`
 
 ## [1.0.0-beta.1] – 2026-12-13
 

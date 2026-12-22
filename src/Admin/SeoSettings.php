@@ -1,15 +1,18 @@
 <?php
 /**
- * Section "Search engines" on Settings → Microblog.
+ * Tab "Search engines" on Settings → Microblog.
  *
  * Indexing defaults per post format (option hej_micro_robots) and of the
  * archives (option hej_micro_robots_archive). With SEOPress, a notice says
  * that the values are passed to SEOPress, and further notices show where
  * SEOPress settings contradict them. Source of the social image (option
- * hej_micro_social_image) with notices about Image Socialiser.
+ * hej_micro_social_image): a choice only with SEOPress and Image Socialiser,
+ * a short explanation with SEOPress alone, nothing without SEOPress.
  *
  * @package hej-microblog
  * @since   0.5.0
+ * @since   1.0.0-beta.2 Own tab "Search engines", section without heading.
+ *                       Social image only where it has an effect.
  */
 
 declare(strict_types=1);
@@ -65,6 +68,38 @@ final class SeoSettings {
 	private const string SOCIAL_PREFIX = 'hej-micro-social-image-';
 
 	/**
+	 * Social image field: the choice of the source (SEOPress and Image Socialiser).
+	 *
+	 * @since 1.0.0-beta.2
+	 * @var string
+	 */
+	private const string SOCIAL_CHOICE = 'choice';
+
+	/**
+	 * Social image field: only an explanation (SEOPress without Image Socialiser).
+	 *
+	 * @since 1.0.0-beta.2
+	 * @var string
+	 */
+	private const string SOCIAL_INFO = 'info';
+
+	/**
+	 * Social image field: not shown (no SEOPress, so the option has no effect).
+	 *
+	 * @since 1.0.0-beta.2
+	 * @var string
+	 */
+	private const string SOCIAL_NONE = 'none';
+
+	/**
+	 * Address of Image Socialiser, for the hint while it is not active.
+	 *
+	 * @since 1.0.0-beta.2
+	 * @var string
+	 */
+	private const string IMAGE_SOCIALISER_URL = 'https://github.com/krafit/image-socialiser';
+
+	/**
 	 * Registers the hooks.
 	 *
 	 * @since 0.5.0
@@ -72,19 +107,26 @@ final class SeoSettings {
 	 * @return void
 	 */
 	public static function register(): void {
-		add_action( 'hej_micro/settings/sections', array( self::class, 'add_section' ), 30, 2 );
+		add_action( 'hej_microblog_settings_sections', array( self::class, 'add_section' ), 10, 3 );
 	}
 
 	/**
 	 * Registers the settings, the section and its fields.
 	 *
 	 * @since 0.5.0
+	 * @since 1.0.0-beta.2 Only on the tab "Search engines" (parameter $tab).
+	 *                     The social image setting only while its choice is shown.
 	 *
+	 * @param string $tab   Tab.
 	 * @param string $page  Page slug.
 	 * @param string $group Option group.
 	 * @return void
 	 */
-	public static function add_section( $page, $group ): void {
+	public static function add_section( $tab, $page, $group ): void {
+		if ( SettingsPage::TAB_SEARCH !== $tab ) {
+			return;
+		}
+
 		register_setting(
 			(string) $group,
 			Options::ROBOTS,
@@ -106,18 +148,26 @@ final class SeoSettings {
 			)
 		);
 
-		register_setting(
-			(string) $group,
-			Options::SOCIAL_IMAGE,
-			array(
-				'type'              => 'string',
-				'default'           => Options::SOCIAL_FIRST_IMAGE_THEN_PLUGIN,
-				'sanitize_callback' => array( Options::class, 'sanitize_social_image' ),
-				'show_in_rest'      => false,
-			)
-		);
+		$social = self::social_image_mode();
 
-		add_settings_section( self::SECTION, __( 'Search engines', 'hej-microblog' ), array( self::class, 'render_intro' ), (string) $page );
+		// options.php resets every option of the group that the request does
+		// not contain. Registered only while the choice is shown, the stored
+		// value survives saving the tab without it.
+		if ( self::SOCIAL_CHOICE === $social ) {
+			register_setting(
+				(string) $group,
+				Options::SOCIAL_IMAGE,
+				array(
+					'type'              => 'string',
+					'default'           => Options::SOCIAL_FIRST_IMAGE_THEN_PLUGIN,
+					'sanitize_callback' => array( Options::class, 'sanitize_social_image' ),
+					'show_in_rest'      => false,
+				)
+			);
+		}
+
+		// No heading: the tab already says it.
+		add_settings_section( self::SECTION, '', array( self::class, 'render_intro' ), (string) $page );
 		add_settings_field(
 			Options::ROBOTS,
 			__( 'Micro posts', 'hej-microblog' ),
@@ -133,13 +183,34 @@ final class SeoSettings {
 			self::SECTION,
 			array( 'label_for' => self::ARCHIVE_ID )
 		);
-		add_settings_field(
-			Options::SOCIAL_IMAGE,
-			__( 'Social image', 'hej-microblog' ),
-			array( self::class, 'render_social_image' ),
-			(string) $page,
-			self::SECTION
-		);
+
+		if ( self::SOCIAL_NONE !== $social ) {
+			add_settings_field(
+				Options::SOCIAL_IMAGE,
+				__( 'Social image', 'hej-microblog' ),
+				array( self::class, 'render_social_image' ),
+				(string) $page,
+				self::SECTION
+			);
+		}
+	}
+
+	/**
+	 * How the social image field appears.
+	 *
+	 * The social image is only output through SEOPress, and only Image
+	 * Socialiser gives the three options different effects.
+	 *
+	 * @since 1.0.0-beta.2
+	 *
+	 * @return string self::SOCIAL_CHOICE, self::SOCIAL_INFO or self::SOCIAL_NONE.
+	 */
+	private static function social_image_mode(): string {
+		if ( ! Integration::seopress_active() ) {
+			return self::SOCIAL_NONE;
+		}
+
+		return ImageSocialiser::active() ? self::SOCIAL_CHOICE : self::SOCIAL_INFO;
 	}
 
 	/**
@@ -198,7 +269,7 @@ final class SeoSettings {
 			$label = PostData::STANDARD === $format ? __( 'Without format', 'hej-microblog' ) : Formats::label( $format );
 
 			printf(
-				'<tr><th scope="row" style="padding:4px 12px 4px 0;font-weight:400"><label for="%1$s">%2$s</label></th><td style="padding:4px 0">',
+				'<tr><th scope="row"><label for="%1$s">%2$s</label></th><td>',
 				esc_attr( $id ),
 				esc_html( $label )
 			);
@@ -234,50 +305,75 @@ final class SeoSettings {
 	}
 
 	/**
-	 * Renders the source of the social image and the Image Socialiser notices.
+	 * Renders the social image field.
 	 *
-	 * Without Image Socialiser the options that use it are disabled; a hidden
-	 * field keeps the stored value, because disabled radios are not sent.
+	 * With SEOPress alone it only explains what happens and names Image
+	 * Socialiser once; the stored value stays untouched (see add_section()).
 	 *
 	 * @since 0.5.0
+	 * @since 1.0.0-beta.2 Choice only with Image Socialiser, otherwise a short explanation.
 	 *
 	 * @return void
 	 */
 	public static function render_social_image(): void {
+		$mode = self::social_image_mode();
+
+		if ( self::SOCIAL_INFO === $mode ) {
+			printf(
+				'<p>%1$s</p><p class="description">%2$s</p>',
+				esc_html__( 'Micro posts use their first image, otherwise the default image of SEOPress.', 'hej-microblog' ),
+				sprintf(
+					/* translators: %s: link to the plugin Image Socialiser. */
+					esc_html__( '%s (optional) can create images for micro posts without a photo.', 'hej-microblog' ),
+					sprintf( '<a href="%1$s">%2$s</a>', esc_url( self::IMAGE_SOCIALISER_URL ), esc_html__( 'Image Socialiser', 'hej-microblog' ) )
+				)
+			);
+			return;
+		}
+
+		if ( self::SOCIAL_CHOICE !== $mode ) {
+			return;
+		}
+
 		$value   = Options::social_image();
-		$active  = ImageSocialiser::active();
 		$options = array(
 			Options::SOCIAL_FIRST_IMAGE_THEN_PLUGIN => array(
 				__( 'First image, then Image Socialiser', 'hej-microblog' ),
 				__( 'Micro posts with an image use their first image. Micro posts without an image use the image of Image Socialiser, otherwise the SEOPress default.', 'hej-microblog' ),
-				true,
 			),
 			Options::SOCIAL_FIRST_IMAGE             => array(
 				__( 'First image', 'hej-microblog' ),
 				__( 'Micro posts with an image use their first image. Micro posts without an image use the SEOPress default.', 'hej-microblog' ),
-				false,
 			),
 			Options::SOCIAL_PLUGIN                  => array(
 				__( 'Image Socialiser', 'hej-microblog' ),
 				__( 'Every micro post uses the image of Image Socialiser.', 'hej-microblog' ),
-				true,
 			),
 		);
 
-		echo '<fieldset><legend class="screen-reader-text">' . esc_html__( 'Social image', 'hej-microblog' ) . '</legend>';
-		printf( '<input type="hidden" name="%1$s" value="%2$s">', esc_attr( Options::SOCIAL_IMAGE ), esc_attr( $value ) );
+		// Before the options: they name Image Socialiser, so say first what it is.
+		printf(
+			'<p class="description hej-micro-field-intro" id="%1$sintro">%2$s <a href="%3$s">%4$s</a></p>',
+			esc_attr( self::SOCIAL_PREFIX ),
+			esc_html__( 'Image Socialiser creates a share image for every post: its text on a design you set up once.', 'hej-microblog' ),
+			esc_url( admin_url( ImageSocialiser::SETTINGS_PAGE ) ),
+			esc_html__( 'Open the Image Socialiser settings', 'hej-microblog' )
+		);
+		printf(
+			'<fieldset aria-describedby="%1$sintro"><legend class="screen-reader-text">%2$s</legend>',
+			esc_attr( self::SOCIAL_PREFIX ),
+			esc_html__( 'Social image', 'hej-microblog' )
+		);
 
 		foreach ( $options as $option => $labels ) {
-			$id       = self::SOCIAL_PREFIX . str_replace( '_', '-', $option );
-			$disabled = $labels[2] && ! $active;
+			$id = self::SOCIAL_PREFIX . str_replace( '_', '-', $option );
 
 			printf(
-				'<p><label for="%1$s"><input type="radio" name="%2$s" id="%1$s" value="%3$s" aria-describedby="%1$s-description"%4$s%5$s> %6$s</label><br><span class="description" id="%1$s-description">%7$s</span></p>',
+				'<p class="hej-micro-choice"><label for="%1$s"><input type="radio" name="%2$s" id="%1$s" value="%3$s" aria-describedby="%1$s-description"%4$s> %5$s</label><span class="description" id="%1$s-description">%6$s</span></p>',
 				esc_attr( $id ),
 				esc_attr( Options::SOCIAL_IMAGE ),
 				esc_attr( $option ),
 				checked( $value, $option, false ),
-				disabled( $disabled, true, false ),
 				esc_html( $labels[0] ),
 				esc_html( $labels[1] )
 			);
@@ -301,19 +397,14 @@ final class SeoSettings {
 	}
 
 	/**
-	 * Returns the notices about Image Socialiser.
+	 * Returns the notices about Image Socialiser (only called while it is active).
 	 *
 	 * @since 0.5.0
+	 * @since 1.0.0-beta.2 No notice that it is not active: the choice is not shown then.
 	 *
 	 * @return array<int, array{0: string, 1: string, 2: string}> Text, admin path of a link ('' for none), notice type.
 	 */
 	private static function social_image_notices(): array {
-		if ( ! ImageSocialiser::active() ) {
-			return array(
-				array( __( 'Image Socialiser is not active. Until it is, every option uses the first image of the micro post and otherwise the SEOPress default.', 'hej-microblog' ), '', 'info' ),
-			);
-		}
-
 		$notices = array();
 
 		if ( ! ImageSocialiser::enabled_for_micro() ) {

@@ -4,7 +4,7 @@
  *
  * Core adds the menu on admin_bar_menu with priority 70. Afterwards the items
  * of new-content are read and added again: "Micro post" right after the item
- * hej_micro/admin_bar_after (default new-post), all other items keep their
+ * hej_microblog_admin_bar_after (default new-post), all other items keep their
  * order.
  *
  * @package hej-microblog
@@ -62,10 +62,11 @@ final class AdminBar {
 		 * Filters the node of the "+ New" menu after which "Micro post" is shown.
 		 *
 		 * @since 0.2.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string $after Node ID, default "new-post".
 		 */
-		$after = apply_filters( 'hej_micro/admin_bar_after', 'new-post' );
+		$after = apply_filters( 'hej_microblog_admin_bar_after', 'new-post' );
 		$own   = 'new-' . PostType::NAME;
 		$nodes = $admin_bar->get_nodes();
 

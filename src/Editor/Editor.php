@@ -28,6 +28,7 @@ use HejChris\Microblog\Fediverse\ActivityPub;
 use HejChris\Microblog\Formats;
 use HejChris\Microblog\I18n;
 use HejChris\Microblog\Location\GeoMeta;
+use HejChris\Microblog\Location\LocationUi;
 use HejChris\Microblog\Media\AltText;
 use HejChris\Microblog\Options;
 use HejChris\Microblog\PostMeta;
@@ -172,10 +173,11 @@ final class Editor {
 		 * Filters the blocks whose editor scripts are not loaded for micro posts.
 		 *
 		 * @since 0.2.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string[] $blocks Block names, default array( 'ollie/pattern-block' ).
 		 */
-		$blocks = apply_filters( 'hej_micro/editor_unloaded_blocks', array( 'ollie/pattern-block' ) );
+		$blocks = apply_filters( 'hej_microblog_editor_unloaded_blocks', array( 'ollie/pattern-block' ) );
 
 		if ( ! is_array( $blocks ) ) {
 			return;
@@ -266,25 +268,14 @@ final class Editor {
 	 * Returns the configuration of the location management in the sidebar.
 	 *
 	 * @since 0.6.0
+	 * @since 1.0.0-beta.2 The switch comes from LocationUi::enabled().
 	 *
 	 * @return array{ui: bool, meta: bool, path: string, keys: array<string, string>}
 	 */
 	private static function location_config(): array {
 		$post = get_post();
 
-		/**
-		 * Filters whether the sidebar "Microblog" manages the location of a micro post.
-		 *
-		 * Return false if a location plugin (e.g. HEJ Location) offers its
-		 * own interface. "Location from photo" is part of this interface;
-		 * the REST endpoint stays available.
-		 *
-		 * @since 0.6.0
-		 *
-		 * @param bool         $ui   Default true.
-		 * @param WP_Post|null $post Micro post of the editor.
-		 */
-		$ui = (bool) apply_filters( 'hej_micro/location_ui', true, $post instanceof WP_Post ? $post : null );
+		$ui = LocationUi::enabled( $post instanceof WP_Post ? $post : null );
 
 		return array(
 			'ui'   => $ui,

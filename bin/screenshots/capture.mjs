@@ -323,9 +323,12 @@ const steps = {
 			.screenshot( { path: path.join( raw, 'menu-icon-current.png' ) } );
 	},
 
-	// 7. Settings → Microblog.
+	// 7. Settings → Microblog, tab "General" (the page opens on it).
 	7: async () => {
 		await admin( 'wp-admin/options-general.php?page=hej-microblog' );
+		await page
+			.locator( '.nav-tab[aria-current="page"]', { hasText: 'General' } )
+			.waitFor();
 		await page.mouse.move( 900, 900 );
 		await shot( 7 );
 	},

@@ -28,8 +28,8 @@ final class CameraDataBlock {
 	 * Renders the block: the first image of the post with camera data.
 	 *
 	 * Empty if the post has none or the camera data is hidden
-	 * (hej_micro_show_exif()) or a list does not show details
-	 * (hej_micro_show_details()); the editor shows a placeholder then.
+	 * (hej_microblog_show_exif()) or a list does not show details
+	 * (hej_microblog_show_details()); the editor shows a placeholder then.
 	 *
 	 * @since 0.4.0
 	 *

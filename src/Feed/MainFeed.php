@@ -57,11 +57,12 @@ final class MainFeed {
 		 * Filters the post types of the main feed when micro posts are included.
 		 *
 		 * @since 0.5.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string[] $post_types Default post and hej_micro.
 		 * @param WP_Query $query      Main feed query.
 		 */
-		$post_types = apply_filters( 'hej_micro/main_feed_post_types', array( 'post', PostType::NAME ), $query );
+		$post_types = apply_filters( 'hej_microblog_main_feed_post_types', array( 'post', PostType::NAME ), $query );
 
 		if ( is_array( $post_types ) && array() !== $post_types ) {
 			$query->set( 'post_type', array_values( $post_types ) );

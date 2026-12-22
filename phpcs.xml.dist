@@ -34,22 +34,15 @@
 		</properties>
 	</rule>
 
-	<!-- Everything global must be prefixed -->
+	<!-- Everything global must be prefixed: functions, hooks, globals hej_microblog_,
+	     constants HEJ_MICROBLOG_. Stored data (options hej_micro_…, meta _hej_micro_…)
+	     keeps its names and is not checked by this sniff. -->
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
 			<property name="prefixes" type="array">
-				<element value="hej_micro"/>
+				<element value="hej_microblog"/>
 				<element value="HejChris\Microblog"/>
 			</property>
-		</properties>
-	</rule>
-
-	<!-- TEMPORARY: the hooks are still named hej_micro/… (slash). They are
-	     renamed to hej_micro_… in a separate change; this exclusion goes away
-	     with that rename. -->
-	<rule ref="WordPress.NamingConventions.ValidHookName">
-		<properties>
-			<property name="additionalWordDelimiters" value="/"/>
 		</properties>
 	</rule>
 

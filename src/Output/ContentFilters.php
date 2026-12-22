@@ -311,15 +311,16 @@ final class ContentFilters {
 		 *
 		 * Return false if the template places the camera data itself (block
 		 * "Camera data", Bricks tag {micro_camera}). The line is only shown
-		 * if the camera data of the post is shown (hej_micro_show_exif()).
+		 * if the camera data of the post is shown (hej_microblog_show_exif()).
 		 *
 		 * @since 0.4.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $auto          Default true.
 		 * @param WP_Post $post          Micro post.
 		 * @param int     $attachment_id Attachment ID.
 		 */
-		return (bool) apply_filters( 'hej_micro/auto_camera_data', true, $post, $attachment_id );
+		return (bool) apply_filters( 'hej_microblog_auto_camera_data', true, $post, $attachment_id );
 	}
 
 	/**

@@ -1,15 +1,16 @@
 <?php
 /**
- * Section "Fediverse" on Settings → Microblog.
+ * Tab "Fediverse" on Settings → Microblog.
  *
  * Only if the ActivityPub plugin is active on this site; without it the
  * section does not exist. Shows whether ActivityPub federates micro posts
  * (decided by the post types selected in the ActivityPub settings) and the
  * option to hold back the federation while images still contain location
- * data. Hooks into hej_micro/settings/sections.
+ * data. Hooks into hej_microblog_settings_sections.
  *
  * @package hej-microblog
  * @since   0.6.0
+ * @since   1.0.0-beta.2 Own tab "Fediverse", section without heading; checkbox in a fieldset.
  */
 
 declare(strict_types=1);
@@ -53,20 +54,24 @@ final class FediverseSettings {
 	 * @return void
 	 */
 	public static function register(): void {
-		add_action( 'hej_micro/settings/sections', array( self::class, 'add_section' ), 25, 2 );
+		add_action( 'hej_microblog_settings_sections', array( self::class, 'add_section' ), 10, 3 );
 	}
 
 	/**
 	 * Registers the setting, the section and its fields (only with ActivityPub).
 	 *
 	 * @since 0.6.0
+	 * @since 1.0.0-beta.2 Only on the tab "Fediverse" (parameter $tab).
 	 *
+	 * @param string $tab   Tab.
 	 * @param string $page  Page slug.
 	 * @param string $group Option group.
 	 * @return void
 	 */
-	public static function add_section( $page, $group ): void {
-		if ( ! ActivityPub::is_active() ) {
+	public static function add_section( $tab, $page, $group ): void {
+		// The tab only exists with ActivityPub; the check keeps the setting
+		// unregistered if someone fires the action for it anyway.
+		if ( SettingsPage::TAB_FEDIVERSE !== $tab || ! ActivityPub::is_active() ) {
 			return;
 		}
 
@@ -81,7 +86,8 @@ final class FediverseSettings {
 			)
 		);
 
-		add_settings_section( self::SECTION, __( 'Fediverse', 'hej-microblog' ), array( self::class, 'render_intro' ), (string) $page );
+		// No heading: the tab already says it.
+		add_settings_section( self::SECTION, '', array( self::class, 'render_intro' ), (string) $page );
 		add_settings_field(
 			'hej_micro_activitypub_status',
 			__( 'ActivityPub', 'hej-microblog' ),
@@ -94,8 +100,7 @@ final class FediverseSettings {
 			__( 'Location data', 'hej-microblog' ),
 			array( self::class, 'render_hold' ),
 			(string) $page,
-			self::SECTION,
-			array( 'label_for' => self::FIELD_ID )
+			self::SECTION
 		);
 	}
 
@@ -171,21 +176,20 @@ final class FediverseSettings {
 	 * Renders the checkbox "Hold back federation".
 	 *
 	 * @since 0.6.0
+	 * @since 1.0.0-beta.2 In a fieldset (SettingsPage::checkbox()).
 	 *
 	 * @return void
 	 */
 	public static function render_hold(): void {
-		printf(
-			'<label><input name="%1$s" id="%2$s" type="checkbox" value="1" aria-describedby="%2$s-description" %3$s /> %4$s</label>',
-			esc_attr( Options::HOLD_FEDERATION ),
-			esc_attr( self::FIELD_ID ),
-			checked( Options::hold_federation(), true, false ),
-			esc_html__( 'Do not federate micro posts while location data could not be removed from an image', 'hej-microblog' )
-		);
-		printf(
-			'<p class="description" id="%1$s-description">%2$s</p>',
-			esc_attr( self::FIELD_ID ),
-			esc_html__( 'Applies to images whose check failed or is not finished. The editor shows a notice. After the location data is removed, the micro post is federated with the next save.', 'hej-microblog' )
+		SettingsPage::checkbox(
+			array(
+				'name'        => Options::HOLD_FEDERATION,
+				'id'          => self::FIELD_ID,
+				'checked'     => Options::hold_federation(),
+				'legend'      => __( 'Location data', 'hej-microblog' ),
+				'label'       => __( 'Do not federate micro posts while location data could not be removed from an image', 'hej-microblog' ),
+				'description' => __( 'Applies to images whose check failed or is not finished. The editor shows a notice. After the location data is removed, the micro post is federated with the next save.', 'hej-microblog' ),
+			)
 		);
 	}
 }

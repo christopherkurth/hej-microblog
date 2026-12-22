@@ -11,9 +11,9 @@
  * the link context, Bricks escapes the attribute). {micro_format_icon} is a
  * sanitized inline SVG and is not escaped. Without a micro post or without
  * data the tag renders as ''. Camera data only if it is shown
- * (hej_micro_show_exif()), the location only if it is public; both only on
+ * (hej_microblog_show_exif()), the location only if it is public; both only on
  * the page of the micro post or with the option for lists
- * (hej_micro_show_details()). The comments tags work everywhere (e.g. a
+ * (hej_microblog_show_details()). The comments tags work everywhere (e.g. a
  * link "Write a comment" in the archive).
  *
  * @package hej-microblog
@@ -39,7 +39,7 @@ defined( 'ABSPATH' ) || exit;
 final class DynamicTags {
 
 	/**
-	 * Tags with details (camera data, location), see hej_micro_show_details().
+	 * Tags with details (camera data, location), see hej_microblog_show_details().
 	 *
 	 * @since 0.4.0
 	 * @var string[]

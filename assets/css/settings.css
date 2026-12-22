@@ -1,0 +1,97 @@
+/**
+ * HEJ Microblog – settings page (Settings → Microblog).
+ *
+ * Loaded only on this page. Spacing like the settings of HEJ Location; the
+ * state of the system status is always written out, its colour only repeats it.
+ *
+ * @package hej-microblog
+ */
+
+.hej-micro-settings .nav-tab-wrapper {
+	margin-bottom: 8px;
+}
+
+/* Notices inside a tab: as wide as the text, not the whole screen. */
+.hej-micro-settings .notice.inline {
+	max-width: 640px;
+	margin: 12px 0;
+}
+
+/* Indexing per format: a compact table inside the field. */
+.hej-micro-robots {
+	border-collapse: collapse;
+}
+
+.hej-micro-robots th,
+.hej-micro-robots td {
+	padding: 4px 0;
+	vertical-align: middle;
+}
+
+.hej-micro-robots th {
+	width: auto;
+	padding-right: 12px;
+	font-weight: 400;
+}
+
+/* Social image: what Image Socialiser is, above the options. */
+.form-table p.hej-micro-field-intro {
+	max-width: 640px;
+	margin: 0 0 12px;
+}
+
+/* Social image: one option per paragraph, its description below. */
+.form-table p.hej-micro-choice {
+	max-width: 640px;
+	margin: 0 0 12px;
+}
+
+/* Aligned with the label text on every line, also where core changes it. */
+.form-table .hej-micro-choice span.description {
+	display: block;
+	width: auto;
+	margin: 2px 0 0 24px;
+}
+
+/* System status. */
+.hej-micro-status {
+	max-width: 960px;
+}
+
+.hej-micro-status li {
+	display: flow-root;
+	padding-left: 28px;
+	text-indent: -28px;
+}
+
+.hej-micro-status .dashicons {
+	margin-right: 4px;
+	text-indent: 0;
+	vertical-align: text-bottom;
+}
+
+.hej-micro-status .is-ok .dashicons {
+	color: #00a32a;
+}
+
+.hej-micro-status .is-missing .dashicons {
+	color: #d63638;
+}
+
+.hej-micro-status .is-optional .dashicons {
+	color: #996800;
+}
+
+@media screen and (max-width: 782px) {
+
+	/* The field tables stack; the format table keeps its two columns. */
+	.form-table .hej-micro-robots th,
+	.form-table .hej-micro-robots td {
+		display: table-cell;
+		padding: 4px 12px 4px 0;
+	}
+
+	.form-table .hej-micro-choice span.description {
+		margin-left: 34px;
+	}
+}

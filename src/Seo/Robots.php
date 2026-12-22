@@ -94,16 +94,17 @@ final class Robots {
 		/**
 		 * Filters whether search engines may index a micro post.
 		 *
-		 * Applies to the robots tag and hej_micro_is_indexable(). The sitemaps
+		 * Applies to the robots tag and hej_microblog_is_indexable(). The sitemaps
 		 * select micro posts in the database with the stored settings; use
-		 * hej_micro/sitemap_query_args to change them as well.
+		 * hej_microblog_sitemap_query_args to change them as well.
 		 *
 		 * @since 0.5.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $indexable Whether the post may be indexed.
 		 * @param WP_Post $post      Micro post.
 		 */
-		return (bool) apply_filters( 'hej_micro/indexable', $indexable, $post );
+		return (bool) apply_filters( 'hej_microblog_indexable', $indexable, $post );
 	}
 
 	/**
@@ -119,11 +120,12 @@ final class Robots {
 		 * Filters whether search engines may index the microblog archives.
 		 *
 		 * @since 0.5.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool   $indexable Default: option hej_micro_robots_archive.
 		 * @param string $format    Format slug of a format archive, '' for the microblog archive.
 		 */
-		return (bool) apply_filters( 'hej_micro/archive_indexable', Options::INDEX === Options::robots_archive(), $format );
+		return (bool) apply_filters( 'hej_microblog_archive_indexable', Options::INDEX === Options::robots_archive(), $format );
 	}
 
 	/**

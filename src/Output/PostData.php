@@ -274,11 +274,12 @@ final class PostData {
 		 * value; a missing field means private.
 		 *
 		 * @since 0.4.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $public Whether the location may be shown.
 		 * @param WP_Post $post   Post.
 		 */
-		if ( ! apply_filters( 'hej_micro/location_public', $public, $post ) ) {
+		if ( ! apply_filters( 'hej_microblog_location_public', $public, $post ) ) {
 			return null;
 		}
 
@@ -307,11 +308,12 @@ final class PostData {
 		 * Filters the public location of a micro post.
 		 *
 		 * @since 0.4.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param array<string, mixed>|null $location Keys address, latitude, longitude, text; null for none.
 		 * @param WP_Post                   $post     Post.
 		 */
-		$location = apply_filters( 'hej_micro/location', $location, $post );
+		$location = apply_filters( 'hej_microblog_location', $location, $post );
 
 		if ( ! is_array( $location ) || ! isset( $location['text'] ) || '' === (string) $location['text'] ) {
 			return null;
@@ -343,7 +345,7 @@ final class PostData {
 	 * Returns the image whose camera data represents the post.
 	 *
 	 * The first image of the post that has camera data, only if the camera
-	 * data of the post is shown (hej_micro_show_exif()).
+	 * data of the post is shown (hej_microblog_show_exif()).
 	 *
 	 * @since 0.4.0
 	 *
@@ -445,12 +447,13 @@ final class PostData {
 		 * Filters the label of the comments link of a micro post.
 		 *
 		 * @since 0.6.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string  $label Plain text.
 		 * @param int     $count Number of comments.
 		 * @param WP_Post $post  Post.
 		 */
-		return (string) apply_filters( 'hej_micro/comments_label', $label, $count, $post );
+		return (string) apply_filters( 'hej_microblog_comments_label', $label, $count, $post );
 	}
 
 	/**

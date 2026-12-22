@@ -31,7 +31,7 @@ add_filter(
 			return $response;
 		}
 
-		return new WP_Error( 'hej_micro_screenshots_guard', 'External requests are blocked in the screenshot Playground.' );
+		return new WP_Error( 'hej_microblog_screenshots_guard', 'External requests are blocked in the screenshot Playground.' );
 	},
 	PHP_INT_MAX,
 	3

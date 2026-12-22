@@ -3,7 +3,7 @@
  * Markup and title of micro posts in feeds.
  *
  * - Title: empty by default (the convention of microblogs; readers then show
- *   the content). Filter hej_micro/feed_title, e.g. for the fallback title.
+ *   the content). Filter hej_microblog_feed_title, e.g. for the fallback title.
  * - Full content, also with "For each post in a feed, include: Excerpt":
  *   the option rss_use_excerpt is read per item inside the feed loop and
  *   returns 0 for micro posts.
@@ -81,16 +81,17 @@ final class FeedContent {
 		 * Filters the title of a micro post in feeds.
 		 *
 		 * Default '': feed readers show the content instead (the convention
-		 * of microblogs). Return hej_micro_get_fallback_title( $post ) to
+		 * of microblogs). Return hej_microblog_get_fallback_title( $post ) to
 		 * use the fallback title.
 		 *
 		 * @since 0.5.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string  $feed_title Default ''.
 		 * @param WP_Post $post       Micro post.
 		 * @param string  $title      Title WordPress would use.
 		 */
-		$feed_title = apply_filters( 'hej_micro/feed_title', '', $post, $title );
+		$feed_title = apply_filters( 'hej_microblog_feed_title', '', $post, $title );
 
 		return is_string( $feed_title ) ? $feed_title : '';
 	}

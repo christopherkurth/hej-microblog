@@ -169,12 +169,13 @@ final class BlockTemplates {
 		 * (block activitypub/reactions) above the comments.
 		 *
 		 * @since 0.6.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool $show Default true, if the block is registered and ActivityPub federates micro posts.
 		 */
 		$show = ActivityPub::supports_micro()
 			&& WP_Block_Type_Registry::get_instance()->is_registered( self::REACTIONS_BLOCK )
-			&& apply_filters( 'hej_micro/template_reactions', true );
+			&& apply_filters( 'hej_microblog_template_reactions', true );
 
 		return $show ? "\n\t\t<!-- wp:" . self::REACTIONS_BLOCK . " /-->\n" : '';
 	}

@@ -1,5 +1,3 @@
-# German (Germany, informal) translation of HEJ Microblog.
-# This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
@@ -8,7 +6,7 @@ msgstr ""
 "Language-Team: German\n"
 "Last-Translator: Christopher Kurth\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-22T15:06:04+00:00\n"
+"PO-Revision-Date: 2026-12-22T17:09:05+00:00\n"
 "POT-Creation-Date: 2026-12-22T15:06:04+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: HEJ Microblog\n"
@@ -31,110 +29,108 @@ msgid "Microblog posts without titles: a post type with timestamp permalinks, po
 msgstr "Microblog-Beiträge ohne Titel: ein Inhaltstyp mit Zeitstempel-Permalinks, Archiven nach Beitragsformat und Feeds."
 
 #. Author of the plugin
-#: hej-microblog.php:10
+#: hej-microblog.php:9
 msgid "Christopher Kurth"
 msgstr "Christopher Kurth"
 
 #. Author URI of the plugin
-#: hej-microblog.php:11
+#: hej-microblog.php:10
 msgid "https://christopherkurth.com"
 msgstr "https://christopherkurth.com"
 
-#: src/Admin/DisplaySettings.php:95
+#: src/Admin/DisplaySettings.php:101
 #: assets/js/blocks.js:77
 #: assets/js/blocks.js:131
 msgid "Display"
 msgstr "Anzeige"
 
-#: src/Admin/DisplaySettings.php:98
+#: src/Admin/DisplaySettings.php:104
+#: src/Admin/DisplaySettings.php:153
 #: src/Bricks/DynamicTags.php:72
 msgid "Camera data"
 msgstr "Kameradaten"
 
-#: src/Admin/DisplaySettings.php:106
+#: src/Admin/DisplaySettings.php:111
+#: src/Admin/DisplaySettings.php:132
 msgid "Lists and archives"
 msgstr "Listen und Archive"
 
-#: src/Admin/DisplaySettings.php:127
+#: src/Admin/DisplaySettings.php:133
 msgid "Show camera data and location in lists and archives"
 msgstr "Kameradaten und Ort auch in Listen und Archiven anzeigen"
 
-#: src/Admin/DisplaySettings.php:132
+#: src/Admin/DisplaySettings.php:134
 msgid "Off: they only appear on the page of the micro post. Text, images, galleries and the post format are shown everywhere."
 msgstr "Aus: Sie erscheinen nur auf der Seite des Micro-Posts. Text, Bilder, Galerien und das Beitragsformat werden überall angezeigt."
 
-#: src/Admin/DisplaySettings.php:149
+#: src/Admin/DisplaySettings.php:154
 msgid "Show camera data by default"
 msgstr "Kameradaten standardmäßig anzeigen"
 
-#: src/Admin/DisplaySettings.php:154
+#: src/Admin/DisplaySettings.php:155
 msgid "Camera, lens and exposure of the images. Each micro post can override this in the editor sidebar “Microblog”."
 msgstr "Kamera, Objektiv und Belichtung der Bilder. Jeder Micro-Post kann das in der Editor-Seitenleiste „Microblog“ ändern."
 
-#: src/Admin/FediverseSettings.php:84
-#: assets/js/editor.js:1352
-#: assets/js/editor.js:1454
-msgid "Fediverse"
-msgstr "Fediverse"
-
-#: src/Admin/FediverseSettings.php:87
+#: src/Admin/FediverseSettings.php:93
 msgid "ActivityPub"
 msgstr "ActivityPub"
 
-#: src/Admin/FediverseSettings.php:94
+#: src/Admin/FediverseSettings.php:100
+#: src/Admin/FediverseSettings.php:189
 #: src/Admin/MediaLibrary.php:90
 #: src/Admin/MediaLibrary.php:135
 msgid "Location data"
 msgstr "Ortsdaten"
 
-#: src/Admin/FediverseSettings.php:112
+#: src/Admin/FediverseSettings.php:117
 msgid "If the ActivityPub plugin federates micro posts, they are published as notes in the Fediverse (e.g. Mastodon), without title, with their images as attachments. Whether micro posts are federated is decided by the supported post types in the ActivityPub settings of this site."
 msgstr "Wenn das Plugin ActivityPub Micro-Posts föderiert, erscheinen sie als Notizen im Fediverse (z. B. Mastodon), ohne Titel und mit ihren Bildern als Anhänge. Ob Micro-Posts föderiert werden, entscheiden die unterstützten Inhaltstypen in den Einstellungen von ActivityPub auf dieser Site."
 
 #. translators: %s: name of the post type, e.g. "Micro posts".
-#: src/Admin/FediverseSettings.php:137
+#: src/Admin/FediverseSettings.php:142
 #, php-format
 msgid "Micro posts are not federated. To federate them, select \"%s\" under \"Supported post types\" in the ActivityPub settings."
 msgstr "Micro-Posts werden nicht föderiert. Wähle dafür in den Einstellungen von ActivityPub unter „Unterstützte Inhaltstypen“ den Eintrag „%s“ aus."
 
-#: src/Admin/FediverseSettings.php:142
-#: src/Admin/FediverseSettings.php:166
+#: src/Admin/FediverseSettings.php:147
+#: src/Admin/FediverseSettings.php:171
 msgid "ActivityPub settings"
 msgstr "Einstellungen von ActivityPub"
 
-#: src/Admin/FediverseSettings.php:151
+#: src/Admin/FediverseSettings.php:156
 msgid "Micro posts are federated."
 msgstr "Micro-Posts werden föderiert."
 
 #. translators: 1: version of the ActivityPub plugin, 2: maximum number of media attachments.
-#: src/Admin/FediverseSettings.php:155
+#: src/Admin/FediverseSettings.php:160
 #, php-format
 msgid "ActivityPub %1$s sends at most %2$d image per post as attachment (Mastodon shows up to 4)."
 msgid_plural "ActivityPub %1$s sends at most %2$d images per post as attachments (Mastodon shows up to 4)."
 msgstr[0] "ActivityPub %1$s sendet höchstens %2$d Bild pro Beitrag als Anhang (Mastodon zeigt bis zu 4)."
 msgstr[1] "ActivityPub %1$s sendet höchstens %2$d Bilder pro Beitrag als Anhänge (Mastodon zeigt bis zu 4)."
 
-#: src/Admin/FediverseSettings.php:183
+#: src/Admin/FediverseSettings.php:190
 msgid "Do not federate micro posts while location data could not be removed from an image"
 msgstr "Micro-Posts nicht föderieren, solange die Ortsdaten eines Bildes nicht entfernt werden konnten"
 
-#: src/Admin/FediverseSettings.php:188
+#: src/Admin/FediverseSettings.php:191
 msgid "Applies to images whose check failed or is not finished. The editor shows a notice. After the location data is removed, the micro post is federated with the next save."
 msgstr "Gilt für Bilder, deren Prüfung fehlgeschlagen oder noch nicht abgeschlossen ist. Der Editor zeigt einen Hinweis. Sind die Ortsdaten entfernt, wird der Micro-Post beim nächsten Speichern föderiert."
 
-#: src/Admin/FeedSettings.php:75
+#: src/Admin/FeedSettings.php:82
 msgid "Feeds"
 msgstr "Feeds"
 
-#: src/Admin/FeedSettings.php:78
+#: src/Admin/FeedSettings.php:85
+#: src/Admin/FeedSettings.php:109
 msgid "Main feed"
 msgstr "Hauptfeed"
 
-#: src/Admin/FeedSettings.php:102
+#: src/Admin/FeedSettings.php:110
 msgid "Include micro posts in the main feed"
 msgstr "Micro-Posts in den Hauptfeed aufnehmen"
 
-#: src/Admin/FeedSettings.php:107
+#: src/Admin/FeedSettings.php:111
 msgid "Category, tag and author feeds stay unchanged. The microblog always has its own feeds, also per format:"
 msgstr "Kategorie-, Schlagwort- und Autor-Feeds bleiben unverändert. Das Microblog hat immer eigene Feeds, auch pro Format:"
 
@@ -144,7 +140,7 @@ msgid "Remove location data again"
 msgstr "Ortsdaten erneut entfernen"
 
 #: src/Admin/PermalinkSettings.php:59
-#: src/Admin/SettingsPage.php:99
+#: src/Admin/SettingsPage.php:351
 msgid "Microblog base"
 msgstr "Microblog-Basis"
 
@@ -164,237 +160,269 @@ msgstr "Alle Formate"
 msgid "Filter by format"
 msgstr "Nach Format filtern"
 
-#: src/Admin/SeoSettings.php:120
-msgid "Search engines"
-msgstr "Suchmaschinen"
-
-#: src/Admin/SeoSettings.php:123
+#: src/Admin/SeoSettings.php:173
 msgid "Micro posts"
 msgstr "Micro-Posts"
 
-#: src/Admin/SeoSettings.php:130
+#: src/Admin/SeoSettings.php:180
 msgid "Archives"
 msgstr "Archive"
 
-#: src/Admin/SeoSettings.php:138
-#: src/Admin/SeoSettings.php:267
+#: src/Admin/SeoSettings.php:190
+#: src/Admin/SeoSettings.php:365
 msgid "Social image"
 msgstr "Social-Media-Bild"
 
-#: src/Admin/SeoSettings.php:155
+#: src/Admin/SeoSettings.php:226
 msgid "Whether search engines may index micro posts. “Noindex” is always output as “noindex, follow”; such micro posts are not listed in the sitemaps. Each micro post can override the default of its format in the editor sidebar “Microblog”."
 msgstr "Ob Suchmaschinen Micro-Posts indexieren dürfen. „Noindex“ wird immer als „noindex, follow“ ausgegeben; solche Micro-Posts stehen nicht in den Sitemaps. Jeder Micro-Post kann die Voreinstellung seines Formats in der Editor-Seitenleiste „Microblog“ überschreiben."
 
-#: src/Admin/SeoSettings.php:163
+#: src/Admin/SeoSettings.php:234
 msgid "SEOPress is active: these values are passed to SEOPress, which outputs the robots tag and the sitemap. The SEOPress option “noindex” of a micro post also applies."
 msgstr "SEOPress ist aktiv: Diese Werte werden an SEOPress übergeben, das den Robots-Tag und die Sitemap ausgibt. Die SEOPress-Option „noindex“ eines Micro-Posts gilt zusätzlich."
 
-#: src/Admin/SeoSettings.php:168
+#: src/Admin/SeoSettings.php:239
 msgid "Another SEO plugin is active. HEJ Microblog outputs no robots tag; set the indexing of micro posts in that plugin. The core sitemap still lists only indexable micro posts."
 msgstr "Ein anderes SEO-Plugin ist aktiv. HEJ Microblog gibt keinen Robots-Tag aus; stelle die Indexierung von Micro-Posts in diesem Plugin ein. Die WordPress-Sitemap listet weiterhin nur indexierbare Micro-Posts."
 
-#: src/Admin/SeoSettings.php:177
+#: src/Admin/SeoSettings.php:248
 msgid "Open the SEOPress settings"
 msgstr "SEOPress-Einstellungen öffnen"
 
-#: src/Admin/SeoSettings.php:193
+#: src/Admin/SeoSettings.php:264
 msgid "Default per post format"
 msgstr "Voreinstellung pro Beitragsformat"
 
-#: src/Admin/SeoSettings.php:198
+#: src/Admin/SeoSettings.php:269
 msgid "Without format"
 msgstr "Ohne Format"
 
-#: src/Admin/SeoSettings.php:212
+#: src/Admin/SeoSettings.php:283
 msgid "Default for every format: noindex. Micro posts are short and often only make sense in context; index the formats that stand on their own."
 msgstr "Voreinstellung für jedes Format: noindex. Micro-Posts sind kurz und ergeben oft nur im Zusammenhang Sinn; indexiere die Formate, die für sich stehen."
 
-#: src/Admin/SeoSettings.php:231
+#: src/Admin/SeoSettings.php:302
 msgid "The microblog archive and the format archives, e.g."
 msgstr "Das Microblog-Archiv und die Format-Archive, z. B."
 
-#: src/Admin/SeoSettings.php:251
-msgid "First image, then Image Socialiser"
-msgstr "Erstes Bild, dann Image Socialiser"
+#: src/Admin/SeoSettings.php:324
+msgid "Micro posts use their first image, otherwise the default image of SEOPress."
+msgstr "Micro-Posts nutzen ihr erstes Bild, sonst das Standardbild von SEOPress."
 
-#: src/Admin/SeoSettings.php:252
-msgid "Micro posts with an image use their first image. Micro posts without an image use the image of Image Socialiser, otherwise the SEOPress default."
-msgstr "Micro-Posts mit Bild nutzen ihr erstes Bild. Micro-Posts ohne Bild nutzen das Bild von Image Socialiser, sonst die SEOPress-Voreinstellung."
+#. translators: %s: link to the plugin Image Socialiser.
+#: src/Admin/SeoSettings.php:327
+#, php-format
+msgid "%s (optional) can create images for micro posts without a photo."
+msgstr "%s (optional) kann Bilder für Micro-Posts ohne Foto erzeugen."
 
-#: src/Admin/SeoSettings.php:256
-msgid "First image"
-msgstr "Erstes Bild"
-
-#: src/Admin/SeoSettings.php:257
-msgid "Micro posts with an image use their first image. Micro posts without an image use the SEOPress default."
-msgstr "Micro-Posts mit Bild nutzen ihr erstes Bild. Micro-Posts ohne Bild nutzen die SEOPress-Voreinstellung."
-
-#: src/Admin/SeoSettings.php:261
+#: src/Admin/SeoSettings.php:328
+#: src/Admin/SeoSettings.php:349
 msgid "Image Socialiser"
 msgstr "Image Socialiser"
 
-#: src/Admin/SeoSettings.php:262
+#: src/Admin/SeoSettings.php:341
+msgid "First image, then Image Socialiser"
+msgstr "Erstes Bild, dann Image Socialiser"
+
+#: src/Admin/SeoSettings.php:342
+msgid "Micro posts with an image use their first image. Micro posts without an image use the image of Image Socialiser, otherwise the SEOPress default."
+msgstr "Micro-Posts mit Bild nutzen ihr erstes Bild. Micro-Posts ohne Bild nutzen das Bild von Image Socialiser, sonst die SEOPress-Voreinstellung."
+
+#: src/Admin/SeoSettings.php:345
+msgid "First image"
+msgstr "Erstes Bild"
+
+#: src/Admin/SeoSettings.php:346
+msgid "Micro posts with an image use their first image. Micro posts without an image use the SEOPress default."
+msgstr "Micro-Posts mit Bild nutzen ihr erstes Bild. Micro-Posts ohne Bild nutzen die SEOPress-Voreinstellung."
+
+#: src/Admin/SeoSettings.php:350
 msgid "Every micro post uses the image of Image Socialiser."
 msgstr "Jeder Micro-Post nutzt das Bild von Image Socialiser."
 
-#: src/Admin/SeoSettings.php:289
-msgid "Used for og:image and twitter:image through SEOPress. An image set in the micro post in SEOPress always wins, then an image chosen in the micro post in Image Socialiser."
-msgstr "Wird über SEOPress für og:image und twitter:image verwendet. Ein im Micro-Post in SEOPress gesetztes Bild hat immer Vorrang, danach ein im Micro-Post in Image Socialiser gewähltes Bild."
+#: src/Admin/SeoSettings.php:358
+msgid "Image Socialiser creates a share image for every post: its text on a design you set up once."
+msgstr "Image Socialiser erzeugt für jeden Beitrag ein Vorschaubild zum Teilen: seinen Text auf einem Design, das du einmal einrichtest."
 
-#: src/Admin/SeoSettings.php:296
+#: src/Admin/SeoSettings.php:360
+#: src/Admin/SeoSettings.php:392
 msgid "Open the Image Socialiser settings"
 msgstr "Image-Socialiser-Einstellungen öffnen"
 
-#: src/Admin/SeoSettings.php:313
-msgid "Image Socialiser is not active. Until it is, every option uses the first image of the micro post and otherwise the SEOPress default."
-msgstr "Image Socialiser ist nicht aktiv. Bis dahin nutzt jede Option das erste Bild des Micro-Posts und sonst die SEOPress-Voreinstellung."
+#: src/Admin/SeoSettings.php:385
+msgid "Used for og:image and twitter:image through SEOPress. An image set in the micro post in SEOPress always wins, then an image chosen in the micro post in Image Socialiser."
+msgstr "Wird über SEOPress für og:image und twitter:image verwendet. Ein im Micro-Post in SEOPress gesetztes Bild hat immer Vorrang, danach ein im Micro-Post in Image Socialiser gewähltes Bild."
 
-#: src/Admin/SeoSettings.php:320
+#: src/Admin/SeoSettings.php:411
 msgid "Image Socialiser is active, but micro posts are not enabled there (Settings → Social Images → General → Post types). Until they are, every option uses the first image of the micro post and otherwise the SEOPress default."
 msgstr "Image Socialiser ist aktiv, aber Micro-Posts sind dort nicht eingeschaltet (Einstellungen → Social-Media-Bilder → Allgemein → Inhaltstypen). Bis dahin nutzt jede Option das erste Bild des Micro-Posts und sonst die SEOPress-Voreinstellung."
 
-#: src/Admin/SeoSettings.php:322
+#: src/Admin/SeoSettings.php:413
 msgid "Image Socialiser still generates images for micro posts, but they are only used where an image was chosen in the micro post. Disable micro posts in Image Socialiser to skip the generation."
 msgstr "Image Socialiser erzeugt weiterhin Bilder für Micro-Posts, sie werden aber nur genutzt, wo im Micro-Post ein Bild gewählt wurde. Schalte Micro-Posts in Image Socialiser aus, um die Erzeugung zu überspringen."
 
-#: src/Admin/SeoSettings.php:326
+#: src/Admin/SeoSettings.php:417
 msgid "Image Socialiser does not output its images through SEOPress. HEJ Microblog leaves it alone; this setting only applies with SEOPress."
 msgstr "Image Socialiser gibt seine Bilder nicht über SEOPress aus. HEJ Microblog greift dort nicht ein; diese Einstellung gilt nur mit SEOPress."
 
-#: src/Admin/SeoSettings.php:351
+#: src/Admin/SeoSettings.php:442
 #: assets/js/editor.js:439
 msgid "Index"
 msgstr "Indexieren"
 
-#: src/Admin/SeoSettings.php:354
+#: src/Admin/SeoSettings.php:445
 #: assets/js/editor.js:443
 msgid "Noindex"
 msgstr "Nicht indexieren (noindex)"
 
-#: src/Admin/SettingsPage.php:82
-msgid "Microblog Settings"
-msgstr "Microblog-Einstellungen"
-
-#: src/Admin/SettingsPage.php:83
+#: src/Admin/SettingsPage.php:252
 #: assets/js/editor.js:393
 msgid "Microblog"
 msgstr "Microblog"
 
-#: src/Admin/SettingsPage.php:98
-msgid "General"
-msgstr "Allgemein"
+#: src/Admin/SettingsPage.php:294
+#: assets/js/blocks.js:54
+msgid "Settings"
+msgstr "Einstellungen"
 
-#: src/Admin/SettingsPage.php:121
+#: src/Admin/SettingsPage.php:379
 msgid "Uninstall"
 msgstr "Deinstallation"
 
-#: src/Admin/SettingsPage.php:124
+#: src/Admin/SettingsPage.php:380
+#: src/Admin/SettingsPage.php:488
 msgid "Delete content"
 msgstr "Inhalte löschen"
 
-#: src/Admin/SettingsPage.php:176
-msgid "Change the URL base on the permalink screen:"
-msgstr "Die URL-Basis änderst du auf der Permalink-Seite:"
+#: src/Admin/SettingsPage.php:400
+msgid "General"
+msgstr "Allgemein"
 
-#: src/Admin/SettingsPage.php:178
-msgid "Settings → Permalinks"
-msgstr "Einstellungen → Permalinks"
+#: src/Admin/SettingsPage.php:401
+msgid "Search engines"
+msgstr "Suchmaschinen"
 
-#: src/Admin/SettingsPage.php:194
-msgid "Also remove all content when the plugin is deleted"
-msgstr "Beim Löschen des Plugins auch alle Inhalte entfernen"
+#: src/Admin/SettingsPage.php:402
+#: assets/js/editor.js:1352
+#: assets/js/editor.js:1454
+msgid "Fediverse"
+msgstr "Fediverse"
 
-#: src/Admin/SettingsPage.php:198
-msgid "Deletes all micro posts and their images that are not used elsewhere. This cannot be undone."
-msgstr "Löscht alle Micro-Posts und ihre Bilder, die nicht anderswo verwendet werden. Das lässt sich nicht rückgängig machen."
+#: src/Admin/SettingsPage.php:403
+msgid "Advanced"
+msgstr "Erweitert"
 
-#: src/Admin/SystemStatus.php:75
-msgid "Location data cleaner"
-msgstr "Bereinigung der Ortsdaten"
+#: src/Admin/SettingsPage.php:408
+msgid "Settings sections"
+msgstr "Bereiche der Einstellungen"
 
-#: src/Admin/SystemStatus.php:78
-msgid "Built into the plugin, without an external library. Removes GPS data and place names from JPEG, HEIC/HEIF, AVIF, WebP and PNG without re-encoding the image."
-msgstr "Im Plugin enthalten, ohne externe Bibliothek. Entfernt GPS-Daten und Ortsnamen aus JPEG, HEIC/HEIF, AVIF, WebP und PNG, ohne das Bild neu zu kodieren."
-
-#: src/Admin/SystemStatus.php:81
-msgid "Uploads folder writable"
-msgstr "Upload-Ordner beschreibbar"
-
-#: src/Admin/SystemStatus.php:85
-msgid "Cleaned files can replace the originals."
-msgstr "Bereinigte Dateien können die Originale ersetzen."
-
-#: src/Admin/SystemStatus.php:86
-msgid "Location data cannot be removed: cleaned files cannot be written. Images keep their GPS data."
-msgstr "Ortsdaten können nicht entfernt werden: Bereinigte Dateien lassen sich nicht schreiben. Bilder behalten ihre GPS-Daten."
-
-#: src/Admin/SystemStatus.php:89
-msgid "PHP extension exif"
-msgstr "PHP-Erweiterung exif"
-
-#: src/Admin/SystemStatus.php:93
-msgid "WordPress reads camera data of JPEG images itself."
-msgstr "WordPress liest die Kameradaten von JPEG-Bildern selbst."
-
-#: src/Admin/SystemStatus.php:94
-msgid "WordPress cannot read camera data itself. For micro posts the plugin fills it in; removing location data is not affected."
-msgstr "WordPress kann Kameradaten nicht selbst lesen. Bei Micro-Posts ergänzt das Plugin sie, das Entfernen der Ortsdaten ist nicht betroffen."
-
-#: src/Admin/SystemStatus.php:97
-msgid "Imagick with HEIC support"
-msgstr "Imagick mit HEIC-Unterstützung"
-
-#: src/Admin/SystemStatus.php:101
-msgid "WordPress converts HEIC photos to JPEG on the server. Imagick keeps metadata in resized images; the plugin removes the location data from every size."
-msgstr "WordPress wandelt HEIC-Fotos auf dem Server in JPEG um. Imagick behält Metadaten in verkleinerten Bildern, das Plugin entfernt die Ortsdaten aus jeder Größe."
-
-#: src/Admin/SystemStatus.php:103
-msgid "The server cannot convert HEIC photos. The block editor converts them in the browser (client-side media processing is active)."
-msgstr "Der Server kann HEIC-Fotos nicht umwandeln. Der Block-Editor wandelt sie im Browser um (clientseitige Medienverarbeitung ist aktiv)."
-
-#: src/Admin/SystemStatus.php:104
-msgid "The server cannot convert HEIC photos, and client-side media processing is not active: WordPress rejects HEIC uploads. JPEG works."
-msgstr "Der Server kann HEIC-Fotos nicht umwandeln, und die clientseitige Medienverarbeitung ist nicht aktiv: WordPress lehnt HEIC-Uploads ab. JPEG funktioniert."
-
-#: src/Admin/SystemStatus.php:107
-msgid "GD"
-msgstr "GD"
-
-#: src/Admin/SystemStatus.php:111
-msgid "Fallback image editor: resized images contain no metadata at all. Also used to decode cleaned files before they replace the originals."
-msgstr "Ersatz-Bildeditor: Verkleinerte Bilder enthalten gar keine Metadaten. Wird auch genutzt, um bereinigte Dateien zu dekodieren, bevor sie die Originale ersetzen."
-
-#: src/Admin/SystemStatus.php:112
-msgid "Without GD (and without Imagick) cleaned files are checked only structurally before they replace the originals."
-msgstr "Ohne GD (und ohne Imagick) werden bereinigte Dateien nur strukturell geprüft, bevor sie die Originale ersetzen."
-
-#: src/Admin/SystemStatus.php:159
-#: src/Admin/SystemStatus.php:236
+#: src/Admin/SettingsPage.php:418
+#: src/Admin/SystemStatus.php:222
 msgid "System status"
 msgstr "Systemstatus"
 
-#: src/Admin/SystemStatus.php:170
+#: src/Admin/SettingsPage.php:468
+msgid "Change the URL base on the permalink screen:"
+msgstr "Die URL-Basis änderst du auf der Permalink-Seite:"
+
+#: src/Admin/SettingsPage.php:470
+msgid "Settings → Permalinks"
+msgstr "Einstellungen → Permalinks"
+
+#: src/Admin/SettingsPage.php:489
+msgid "Also remove all content when the plugin is deleted"
+msgstr "Beim Löschen des Plugins auch alle Inhalte entfernen"
+
+#: src/Admin/SettingsPage.php:490
+msgid "Warning:"
+msgstr "Achtung:"
+
+#: src/Admin/SettingsPage.php:491
+msgid "Deletes all micro posts and their images that are not used elsewhere. This cannot be undone."
+msgstr "Löscht alle Micro-Posts und ihre Bilder, die nicht anderswo verwendet werden. Das lässt sich nicht rückgängig machen."
+
+#: src/Admin/SystemStatus.php:68
+msgid "Location data cleaner"
+msgstr "Bereinigung der Ortsdaten"
+
+#: src/Admin/SystemStatus.php:71
+msgid "Built into the plugin, without an external library. Removes GPS data and place names from JPEG, HEIC/HEIF, AVIF, WebP and PNG without re-encoding the image."
+msgstr "Im Plugin enthalten, ohne externe Bibliothek. Entfernt GPS-Daten und Ortsnamen aus JPEG, HEIC/HEIF, AVIF, WebP und PNG, ohne das Bild neu zu kodieren."
+
+#: src/Admin/SystemStatus.php:74
+msgid "Uploads folder writable"
+msgstr "Upload-Ordner beschreibbar"
+
+#: src/Admin/SystemStatus.php:78
+msgid "Cleaned files can replace the originals."
+msgstr "Bereinigte Dateien können die Originale ersetzen."
+
+#: src/Admin/SystemStatus.php:79
+msgid "Location data cannot be removed: cleaned files cannot be written. Images keep their GPS data."
+msgstr "Ortsdaten können nicht entfernt werden: Bereinigte Dateien lassen sich nicht schreiben. Bilder behalten ihre GPS-Daten."
+
+#: src/Admin/SystemStatus.php:82
+msgid "PHP extension exif"
+msgstr "PHP-Erweiterung exif"
+
+#: src/Admin/SystemStatus.php:86
+msgid "WordPress reads camera data of JPEG images itself."
+msgstr "WordPress liest die Kameradaten von JPEG-Bildern selbst."
+
+#: src/Admin/SystemStatus.php:87
+msgid "WordPress cannot read camera data itself. For micro posts the plugin fills it in; removing location data is not affected."
+msgstr "WordPress kann Kameradaten nicht selbst lesen. Bei Micro-Posts ergänzt das Plugin sie, das Entfernen der Ortsdaten ist nicht betroffen."
+
+#: src/Admin/SystemStatus.php:90
+msgid "Imagick with HEIC support"
+msgstr "Imagick mit HEIC-Unterstützung"
+
+#: src/Admin/SystemStatus.php:94
+msgid "WordPress converts HEIC photos to JPEG on the server. Imagick keeps metadata in resized images; the plugin removes the location data from every size."
+msgstr "WordPress wandelt HEIC-Fotos auf dem Server in JPEG um. Imagick behält Metadaten in verkleinerten Bildern, das Plugin entfernt die Ortsdaten aus jeder Größe."
+
+#: src/Admin/SystemStatus.php:96
+msgid "The server cannot convert HEIC photos. The block editor converts them in the browser (client-side media processing is active)."
+msgstr "Der Server kann HEIC-Fotos nicht umwandeln. Der Block-Editor wandelt sie im Browser um (clientseitige Medienverarbeitung ist aktiv)."
+
+#: src/Admin/SystemStatus.php:97
+msgid "The server cannot convert HEIC photos, and client-side media processing is not active: WordPress rejects HEIC uploads. JPEG works."
+msgstr "Der Server kann HEIC-Fotos nicht umwandeln, und die clientseitige Medienverarbeitung ist nicht aktiv: WordPress lehnt HEIC-Uploads ab. JPEG funktioniert."
+
+#: src/Admin/SystemStatus.php:100
+msgid "GD"
+msgstr "GD"
+
+#: src/Admin/SystemStatus.php:104
+msgid "Fallback image editor: resized images contain no metadata at all. Also used to decode cleaned files before they replace the originals."
+msgstr "Ersatz-Bildeditor: Verkleinerte Bilder enthalten gar keine Metadaten. Wird auch genutzt, um bereinigte Dateien zu dekodieren, bevor sie die Originale ersetzen."
+
+#: src/Admin/SystemStatus.php:105
+msgid "Without GD (and without Imagick) cleaned files are checked only structurally before they replace the originals."
+msgstr "Ohne GD (und ohne Imagick) werden bereinigte Dateien nur strukturell geprüft, bevor sie die Originale ersetzen."
+
+#: src/Admin/SystemStatus.php:152
 msgid "What the removal of location data from images of micro posts needs on this server."
 msgstr "Was das Entfernen der Ortsdaten aus Bildern von Micro-Posts auf diesem Server braucht."
 
-#: src/Admin/SystemStatus.php:175
+#: src/Admin/SystemStatus.php:157
 msgid "Available"
 msgstr "Vorhanden"
 
-#: src/Admin/SystemStatus.php:178
+#: src/Admin/SystemStatus.php:161
 msgid "Missing (required)"
 msgstr "Fehlt (erforderlich)"
 
-#: src/Admin/SystemStatus.php:181
+#: src/Admin/SystemStatus.php:165
 msgid "Not available"
 msgstr "Nicht vorhanden"
 
-#: src/Admin/SystemStatus.php:227
+#: src/Admin/SystemStatus.php:213
 msgid "HEJ Microblog cannot remove location data from images."
 msgstr "HEJ Microblog kann keine Ortsdaten aus Bildern entfernen."
 
 #. translators: %s: list of missing requirements
-#: src/Admin/SystemStatus.php:231
+#: src/Admin/SystemStatus.php:217
 #, php-format
 msgid "Missing: %s."
 msgstr "Es fehlt: %s."
@@ -488,31 +516,31 @@ msgstr "Kommentar-URL (#comments, ohne Kommentare #respond)"
 msgid "Comments label (\"Write a comment\", \"3 comments\")"
 msgstr "Kommentar-Text („Schreib einen Kommentar“, „3 Kommentare“)"
 
-#: src/Editor/Editor.php:135
-#: src/Editor/FormatTemplates.php:159
+#: src/Editor/Editor.php:136
+#: src/Editor/FormatTemplates.php:160
 msgid "What’s happening?"
 msgstr "Was gibt’s Neues?"
 
-#: src/Editor/FormatTemplates.php:160
+#: src/Editor/FormatTemplates.php:161
 msgid "Say something about it…"
 msgstr "Schreib etwas dazu …"
 
-#: src/Editor/FormatTemplates.php:173
+#: src/Editor/FormatTemplates.php:174
 msgid "Add a quote…"
 msgstr "Füge ein Zitat ein …"
 
-#: src/Editor/FormatTemplates.php:176
+#: src/Editor/FormatTemplates.php:177
 msgid "Paste a link and say something about it…"
 msgstr "Füge einen Link ein und schreib etwas dazu …"
 
-#: src/FallbackTitle.php:187
-#: src/PostType.php:206
+#: src/FallbackTitle.php:189
+#: src/PostType.php:210
 msgctxt "post type singular name"
 msgid "Micro post"
 msgstr "Micro-Post"
 
 #. translators: 1: post date, 2: post time (date and time format of the site).
-#: src/FallbackTitle.php:192
+#: src/FallbackTitle.php:194
 #, php-format
 msgid "Micro post from %1$s, %2$s"
 msgstr "Micro-Post vom %1$s, %2$s"
@@ -562,15 +590,19 @@ msgctxt "post format"
 msgid "Chat"
 msgstr "Chat"
 
-#: src/Location/FromImage.php:158
+#: src/Location/FromImage.php:161
 msgid "This is not a micro post."
 msgstr "Das ist kein Micro-Post."
 
-#: src/Location/FromImage.php:162
+#: src/Location/FromImage.php:168
+msgid "The location of micro posts is managed by another plugin on this site. Use its location panel to take the location from a photo."
+msgstr "Den Ort von Micro-Posts verwaltet auf dieser Website ein anderes Plugin. Nutze dessen Orts-Bereich, um den Ort aus einem Foto zu übernehmen."
+
+#: src/Location/FromImage.php:174
 msgid "The image is not used in this micro post. Save the micro post first."
 msgstr "Das Bild wird in diesem Micro-Post nicht verwendet. Speichere den Micro-Post zuerst."
 
-#: src/Location/FromImage.php:169
+#: src/Location/FromImage.php:181
 msgid "The image has no stored location."
 msgstr "Für das Bild ist kein Ort gespeichert."
 
@@ -681,65 +713,65 @@ msgid "Micro posts: %s"
 msgstr "Micro-Posts: %s"
 
 #. translators: %s: focal length in millimeters (35 mm equivalent).
-#: src/Output/CameraData.php:286
+#: src/Output/CameraData.php:288
 #, php-format
 msgid "%s mm (35 mm equiv.)"
 msgstr "%s mm (KB)"
 
 #. translators: %s: focal length in millimeters.
-#: src/Output/CameraData.php:290
+#: src/Output/CameraData.php:292
 #, php-format
 msgid "%s mm"
 msgstr "%s mm"
 
 #. translators: 1: focal length, e.g. "6.8 mm", 2: 35 mm equivalent focal length in millimeters.
-#: src/Output/CameraData.php:294
+#: src/Output/CameraData.php:296
 #, php-format
 msgid "%1$s (%2$s mm equiv.)"
 msgstr "%1$s (%2$s mm KB)"
 
 #. translators: %s: f-number, e.g. "2.8".
-#: src/Output/CameraData.php:316
+#: src/Output/CameraData.php:318
 #, php-format
 msgid "f/%s"
 msgstr "f/%s"
 
 #. translators: %s: denominator of the exposure time, e.g. "250" for 1/250 s.
-#: src/Output/CameraData.php:336
+#: src/Output/CameraData.php:338
 #, php-format
 msgid "1/%s s"
 msgstr "1/%s s"
 
 #. translators: %s: exposure time in seconds.
-#: src/Output/CameraData.php:340
+#: src/Output/CameraData.php:342
 #, php-format
 msgid "%s s"
 msgstr "%s s"
 
 #. translators: %s: ISO sensitivity, e.g. "400".
-#: src/Output/CameraData.php:359
+#: src/Output/CameraData.php:361
 #, php-format
 msgid "ISO %s"
 msgstr "ISO %s"
 
-#: src/Output/GallerySlider.php:285
+#: src/Output/GallerySlider.php:287
 msgctxt "aria-roledescription of a slider image"
 msgid "slide"
 msgstr "Bild"
 
 #. translators: 1: number of the image, 2: number of images.
-#: src/Output/GallerySlider.php:287
+#: src/Output/GallerySlider.php:289
 #, php-format
 msgid "%1$d of %2$d"
 msgstr "%1$d von %2$d"
 
-#: src/Output/GallerySlider.php:328
+#: src/Output/GallerySlider.php:330
 msgctxt "aria-roledescription of the gallery slider"
 msgid "carousel"
 msgstr "Karussell"
 
 #. translators: %s: number of images.
-#: src/Output/GallerySlider.php:330
+#: src/Output/GallerySlider.php:332
 #, php-format
 msgid "Gallery, %s image"
 msgid_plural "Gallery, %s images"
@@ -747,37 +779,37 @@ msgstr[0] "Galerie, %s Bild"
 msgstr[1] "Galerie, %s Bilder"
 
 #. translators: %d: number of the image.
-#: src/Output/GallerySlider.php:361
+#: src/Output/GallerySlider.php:363
 #, php-format
 msgid "Show image %d"
 msgstr "Bild %d anzeigen"
 
 #. translators: 1: number of the current image, 2: number of images. Placeholders are filled in by the script.
-#: src/Output/GallerySlider.php:368
+#: src/Output/GallerySlider.php:370
 #, php-format
 msgid "Image %1$s of %2$s"
 msgstr "Bild %1$s von %2$s"
 
-#: src/Output/GallerySlider.php:371
+#: src/Output/GallerySlider.php:373
 msgid "Previous image"
 msgstr "Vorheriges Bild"
 
-#: src/Output/GallerySlider.php:374
+#: src/Output/GallerySlider.php:376
 msgid "Next image"
 msgstr "Nächstes Bild"
 
 #. translators: 1: latitude, 2: longitude (decimal degrees).
-#: src/Output/PostData.php:339
+#: src/Output/PostData.php:341
 #, php-format
 msgid "%1$s, %2$s"
 msgstr "%1$s, %2$s"
 
-#: src/Output/PostData.php:438
+#: src/Output/PostData.php:440
 msgid "Write a comment"
 msgstr "Schreib einen Kommentar"
 
 #. translators: %s: number of comments.
-#: src/Output/PostData.php:441
+#: src/Output/PostData.php:443
 #, php-format
 msgid "%s comment"
 msgid_plural "%s comments"
@@ -792,120 +824,120 @@ msgstr "Ob die Kameradaten der Bilder angezeigt werden."
 msgid "Whether search engines may index the micro post."
 msgstr "Ob Suchmaschinen den Micro-Post indexieren dürfen."
 
-#: src/PostType.php:76
+#: src/PostType.php:78
 msgid "Short posts without a title."
 msgstr "Kurze Beiträge ohne Titel."
 
-#: src/PostType.php:205
+#: src/PostType.php:209
 msgctxt "post type general name"
 msgid "Micro posts"
 msgstr "Micro-Posts"
 
-#: src/PostType.php:207
+#: src/PostType.php:211
 msgctxt "admin menu"
 msgid "Microblog"
 msgstr "Microblog"
 
-#: src/PostType.php:208
+#: src/PostType.php:212
 msgctxt "add new on admin bar"
 msgid "Micro post"
 msgstr "Micro-Post"
 
-#: src/PostType.php:209
+#: src/PostType.php:213
 msgctxt "post"
 msgid "Add new micro post"
 msgstr "Neuen Micro-Post hinzufügen"
 
-#: src/PostType.php:210
+#: src/PostType.php:214
 msgid "Add new micro post"
 msgstr "Neuen Micro-Post hinzufügen"
 
-#: src/PostType.php:211
+#: src/PostType.php:215
 msgid "Edit micro post"
 msgstr "Micro-Post bearbeiten"
 
-#: src/PostType.php:212
+#: src/PostType.php:216
 msgid "New micro post"
 msgstr "Neuer Micro-Post"
 
-#: src/PostType.php:213
+#: src/PostType.php:217
 msgid "View micro post"
 msgstr "Micro-Post ansehen"
 
-#: src/PostType.php:214
+#: src/PostType.php:218
 msgid "View micro posts"
 msgstr "Micro-Posts ansehen"
 
-#: src/PostType.php:215
+#: src/PostType.php:219
 msgid "Search micro posts"
 msgstr "Micro-Posts durchsuchen"
 
-#: src/PostType.php:216
-#: src/Templates/BlockTemplates.php:207
+#: src/PostType.php:220
+#: src/Templates/BlockTemplates.php:208
 msgid "No micro posts found."
 msgstr "Keine Micro-Posts gefunden."
 
-#: src/PostType.php:217
+#: src/PostType.php:221
 msgid "No micro posts found in Trash."
 msgstr "Keine Micro-Posts im Papierkorb gefunden."
 
-#: src/PostType.php:218
+#: src/PostType.php:222
 msgid "All micro posts"
 msgstr "Alle Micro-Posts"
 
-#: src/PostType.php:219
+#: src/PostType.php:223
 msgid "Micro post archives"
 msgstr "Micro-Post-Archiv"
 
-#: src/PostType.php:220
+#: src/PostType.php:224
 msgid "Micro post attributes"
 msgstr "Micro-Post-Attribute"
 
-#: src/PostType.php:221
+#: src/PostType.php:225
 msgid "Insert into micro post"
 msgstr "In Micro-Post einfügen"
 
-#: src/PostType.php:222
+#: src/PostType.php:226
 msgid "Uploaded to this micro post"
 msgstr "Zu diesem Micro-Post hochgeladen"
 
-#: src/PostType.php:223
+#: src/PostType.php:227
 msgid "Filter micro posts list"
 msgstr "Micro-Post-Liste filtern"
 
-#: src/PostType.php:224
+#: src/PostType.php:228
 msgid "Micro posts list navigation"
 msgstr "Navigation der Micro-Post-Liste"
 
-#: src/PostType.php:225
+#: src/PostType.php:229
 msgid "Micro posts list"
 msgstr "Micro-Post-Liste"
 
-#: src/PostType.php:226
+#: src/PostType.php:230
 msgid "Micro post published."
 msgstr "Micro-Post veröffentlicht."
 
-#: src/PostType.php:227
+#: src/PostType.php:231
 msgid "Micro post published privately."
 msgstr "Micro-Post privat veröffentlicht."
 
-#: src/PostType.php:228
+#: src/PostType.php:232
 msgid "Micro post reverted to draft."
 msgstr "Micro-Post auf Entwurf zurückgesetzt."
 
-#: src/PostType.php:229
+#: src/PostType.php:233
 msgid "Micro post scheduled."
 msgstr "Micro-Post geplant."
 
-#: src/PostType.php:230
+#: src/PostType.php:234
 msgid "Micro post updated."
 msgstr "Micro-Post aktualisiert."
 
-#: src/PostType.php:231
+#: src/PostType.php:235
 msgid "Micro post link"
 msgstr "Micro-Post-Link"
 
-#: src/PostType.php:232
+#: src/PostType.php:236
 msgid "A link to a micro post."
 msgstr "Ein Link zu einem Micro-Post."
 
@@ -983,10 +1015,6 @@ msgstr "Micro-Post-Archiv"
 #: src/Templates/BlockTemplates.php:151
 msgid "Displays the microblog and the archives of its post formats."
 msgstr "Zeigt das Microblog und die Archive seiner Beitragsformate."
-
-#: assets/js/blocks.js:54
-msgid "Settings"
-msgstr "Einstellungen"
 
 #: assets/js/blocks.js:71
 msgid "Post format of the micro post."

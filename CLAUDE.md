@@ -13,7 +13,7 @@ Git Updater integration.
 - Bootstrap `hej-microblog.php`: constants `HEJ_MICROBLOG_VERSION` (literal, checked by
   `bin/check-version.sh`), `HEJ_MICROBLOG_FILE`, `HEJ_MICROBLOG_DIR`; `includes/autoload.php`
   (PSR-4 for `HejChris\Microblog\` from `src/`, no Composer at runtime), `includes/functions.php`
-  (public `hej_micro_*()` functions), activation/deactivation (`Lifecycle`), then `Plugin::boot()`.
+  (public `hej_microblog_*()` functions), activation/deactivation (`Lifecycle`), then `Plugin::boot()`.
 - `Plugin::boot()` is the one place that wires components. Every class registers its own hooks in a
   static `register()`; admin-only classes are booted inside `is_admin()`.
 - Data model (stable, see "Stability" in readme.md): post type `hej_micro` (`PostType::NAME`),
@@ -31,7 +31,12 @@ Git Updater integration.
 - Location data of photos (`Gps\*`, `Media\AttachmentGps`): removed in place without re-encoding,
   on `add_attachment`, `wp_generate_attachment_metadata` and `save_post_hej_micro` (priority 5,
   before ActivityPub schedules federation). Values are stored privately in `_hej_micro_gps`, never
-  output; only "Use location from photo" (`Location\FromImage`, REST) copies them into `geo_*`.
+  output; only "Use location from photo" (`Location\FromImage`, REST) copies them into `geo_*`, and
+  only while `Location\LocationUi::enabled()` (filter `hej_microblog_location_ui`, one decision for
+  panel and REST route).
+- HEJ Location (`Location\HejLocation`): answers `hej_location_attachment_gps` (priority 10) with
+  `{ lat, lng, captured_at }` from `hej_microblog_get_attachment_gps()`, keeps an earlier answer,
+  `null` without data. HEJ Location hides the location panel through `hej_microblog_location_ui`.
 - Output: `Output\RenderContext` (`single`, `list`, `feed`, `federation`; syndication contexts get
   plain markup), `Output\PostData` is the one API for blocks (`blocks/`, `Blocks\*`), Bricks
   (`Bricks\*`, loaded from `includes/bricks.php` on `after_setup_theme` only if Bricks is active)
@@ -51,13 +56,17 @@ Git Updater integration.
 
 - No functional changes unless asked: post type, meta keys, options, public functions, REST routes
   and URLs stay as they are.
-- Hooks are still named `hej_micro/…` (slash). Do not rename them outside the planned rename change;
-  `phpcs.xml.dist` allows the slash temporarily (`ValidHookName` `additionalWordDelimiters`), that
-  exception goes away with the rename.
+- Since 1.0.0-beta.2 hooks and public functions are `hej_microblog_…` (no slash, no aliases for the
+  old names; table in CHANGELOG.md). Stored data and interfaces keep the short names: post type
+  `hej_micro` (and core hooks such as `save_post_hej_micro`), meta `_hej_micro_…`, options
+  `hej_micro_…`, blocks and REST `hej-micro/…`, REST error codes `hej_micro_…`, `wp hej-micro`, Bricks
+  tags `{micro_…}` and condition `hej_micro_post_format`, CSS classes, handles, URLs, template slugs.
+  Option and function names look alike (`hej_micro_show_exif` option vs. `hej_microblog_show_exif()`):
+  never search and replace blindly.
 - PHP 8.3+, WordPress 6.7+. `declare(strict_types=1);` in every PHP file.
 - Namespace `HejChris\Microblog\`, PSR-4 class files in `src/` named like the class
-  (`SettingsPage.php`). Prefixes: functions, options and hooks `hej_micro`, post meta `_hej_micro_`,
-  constants `HEJ_MICROBLOG_`. Exception: `geo_*`.
+  (`SettingsPage.php`). Prefixes: functions, hooks and globals `hej_microblog_`, options `hej_micro_`,
+  post meta `_hej_micro_`, constants `HEJ_MICROBLOG_`. Exception: `geo_*`.
 - Slug and text domain `hej-microblog`. Display name "HEJ Microblog".
 - WPCS 3: tabs, Yoda conditions, long `array()`, full docblocks with `@since`. New or changed
   elements get `@since 1.0.0-beta.2` until the version is raised.

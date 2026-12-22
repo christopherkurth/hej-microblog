@@ -112,13 +112,14 @@ final class SocialImage {
 		 * Filters the source of the social image of a micro post.
 		 *
 		 * @since 0.5.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string  $source  "own", "first_image", "plugin" or "seopress".
 		 * @param WP_Post $post    Micro post.
 		 * @param string  $network "og" or "twitter".
 		 * @param string  $setting Value of the option hej_micro_social_image.
 		 */
-		$filtered = apply_filters( 'hej_micro/social_image_source', $source, $post, $network, $setting );
+		$filtered = apply_filters( 'hej_microblog_social_image_source', $source, $post, $network, $setting );
 
 		return in_array( $filtered, array( self::OWN, self::FIRST_IMAGE, self::PLUGIN, self::SEOPRESS ), true ) ? $filtered : $source;
 	}

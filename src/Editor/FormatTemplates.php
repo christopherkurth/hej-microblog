@@ -114,13 +114,14 @@ final class FormatTemplates {
 		 * Keys are format slugs, "_default" is used for formats without their
 		 * own template. A template is a list of array( name, attributes,
 		 * inner blocks ). Blocks that are not allowed in micro posts
-		 * (hej_micro/allowed_blocks) are removed.
+		 * (hej_microblog_allowed_blocks) are removed.
 		 *
 		 * @since 0.2.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param array<string, array> $templates Templates by format.
 		 */
-		$templates = apply_filters( 'hej_micro/format_templates', $defaults );
+		$templates = apply_filters( 'hej_microblog_format_templates', $defaults );
 		$templates = is_array( $templates ) ? $templates : $defaults;
 		$allowed   = BlockTypes::allowed();
 		$result    = array();
