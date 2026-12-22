@@ -28,12 +28,21 @@ Git Updater integration.
   `assets/js/` is plain JavaScript with the WordPress globals, no build step.
 - I18n: `I18n::load()` calls `load_plugin_textdomain()` on `after_setup_theme`; scripts get
   `wp_set_script_translations( …, HEJ_MICROBLOG_DIR . '/languages' )`.
-- Location data of photos (`Gps\*`, `Media\AttachmentGps`): removed in place without re-encoding,
-  on `add_attachment`, `wp_generate_attachment_metadata` and `save_post_hej_micro` (priority 5,
+- Location data of photos and videos (`Gps\*`, `Media\AttachmentGps`): removed in place without
+  re-encoding, on `add_attachment`, `wp_generate_attachment_metadata` and `save_post_hej_micro` (priority 5,
   before ActivityPub schedules federation). Values are stored privately in `_hej_micro_gps`, never
   output; only "Use location from photo" (`Location\FromImage`, REST) copies them into `geo_*`, and
   only while `Location\LocationUi::enabled()` (filter `hej_microblog_location_ui`, one decision for
   panel and REST route).
+- `src/Gps` works without WordPress. Images: `Formats\Jpeg`, `Png`, `Webp`, `Isobmff` (HEIC/AVIF).
+  Videos: `Formats\Movie` (MP4/MOV/3GP, streams through a `Gps\Reader`: `FileReader` or
+  `StringReader`, skips `mdat`, limits for depth, boxes and metadata size), `Formats\Boxes` (box
+  parser shared with `Isobmff`), `Formats\MotionPhoto` (video inside a JPEG or HEIF). Every change
+  keeps the length; a video is copied to a temporary file in the same folder, patched, verified and
+  then renamed (`FileProcessor::strip_video()`). Anything that cannot be checked for sure is
+  "failed" with a reason (`FileProcessor::BLOCKING`), never "clean". Position tracks are reported
+  (`location_track`), not removed. `PostImages::ids()` stays images only (SEO, social image, camera
+  data); `PostImages::media_ids()` adds videos for the GPS hooks, the federation gate and WP-CLI.
 - HEJ Location (`Location\HejLocation`): answers `hej_location_attachment_gps` (priority 10) with
   `{ lat, lng, captured_at }` from `hej_microblog_get_attachment_gps()`, keeps an earlier answer,
   `null` without data. HEJ Location hides the location panel through `hej_microblog_location_ui`.
@@ -75,7 +84,8 @@ Git Updater integration.
 - Strings, code, comments and docs in English. Only translation: de_DE, informal (Du-Form).
 - Security: capability checks, nonces via the Settings API or REST, sanitize on input, escape late,
   database only via WordPress APIs or `$wpdb->prepare()`; phpcs ignores only per line with a reason.
-  `defined( 'ABSPATH' ) || exit;` in every file.
+  `defined( 'ABSPATH' ) || exit;` in every file. Exception: test scripts and fixtures (`tests/`,
+  never shipped) may use one file-wide `// phpcs:disable` with a reason.
 - License GPL-2.0-or-later. No external requests, no runtime dependencies.
 - Keep personal details out of tracked files: no real place names, post IDs, local paths or
   hostnames. Local details go to `CLAUDE.local.md` (gitignored, never shipped).
@@ -88,13 +98,18 @@ The exact WP-CLI command (PHP binary, `--url`) and which sites hold real data ar
 - `composer lint` / `composer lint:fix` — PHPCS (WPCS 3 + PHPCompatibility, PHP 8.3+)
 - `composer analyse` — PHPStan level 6
 - `php -l` with PHP 8.3 on every PHP file (CI does the same)
-- `composer test` — tests without WordPress (`tests/standalone/`: location data removal, indexing
-  rules; job `tests` in `lint.yml`). `composer test:playground` (`tests/wordpress/run.sh`,
+- `composer test` — tests without WordPress (`tests/standalone/`: location data removal of images
+  and videos (`gps-test.php`, `video-test.php`), indexing rules; job `tests` in `lint.yml`). `composer test:playground` (`tests/wordpress/run.sh`,
   `HEJ_TESTS_ONLY=core`) — render tests with WP-CLI in throwaway Playground sites (`core`: plugin
   alone; `integrations`: SEOPress, ActivityPub, de_DE); `render-test.php` refuses to run elsewhere,
   never point it at a real site. Plain PHP scripts with their own check functions, no framework.
-  Test data is invented (coordinates drawn at runtime); keep it that way. Run both after changes to
-  `src/`; Bricks and Image Socialiser checks only run where those plugins are active.
+  Test data is invented (coordinates drawn at runtime); keep it that way. Test files are built in PHP
+  at runtime (`tests/fixtures/`, no binary files in the repository); random values come from one
+  seed (printed, `HEJ_TESTS_SEED=<n>` repeats it), skipped checks are listed at the end.
+  `media-test.php` uploads videos and motion photos in the Playground with the real hooks.
+  Real sample files in `.cache/location-samples/` (gitignored) are checked only as copies outside
+  the repository; never print or commit their coordinates, places or file names. Run both after
+  changes to `src/`; Bricks and Image Socialiser checks only run where those plugins are active.
 - `npm ci`, `npm run lint:js` (assets/js, bin/screenshots), `npm run lint:css` (assets/css). Node version in `.nvmrc`.
   Dev dependencies for the screenshots: `@playwright/test`, `@wp-playground/cli` (pinned like HEJ Location).
 - Translations: `wp i18n make-pot . languages/hej-microblog.pot --exclude=vendor,node_modules,dist,tests,bin`,

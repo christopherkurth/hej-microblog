@@ -108,13 +108,13 @@ wp plugin check "$PWD/dist/hej-microblog" --slug=hej-microblog   # Plugin Check 
 ### Tests
 
 ```sh
-composer test              # without WordPress: location data removal (tests/standalone/gps-test.php), indexing rules (seo-test.php)
+composer test              # without WordPress: location data removal (tests/standalone/gps-test.php, video-test.php), indexing rules (seo-test.php)
 composer test:playground   # with WordPress, in a throwaway WordPress Playground (tests/wordpress/run.sh)
 ```
 
-The tests are plain PHP scripts that count their checks and exit with 1 on a failure; there is no test framework. `composer test` needs PHP with GD (exif and ImageMagick add checks if available) and runs in the `tests` job of `lint.yml`. The test images are generated at runtime with invented camera data, and the coordinates are drawn anew on every run.
+The tests are plain PHP scripts that count their checks and exit with 1 on a failure; there is no test framework. `composer test` needs PHP with GD (exif and ImageMagick add checks if available) and runs in the `tests` job of `lint.yml`. The test images and videos (`tests/fixtures/`) are generated at runtime with invented camera data. Random values come from one seed, printed at the start and at the end; `HEJ_TESTS_SEED=<n>` repeats a run. Skipped checks are listed at the end. `video-test.php` also cleans a sparse 400 MB video in a child process with `memory_limit=32M`.
 
-`composer test:playground` runs `tests/wordpress/render-test.php` with WP-CLI in two throwaway Playground sites (SQLite, plugin from the release folder): `core` (the plugin alone, English, Twenty Twenty-Five) and `integrations` (with SEOPress and ActivityPub from WordPress.org, German). `HEJ_TESTS_ONLY=core` runs one pass; logs go to `tests/output/wordpress/`. The render test refuses to run outside that Playground, so it never touches a site with real data. The checks for Bricks (commercial theme) and the real Image Socialiser (not on WordPress.org) are manual: a blueprint cannot install them, so the passes skip them.
+`composer test:playground` runs `tests/wordpress/render-test.php` and `media-test.php` (real uploads of videos and motion photos to micro posts) with WP-CLI in two throwaway Playground sites (SQLite, plugin from the release folder): `core` (the plugin alone, English, Twenty Twenty-Five) and `integrations` (with SEOPress and ActivityPub from WordPress.org, German). `HEJ_TESTS_ONLY=core` runs one pass; logs go to `tests/output/wordpress/`. The render test refuses to run outside that Playground, so it never touches a site with real data. The checks for Bricks (commercial theme) and the real Image Socialiser (not on WordPress.org) are manual: a blueprint cannot install them, so the passes skip them.
 
 ### Screenshots
 
@@ -187,7 +187,7 @@ A calm block editor for micro posts, made for the phone browser. Other post type
 
 Photos from phones contain the place where they were taken (GPS coordinates, often also city and country). Micro posts can be federated right after publishing (e.g. by the ActivityPub plugin), so the plugin removes this data from every file of an image **before** it can be published. Camera and exposure data stay in the files. Privacy comes first, but an upload is never blocked.
 
-- **Which images:** images uploaded to a micro post (attached to it) and, when a micro post is saved, every image it uses (image and gallery blocks, featured image), including images uploaded to the media library before. Other uploads are not touched.
+- **Which images:** images uploaded to a micro post (attached to it) and, when a micro post is saved, every image it uses (image and gallery blocks, featured image), including images uploaded to the media library before. Other uploads are not touched. Videos follow the same rules, see "Videos and motion photos".
 - **What is removed:** GPS data in EXIF and XMP (latitude, longitude, altitude, direction, GPS time …) and place names in XMP (`photoshop:City/State/Country`, `Iptc4xmpCore:Location/CountryCode`, `Iptc4xmpExt:LocationCreated/LocationShown` with City, ProvinceState, CountryName, CountryCode, Sublocation, WorldRegion) and in IPTC-IIM (2:90 city, 2:92 sublocation, 2:95 province/state, 2:100 country code, 2:101 country).
 - **What stays:** everything else, e.g. camera, lens, exposure, orientation, color profile, copyright, title.
 - **Which files:** the uploaded file, the "-scaled" version, every size, the kept original (`original_image`, also HEIC) and images embedded in a JPEG (e.g. the HDR gain map of phone photos). WordPress' Imagick editor keeps EXIF and XMP in resized images, so every file is checked and cleaned where needed.
@@ -218,7 +218,22 @@ Before a cleaned file replaces the original, it is checked in memory (structure,
 - Editor, check before publishing: a warning if an image failed (federation can start right after publishing), a note if images are still unchecked (they are cleaned when publishing).
 - Media library: column "Location data" in the list view and field "Location data" in the attachment details, both with **Remove location data again**.
 
-**Not supported (status "failed"):** location data in extended XMP (spread over several APP1 segments) and compressed XMP; such files would have to be rewritten.
+**Not supported (status "failed"):** location data in extended XMP (spread over several APP1 segments) and compressed XMP; such files would have to be rewritten. XMP in UTF-16 or UTF-32 is read and cleaned like UTF-8 (spaces in the same encoding); if it cannot be decoded, the status is "failed" (`xmp_encoding`).
+
+### Videos and motion photos
+
+Phone videos carry the place in their QuickTime metadata. HEJ Microblog cleans MP4, MOV, M4V and 3GP/3G2 videos (`video/mp4`, `video/quicktime`, `video/x-m4v`, `video/3gpp`, `video/3gpp2`) with the same hooks, the same status and the same private storage as images (source `quicktime` in `_hej_micro_gps`). Which videos: video blocks, videos in "Media & Text" and "Cover" blocks and `<video>` or `[video]` in classic content (`PostImages::media_ids()`; the image list `PostImages::ids()` for search engines, social images and camera data stays images only).
+
+- **Detection** by content, not by file name: `ftyp` with a video brand (`isom`, `iso2`, `mp41`, `mp42`, `avc1`, `M4V `, `qt  `, `3gp*` …) or an old MOV without `ftyp`. Image brands (HEIC, AVIF) win.
+- **Cleaned in place:** `©xyz` and `loci` in `udta` (movie and track level), `meta` (ISO and QuickTime layout) with `keys`/`ilst` (`com.apple.quicktime.location.*` and other clear location keys) or `ilst ©xyz`, XMP in `uuid` and `udta/XMP_` (also UTF-16), fragments (`moof`/`traf`), and EXIF GPS of an embedded cover image (`covr`). Text values become spaces, binary values zeros with a neutral data type, `loci` becomes a `free` box of the same size. No box moves, no offset changes, the video is never re-encoded.
+- **Streaming:** the file is never loaded into memory and `mdat` is skipped (64-bit sizes, size 0, `moov` before or after `mdat`). A 400 MB test video is cleaned with about 6 MB of memory. Limits for depth, number of boxes and metadata size stop unusual files with "failed".
+- **Writing:** only if something was found, a temporary copy in the same folder gets the changed bytes; it must have the same length, a valid box structure, identical bytes outside the changed ranges and no location left, then it replaces the original. Otherwise the original stays.
+- **Reported, not cleaned (status "failed"):** tracks that record the position while filming (`gpmd`, `camm`, `rtmd`, timed metadata `mebx` with a location key: `location_track`) and unknown timed metadata tracks (`unknown_track`). `mebx` tracks without a location key (e.g. camera settings of phones) are fine.
+- **Attachment metadata:** WordPress reads only technical fields of videos and never their location; location-like keys are removed from the video metadata anyway, and the embedded cover image is cleaned before WordPress can turn it into its own attachment.
+- **Motion photos:** the video in a JPEG (after the main image, after MPF images and vendor trailers) and in HEIC/HEIF (`mpvd`, an appended MP4, `moov` of an image sequence) is cleaned like a video; the still image stays as it is. A motion photo whose video is announced but cannot be read gets "failed" (`video_unreadable`). Random `ftyp` bytes inside image data are ruled out by a plausibility check.
+- **Other video formats** (WebM, OGV, AVI, WMV …) are not checked; the editor shows a calm note and federation is not held back for them.
+
+**Limits:** position tracks are only reported, never cleaned; subtitle tracks (e.g. of drones, which often write the position as text) and audio files are not checked; other video formats are not checked.
 
 ### Location
 

@@ -11,6 +11,16 @@ Versions 0.x were internal development versions. 1.0.0-beta.1 is the first publi
 ### Added
 
 - Test suite, taken over from the former theme module and adapted to the plugin: `composer test` (no WordPress: removal of location data from JPEG, PNG, WebP, HEIC and AVIF; indexing rules; also the new `tests` job in `lint.yml`) and `composer test:playground` (render tests with WP-CLI in throwaway WordPress Playground sites, with and without SEOPress and ActivityPub). All test data is invented; the tests are not part of the release
+- Location data is removed from videos (MP4, MOV, M4V, 3GP/3G2): `©xyz` and `loci` in `udta`, location keys in `meta` (`keys`/`ilst`, ISO and QuickTime layout), XMP in `uuid` and `udta/XMP_`, fragments and the EXIF GPS of an embedded cover image, in place with the same length and without loading the video into memory. Videos get the same status, private storage (source `quicktime`), "Remove location data again", federation hold and "Use location from photo or video" as images; HEJ Location gets their coordinates too. Video blocks, videos in "Media & Text" and "Cover" and classic `<video>`/`[video]` count (`PostImages::media_ids()`)
+- Motion photos: the video in a JPEG (also after MPF images and vendor trailers) or in HEIC/HEIF (`mpvd`, appended MP4, image sequences) is cleaned too; the still image stays unchanged
+- New reasons for the status "failed": `location_track` (a track records the position while filming: `gpmd`, `camm`, `rtmd` or timed metadata with a location key; reported, not removed), `unknown_track`, `video_unreadable`, `limit_exceeded`, `xmp_encoding`
+- The editor shows a calm note for videos in formats the plugin cannot check (WebM, OGV …); they do not hold back federation
+- Tests: `tests/standalone/video-test.php` (every location of video metadata, broken and truncated files, limits, a 400 MB sparse video with `memory_limit=32M`), PHP-built HEIC/AVIF containers, motion photos and UTF-16 XMP in `gps-test.php`, uploads in the Playground (`tests/wordpress/media-test.php`). Random values come from one seed (`HEJ_TESTS_SEED`); skipped checks are listed at the end
+
+### Fixed
+
+- XMP in UTF-16 or UTF-32 was not read, so its location stayed in the file; it is now read and cleaned in its own encoding (or reported as `xmp_encoding`)
+- An MP4 appended to a JPEG (motion photo) kept its location
 
 ## [1.0.0-beta.2] – 2026-12-22
 
