@@ -72,7 +72,7 @@ final class SeoSettings {
 	 * @return void
 	 */
 	public static function register(): void {
-		add_action( 'hej_micro/settings/sections', array( self::class, 'add_section' ), 30, 2 );
+		add_action( 'hej_microblog_settings_sections', array( self::class, 'add_section' ), 30, 2 );
 	}
 
 	/**

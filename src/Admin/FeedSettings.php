@@ -2,7 +2,7 @@
 /**
  * Section "Feeds" on Settings → Microblog.
  *
- * Hooks into hej_micro/settings/sections of the settings page.
+ * Hooks into hej_microblog_settings_sections of the settings page.
  *
  * @package hej-microblog
  * @since   0.5.0
@@ -48,7 +48,7 @@ final class FeedSettings {
 	 * @return void
 	 */
 	public static function register(): void {
-		add_action( 'hej_micro/settings/sections', array( self::class, 'add_section' ), 20, 2 );
+		add_action( 'hej_microblog_settings_sections', array( self::class, 'add_section' ), 20, 2 );
 	}
 
 	/**

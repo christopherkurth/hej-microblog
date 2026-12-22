@@ -1,6 +1,6 @@
 {
 	"name": "hej-microblog",
-	"version": "1.0.0-beta.1",
+	"version": "1.0.0-beta.2",
 	"private": true,
 	"description": "Lint tools of the HEJ Microblog WordPress plugin (the scripts in assets/js/ have no build step).",
 	"license": "GPL-2.0-or-later",

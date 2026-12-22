@@ -51,7 +51,7 @@ final class SystemStatus {
 	 * @return void
 	 */
 	public static function register(): void {
-		add_action( 'hej_micro/settings/sections', array( self::class, 'add_section' ), 20, 2 );
+		add_action( 'hej_microblog_settings_sections', array( self::class, 'add_section' ), 20, 2 );
 		add_action( 'admin_notices', array( self::class, 'render_notices' ) );
 	}
 
@@ -117,10 +117,11 @@ final class SystemStatus {
 		 * Filters the checks of the system status.
 		 *
 		 * @since 0.3.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param array<string, array{label: string, ok: bool, required: bool, message: string}> $checks Checks.
 		 */
-		$filtered = apply_filters( 'hej_micro/system_status', $checks );
+		$filtered = apply_filters( 'hej_microblog_system_status', $checks );
 
 		return is_array( $filtered ) ? $filtered : $checks;
 	}

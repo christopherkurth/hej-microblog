@@ -130,12 +130,13 @@ final class GallerySlider {
 		 * Filters whether a gallery of a micro post becomes a slider.
 		 *
 		 * @since 0.4.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool                 $slider Default true.
 		 * @param WP_Post              $post   Micro post.
 		 * @param array<string, mixed> $block  Parsed core/gallery block.
 		 */
-		if ( ! apply_filters( 'hej_micro/gallery_slider', true, $post, $block ) ) {
+		if ( ! apply_filters( 'hej_microblog_gallery_slider', true, $post, $block ) ) {
 			return $content;
 		}
 
@@ -219,12 +220,13 @@ final class GallerySlider {
 		 * slider; return '' to leave it to the stylesheet.
 		 *
 		 * @since 0.4.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string               $ratio CSS ratio, e.g. "3 / 2".
 		 * @param WP_Post              $post  Micro post.
 		 * @param array<string, mixed> $block Parsed core/gallery block.
 		 */
-		$ratio = apply_filters( 'hej_micro/gallery_slider_aspect_ratio', $ratio, $post, $block );
+		$ratio = apply_filters( 'hej_microblog_gallery_slider_aspect_ratio', $ratio, $post, $block );
 
 		if ( ! is_string( $ratio ) ) {
 			return self::FALLBACK_RATIO;

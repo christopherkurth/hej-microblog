@@ -103,10 +103,11 @@ final class Formats {
 		 * Filters the labels of the post formats.
 		 *
 		 * @since 0.2.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param array<string, string> $labels Format slug => label.
 		 */
-		$labels = apply_filters( 'hej_micro/format_labels', $defaults );
+		$labels = apply_filters( 'hej_microblog_format_labels', $defaults );
 
 		if ( ! is_array( $labels ) ) {
 			return $defaults;
@@ -157,10 +158,11 @@ final class Formats {
 		 * so it should use currentColor.
 		 *
 		 * @since 0.2.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param array<string, string> $icons Format slug => absolute path of an SVG file.
 		 */
-		$icons = apply_filters( 'hej_micro/format_icons', $defaults );
+		$icons = apply_filters( 'hej_microblog_format_icons', $defaults );
 
 		if ( ! is_array( $icons ) ) {
 			return $defaults;

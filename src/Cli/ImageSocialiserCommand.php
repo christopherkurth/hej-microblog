@@ -66,7 +66,7 @@ final class ImageSocialiserCommand {
 		$dry_run = (bool) WP_CLI\Utils\get_flag_value( $assoc_args, 'dry-run', false );
 
 		if ( ! ImageSocialiser::enabled_for_micro() ) {
-			WP_CLI::warning( 'Image Socialiser is not active or micro posts are not enabled there; only posts allowed by the filter hej_micro/image_socialiser_sync_title are synced.' );
+			WP_CLI::warning( 'Image Socialiser is not active or micro posts are not enabled there; only posts allowed by the filter hej_microblog_image_socialiser_sync_title are synced.' );
 		}
 
 		$ids     = get_posts(

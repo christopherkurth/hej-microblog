@@ -64,12 +64,13 @@ final class FormatAttributes {
 		 * Filters whether Bricks elements get format-<slug> and data-micro-format.
 		 *
 		 * @since 0.4.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $enabled Default true.
 		 * @param WP_Post $post    Micro post rendered by the element.
 		 * @param object  $element Bricks element instance.
 		 */
-		if ( ! apply_filters( 'hej_micro/bricks_format_attributes', true, $post, $element ) ) {
+		if ( ! apply_filters( 'hej_microblog_bricks_format_attributes', true, $post, $element ) ) {
 			return $attributes;
 		}
 

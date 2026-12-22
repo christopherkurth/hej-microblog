@@ -90,12 +90,13 @@ final class CameraData {
 		 * to hide a part; values are plain text and are escaped on output.
 		 *
 		 * @since 0.4.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param array<string, string> $parts         Formatted parts.
 		 * @param int                   $attachment_id Attachment ID.
 		 * @param array<string, mixed>  $image_meta    image_meta of the attachment.
 		 */
-		$filtered = apply_filters( 'hej_micro/camera_data_parts', $parts, $attachment_id, $meta );
+		$filtered = apply_filters( 'hej_microblog_camera_data_parts', $parts, $attachment_id, $meta );
 		$parts    = is_array( $filtered ) ? $filtered : $parts;
 
 		$result = array();
@@ -122,10 +123,11 @@ final class CameraData {
 		 * Filters the separator between the parts of the camera data.
 		 *
 		 * @since 0.4.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string $separator Default " · ".
 		 */
-		$separator = apply_filters( 'hej_micro/camera_data_separator', ' · ' );
+		$separator = apply_filters( 'hej_microblog_camera_data_separator', ' · ' );
 
 		return is_string( $separator ) ? $separator : ' · ';
 	}

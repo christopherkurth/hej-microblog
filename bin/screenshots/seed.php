@@ -28,9 +28,9 @@ if ( ! class_exists( 'WP_CLI' ) ) {
 	exit;
 }
 
-$hej_micro_seed_sqlite = defined( 'SQLITE_DB_DROPIN_VERSION' ) || ( defined( 'DB_ENGINE' ) && 'sqlite' === DB_ENGINE );
+$hej_microblog_seed_sqlite = defined( 'SQLITE_DB_DROPIN_VERSION' ) || ( defined( 'DB_ENGINE' ) && 'sqlite' === DB_ENGINE );
 
-if ( ! defined( 'HEJ_MICROBLOG_SCREENSHOTS_PLAYGROUND' ) || ! $hej_micro_seed_sqlite ) {
+if ( ! defined( 'HEJ_MICROBLOG_SCREENSHOTS_PLAYGROUND' ) || ! $hej_microblog_seed_sqlite ) {
 	WP_CLI::error( 'The seed runs only in the WordPress Playground of bin/screenshots/run.sh.' );
 }
 
@@ -38,7 +38,7 @@ if ( ! class_exists( PostType::class ) ) {
 	WP_CLI::error( 'HEJ Microblog is not active.' );
 }
 
-const HEJ_MICRO_SEED_PHOTOS = '/photos';
+const HEJ_MICROBLOG_SEED_PHOTOS = '/photos';
 
 // Belt and braces for this process: no mail and no outgoing HTTP even without the guard.
 add_filter( 'pre_wp_mail', '__return_false', PHP_INT_MAX );
@@ -68,17 +68,17 @@ update_option( 'default_ping_status', 'closed' );
 // Avatars would load from an external service.
 update_option( 'show_avatars', '0' );
 
-$hej_micro_seed_user = get_current_user_id();
+$hej_microblog_seed_user = get_current_user_id();
 wp_update_user(
 	array(
-		'ID'           => $hej_micro_seed_user,
+		'ID'           => $hej_microblog_seed_user,
 		'display_name' => 'Alex',
 		'first_name'   => 'Alex',
 		'nickname'     => 'Alex',
 	)
 );
 // The admin bar on the front end and the welcome guide of the block editor are not the subject.
-update_user_meta( $hej_micro_seed_user, 'show_admin_bar_front', 'false' );
+update_user_meta( $hej_microblog_seed_user, 'show_admin_bar_front', 'false' );
 
 // Plugin settings: camera data shown by default (screenshot of a single image post).
 update_option( Options::SHOW_EXIF, '1' );
@@ -91,8 +91,8 @@ foreach ( get_posts(
 		'posts_per_page' => -1,
 		'fields'         => 'ids',
 	)
-) as $hej_micro_seed_id ) {
-	wp_delete_post( $hej_micro_seed_id, true );
+) as $hej_microblog_seed_id ) {
+	wp_delete_post( $hej_microblog_seed_id, true );
 }
 
 /**
@@ -104,8 +104,8 @@ foreach ( get_posts(
  * @param int    $post_id Micro post.
  * @return int Attachment ID, 0 on failure.
  */
-function hej_micro_seed_photo( string $name, string $alt, int $post_id ): int {
-	$source = HEJ_MICRO_SEED_PHOTOS . '/' . $name . '.jpg';
+function hej_microblog_seed_photo( string $name, string $alt, int $post_id ): int {
+	$source = HEJ_MICROBLOG_SEED_PHOTOS . '/' . $name . '.jpg';
 
 	if ( ! is_readable( $source ) ) {
 		WP_CLI::warning( "Missing photo {$source}." );
@@ -142,7 +142,7 @@ function hej_micro_seed_photo( string $name, string $alt, int $post_id ): int {
  * @param int $id Attachment ID.
  * @return string
  */
-function hej_micro_seed_image_block( int $id ): string {
+function hej_microblog_seed_image_block( int $id ): string {
 	$url = (string) wp_get_attachment_image_url( $id, 'large' );
 	$alt = (string) get_post_meta( $id, '_wp_attachment_image_alt', true );
 
@@ -157,7 +157,7 @@ function hej_micro_seed_image_block( int $id ): string {
  * @param string $html Inline HTML.
  * @return string
  */
-function hej_micro_seed_paragraph( string $html ): string {
+function hej_microblog_seed_paragraph( string $html ): string {
 	return "<!-- wp:paragraph -->\n<p>{$html}</p>\n<!-- /wp:paragraph -->";
 }
 
@@ -166,7 +166,7 @@ function hej_micro_seed_paragraph( string $html ): string {
  * comments. All invented. Only a post that is not shown on its own page gets a comment: the core
  * block "Comments title" names the post title, which micro posts do not have.
  */
-$hej_micro_seed_posts = array(
+$hej_microblog_seed_posts = array(
 	array(
 		'status',
 		2,
@@ -251,99 +251,99 @@ $hej_micro_seed_posts = array(
 	),
 );
 
-foreach ( $hej_micro_seed_posts as $hej_micro_seed_row ) {
-	list( $hej_micro_seed_format, $hej_micro_seed_hours, $hej_micro_seed_text, $hej_micro_seed_photos, $hej_micro_seed_comments ) = $hej_micro_seed_row;
+foreach ( $hej_microblog_seed_posts as $hej_microblog_seed_row ) {
+	list( $hej_microblog_seed_format, $hej_microblog_seed_hours, $hej_microblog_seed_text, $hej_microblog_seed_photos, $hej_microblog_seed_comments ) = $hej_microblog_seed_row;
 
-	$hej_micro_seed_date = gmdate( 'Y-m-d H:i:s', time() - $hej_micro_seed_hours * HOUR_IN_SECONDS );
+	$hej_microblog_seed_date = gmdate( 'Y-m-d H:i:s', time() - $hej_microblog_seed_hours * HOUR_IN_SECONDS );
 
 	// A draft first: the photos need a parent to be treated as images of a micro post.
-	$hej_micro_seed_post = wp_insert_post(
+	$hej_microblog_seed_post = wp_insert_post(
 		array(
 			'post_type'      => PostType::NAME,
 			'post_status'    => 'draft',
-			'post_author'    => $hej_micro_seed_user,
+			'post_author'    => $hej_microblog_seed_user,
 			'post_content'   => '',
-			'comment_status' => array() === $hej_micro_seed_comments ? 'closed' : 'open',
+			'comment_status' => array() === $hej_microblog_seed_comments ? 'closed' : 'open',
 			'ping_status'    => 'closed',
 		),
 		true
 	);
 
-	if ( is_wp_error( $hej_micro_seed_post ) ) {
-		WP_CLI::warning( $hej_micro_seed_post->get_error_message() );
+	if ( is_wp_error( $hej_microblog_seed_post ) ) {
+		WP_CLI::warning( $hej_microblog_seed_post->get_error_message() );
 		continue;
 	}
 
-	set_post_format( $hej_micro_seed_post, $hej_micro_seed_format );
+	set_post_format( $hej_microblog_seed_post, $hej_microblog_seed_format );
 
-	$hej_micro_seed_ids = array();
-	foreach ( $hej_micro_seed_photos as $hej_micro_seed_name => $hej_micro_seed_alt ) {
-		$hej_micro_seed_id = hej_micro_seed_photo( $hej_micro_seed_name, $hej_micro_seed_alt, $hej_micro_seed_post );
-		if ( $hej_micro_seed_id > 0 ) {
-			$hej_micro_seed_ids[] = $hej_micro_seed_id;
+	$hej_microblog_seed_ids = array();
+	foreach ( $hej_microblog_seed_photos as $hej_microblog_seed_name => $hej_microblog_seed_alt ) {
+		$hej_microblog_seed_id = hej_microblog_seed_photo( $hej_microblog_seed_name, $hej_microblog_seed_alt, $hej_microblog_seed_post );
+		if ( $hej_microblog_seed_id > 0 ) {
+			$hej_microblog_seed_ids[] = $hej_microblog_seed_id;
 		}
 	}
 
-	$hej_micro_seed_blocks = array();
+	$hej_microblog_seed_blocks = array();
 
-	if ( 'quote' === $hej_micro_seed_format ) {
-		$hej_micro_seed_blocks[] = "<!-- wp:quote -->\n<blockquote class=\"wp-block-quote\">" . hej_micro_seed_paragraph( $hej_micro_seed_text ) . "<cite>Proverb</cite></blockquote>\n<!-- /wp:quote -->";
-	} elseif ( 'gallery' === $hej_micro_seed_format ) {
-		$hej_micro_seed_blocks[] = "<!-- wp:gallery {\"linkTo\":\"none\"} -->\n<figure class=\"wp-block-gallery has-nested-images columns-default is-cropped\">"
-			. implode( "\n", array_map( 'hej_micro_seed_image_block', $hej_micro_seed_ids ) )
+	if ( 'quote' === $hej_microblog_seed_format ) {
+		$hej_microblog_seed_blocks[] = "<!-- wp:quote -->\n<blockquote class=\"wp-block-quote\">" . hej_microblog_seed_paragraph( $hej_microblog_seed_text ) . "<cite>Proverb</cite></blockquote>\n<!-- /wp:quote -->";
+	} elseif ( 'gallery' === $hej_microblog_seed_format ) {
+		$hej_microblog_seed_blocks[] = "<!-- wp:gallery {\"linkTo\":\"none\"} -->\n<figure class=\"wp-block-gallery has-nested-images columns-default is-cropped\">"
+			. implode( "\n", array_map( 'hej_microblog_seed_image_block', $hej_microblog_seed_ids ) )
 			. "</figure>\n<!-- /wp:gallery -->";
-		$hej_micro_seed_blocks[] = hej_micro_seed_paragraph( $hej_micro_seed_text );
-	} elseif ( 'image' === $hej_micro_seed_format ) {
-		$hej_micro_seed_blocks   = array_map( 'hej_micro_seed_image_block', $hej_micro_seed_ids );
-		$hej_micro_seed_blocks[] = hej_micro_seed_paragraph( $hej_micro_seed_text );
+		$hej_microblog_seed_blocks[] = hej_microblog_seed_paragraph( $hej_microblog_seed_text );
+	} elseif ( 'image' === $hej_microblog_seed_format ) {
+		$hej_microblog_seed_blocks   = array_map( 'hej_microblog_seed_image_block', $hej_microblog_seed_ids );
+		$hej_microblog_seed_blocks[] = hej_microblog_seed_paragraph( $hej_microblog_seed_text );
 	} else {
-		$hej_micro_seed_blocks[] = hej_micro_seed_paragraph( $hej_micro_seed_text );
+		$hej_microblog_seed_blocks[] = hej_microblog_seed_paragraph( $hej_microblog_seed_text );
 	}
 
 	// Publishing sets the timestamp slug and runs save_post_hej_micro (the second GPS pass).
 	wp_update_post(
 		array(
-			'ID'            => $hej_micro_seed_post,
+			'ID'            => $hej_microblog_seed_post,
 			'post_status'   => 'publish',
-			'post_content'  => implode( "\n\n", $hej_micro_seed_blocks ),
-			'post_date'     => get_date_from_gmt( $hej_micro_seed_date ),
-			'post_date_gmt' => $hej_micro_seed_date,
+			'post_content'  => implode( "\n\n", $hej_microblog_seed_blocks ),
+			'post_date'     => get_date_from_gmt( $hej_microblog_seed_date ),
+			'post_date_gmt' => $hej_microblog_seed_date,
 			// Without it, WordPress gives a draft that is published the current time.
 			'edit_date'     => true,
 		)
 	);
 
-	foreach ( $hej_micro_seed_comments as $hej_micro_seed_i => $hej_micro_seed_comment ) {
+	foreach ( $hej_microblog_seed_comments as $hej_microblog_seed_i => $hej_microblog_seed_comment ) {
 		wp_insert_comment(
 			array(
-				'comment_post_ID'      => $hej_micro_seed_post,
-				'comment_author'       => $hej_micro_seed_comment[0],
-				'comment_author_email' => strtolower( $hej_micro_seed_comment[0] ) . '@example.invalid',
-				'comment_content'      => $hej_micro_seed_comment[1],
+				'comment_post_ID'      => $hej_microblog_seed_post,
+				'comment_author'       => $hej_microblog_seed_comment[0],
+				'comment_author_email' => strtolower( $hej_microblog_seed_comment[0] ) . '@example.invalid',
+				'comment_content'      => $hej_microblog_seed_comment[1],
 				'comment_approved'     => 1,
-				'comment_date_gmt'     => gmdate( 'Y-m-d H:i:s', time() - ( $hej_micro_seed_hours - 1 - $hej_micro_seed_i ) * HOUR_IN_SECONDS ),
+				'comment_date_gmt'     => gmdate( 'Y-m-d H:i:s', time() - ( $hej_microblog_seed_hours - 1 - $hej_microblog_seed_i ) * HOUR_IN_SECONDS ),
 			)
 		);
 	}
 
-	$hej_micro_seed_status = array();
-	foreach ( $hej_micro_seed_ids as $hej_micro_seed_id ) {
-		$hej_micro_seed_status[] = AttachmentMeta::get_status( $hej_micro_seed_id );
+	$hej_microblog_seed_status = array();
+	foreach ( $hej_microblog_seed_ids as $hej_microblog_seed_id ) {
+		$hej_microblog_seed_status[] = AttachmentMeta::get_status( $hej_microblog_seed_id );
 	}
 
 	WP_CLI::log(
 		sprintf(
 			'%-8s %d %s%s',
-			$hej_micro_seed_format,
-			$hej_micro_seed_post,
-			(string) get_post_field( 'post_name', $hej_micro_seed_post ),
-			array() === $hej_micro_seed_status ? '' : ' (images: ' . implode( ', ', $hej_micro_seed_status ) . ')'
+			$hej_microblog_seed_format,
+			$hej_microblog_seed_post,
+			(string) get_post_field( 'post_name', $hej_microblog_seed_post ),
+			array() === $hej_microblog_seed_status ? '' : ' (images: ' . implode( ', ', $hej_microblog_seed_status ) . ')'
 		)
 	);
 }
 
 // A plain footer: the one of Twenty Twenty-Five links to placeholder pages (Shop, Patterns …).
-$hej_micro_seed_footer         = get_posts(
+$hej_microblog_seed_footer         = get_posts(
 	array(
 		'post_type'      => 'wp_template_part',
 		'name'           => 'footer',
@@ -351,25 +351,25 @@ $hej_micro_seed_footer         = get_posts(
 		'post_status'    => 'any',
 	)
 );
-$hej_micro_seed_footer_content = '<!-- wp:group {"align":"full","style":{"spacing":{"padding":{"top":"var:preset|spacing|50","bottom":"var:preset|spacing|50"}}},"layout":{"type":"constrained"}} -->' . "\n"
+$hej_microblog_seed_footer_content = '<!-- wp:group {"align":"full","style":{"spacing":{"padding":{"top":"var:preset|spacing|50","bottom":"var:preset|spacing|50"}}},"layout":{"type":"constrained"}} -->' . "\n"
 	. '<div class="wp-block-group alignfull" style="padding-top:var(--wp--preset--spacing--50);padding-bottom:var(--wp--preset--spacing--50)"><!-- wp:group {"align":"wide","layout":{"type":"flex","justifyContent":"space-between"}} -->' . "\n"
 	. '<div class="wp-block-group alignwide"><!-- wp:site-title {"level":0,"fontSize":"medium"} /-->' . "\n\n"
 	. '<!-- wp:site-tagline {"fontSize":"small"} /--></div>' . "\n"
 	. '<!-- /wp:group --></div>' . "\n"
 	. '<!-- /wp:group -->';
-$hej_micro_seed_footer_id      = wp_insert_post(
+$hej_microblog_seed_footer_id      = wp_insert_post(
 	array(
-		'ID'           => array() === $hej_micro_seed_footer ? 0 : $hej_micro_seed_footer[0]->ID,
+		'ID'           => array() === $hej_microblog_seed_footer ? 0 : $hej_microblog_seed_footer[0]->ID,
 		'post_type'    => 'wp_template_part',
 		'post_status'  => 'publish',
 		'post_name'    => 'footer',
 		'post_title'   => 'Footer',
-		'post_content' => $hej_micro_seed_footer_content,
+		'post_content' => $hej_microblog_seed_footer_content,
 	)
 );
-if ( is_int( $hej_micro_seed_footer_id ) && $hej_micro_seed_footer_id > 0 ) {
-	wp_set_object_terms( $hej_micro_seed_footer_id, get_stylesheet(), 'wp_theme' );
-	wp_set_object_terms( $hej_micro_seed_footer_id, 'footer', 'wp_template_part_area' );
+if ( is_int( $hej_microblog_seed_footer_id ) && $hej_microblog_seed_footer_id > 0 ) {
+	wp_set_object_terms( $hej_microblog_seed_footer_id, get_stylesheet(), 'wp_theme' );
+	wp_set_object_terms( $hej_microblog_seed_footer_id, 'footer', 'wp_template_part_area' );
 }
 
 flush_rewrite_rules( false );

@@ -3,9 +3,9 @@
  * Settings page Settings → Microblog.
  *
  * Built with the Settings API, all values are stored per site. Later stages
- * add their own sections on the action hej_micro/settings/sections:
+ * add their own sections on the action hej_microblog_settings_sections:
  *
- *     add_action( 'hej_micro/settings/sections', function ( string $page, string $group ) {
+ *     add_action( 'hej_microblog_settings_sections', function ( string $page, string $group ) {
  *         register_setting( $group, 'hej_micro_feed_…', … );
  *         add_settings_section( 'hej_micro_feed', __( 'Feed', … ), '__return_null', $page );
  *         add_settings_field( …, $page, 'hej_micro_feed' );
@@ -102,11 +102,12 @@ final class SettingsPage {
 		 * Fires after the section "General": add sections and settings of the page here.
 		 *
 		 * @since 0.1.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string $page  Page slug for add_settings_section() and add_settings_field().
 		 * @param string $group Option group for register_setting().
 		 */
-		do_action( 'hej_micro/settings/sections', self::PAGE, self::GROUP );
+		do_action( 'hej_microblog_settings_sections', self::PAGE, self::GROUP );
 
 		register_setting(
 			self::GROUP,

@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T15:05:56+00:00\n"
-"Project-Id-Version: HEJ Microblog 1.0.0-beta.1\n"
+"POT-Creation-Date: 2026-12-22T16:19:38+00:00\n"
+"Project-Id-Version: HEJ Microblog 1.0.0-beta.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hej-microblog\n"
 "X-Domain: hej-microblog\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -30,12 +30,12 @@ msgid "Microblog posts without titles: a post type with timestamp permalinks, po
 msgstr ""
 
 #. Author of the plugin
-#: hej-microblog.php:10
+#: hej-microblog.php:9
 msgid "Christopher Kurth"
 msgstr ""
 
 #. Author URI of the plugin
-#: hej-microblog.php:11
+#: hej-microblog.php:10
 msgid "https://christopherkurth.com"
 msgstr ""
 
@@ -283,27 +283,27 @@ msgstr ""
 msgid "General"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:121
+#: src/Admin/SettingsPage.php:122
 msgid "Uninstall"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:124
+#: src/Admin/SettingsPage.php:125
 msgid "Delete content"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:176
+#: src/Admin/SettingsPage.php:177
 msgid "Change the URL base on the permalink screen:"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:178
+#: src/Admin/SettingsPage.php:179
 msgid "Settings → Permalinks"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:194
+#: src/Admin/SettingsPage.php:195
 msgid "Also remove all content when the plugin is deleted"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:198
+#: src/Admin/SettingsPage.php:199
 msgid "Deletes all micro posts and their images that are not used elsewhere. This cannot be undone."
 msgstr ""
 
@@ -367,33 +367,33 @@ msgstr ""
 msgid "Without GD (and without Imagick) cleaned files are checked only structurally before they replace the originals."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:159
-#: src/Admin/SystemStatus.php:236
+#: src/Admin/SystemStatus.php:160
+#: src/Admin/SystemStatus.php:237
 msgid "System status"
 msgstr ""
 
-#: src/Admin/SystemStatus.php:170
+#: src/Admin/SystemStatus.php:171
 msgid "What the removal of location data from images of micro posts needs on this server."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:175
+#: src/Admin/SystemStatus.php:176
 msgid "Available"
 msgstr ""
 
-#: src/Admin/SystemStatus.php:178
+#: src/Admin/SystemStatus.php:179
 msgid "Missing (required)"
 msgstr ""
 
-#: src/Admin/SystemStatus.php:181
+#: src/Admin/SystemStatus.php:182
 msgid "Not available"
 msgstr ""
 
-#: src/Admin/SystemStatus.php:227
+#: src/Admin/SystemStatus.php:228
 msgid "HEJ Microblog cannot remove location data from images."
 msgstr ""
 
 #. translators: %s: list of missing requirements
-#: src/Admin/SystemStatus.php:231
+#: src/Admin/SystemStatus.php:232
 #, php-format
 msgid "Missing: %s."
 msgstr ""
@@ -487,31 +487,31 @@ msgstr ""
 msgid "Comments label (\"Write a comment\", \"3 comments\")"
 msgstr ""
 
-#: src/Editor/Editor.php:135
-#: src/Editor/FormatTemplates.php:159
+#: src/Editor/Editor.php:136
+#: src/Editor/FormatTemplates.php:160
 msgid "What’s happening?"
 msgstr ""
 
-#: src/Editor/FormatTemplates.php:160
+#: src/Editor/FormatTemplates.php:161
 msgid "Say something about it…"
 msgstr ""
 
-#: src/Editor/FormatTemplates.php:173
+#: src/Editor/FormatTemplates.php:174
 msgid "Add a quote…"
 msgstr ""
 
-#: src/Editor/FormatTemplates.php:176
+#: src/Editor/FormatTemplates.php:177
 msgid "Paste a link and say something about it…"
 msgstr ""
 
-#: src/FallbackTitle.php:187
-#: src/PostType.php:206
+#: src/FallbackTitle.php:189
+#: src/PostType.php:210
 msgctxt "post type singular name"
 msgid "Micro post"
 msgstr ""
 
 #. translators: 1: post date, 2: post time (date and time format of the site).
-#: src/FallbackTitle.php:192
+#: src/FallbackTitle.php:194
 #, php-format
 msgid "Micro post from %1$s, %2$s"
 msgstr ""
@@ -561,15 +561,19 @@ msgctxt "post format"
 msgid "Chat"
 msgstr ""
 
-#: src/Location/FromImage.php:158
+#: src/Location/FromImage.php:161
 msgid "This is not a micro post."
 msgstr ""
 
-#: src/Location/FromImage.php:162
+#: src/Location/FromImage.php:168
+msgid "The location of micro posts is managed by another plugin on this site. Use its location panel to take the location from a photo."
+msgstr ""
+
+#: src/Location/FromImage.php:174
 msgid "The image is not used in this micro post. Save the micro post first."
 msgstr ""
 
-#: src/Location/FromImage.php:169
+#: src/Location/FromImage.php:181
 msgid "The image has no stored location."
 msgstr ""
 
@@ -680,65 +684,65 @@ msgid "Micro posts: %s"
 msgstr ""
 
 #. translators: %s: focal length in millimeters (35 mm equivalent).
-#: src/Output/CameraData.php:286
+#: src/Output/CameraData.php:288
 #, php-format
 msgid "%s mm (35 mm equiv.)"
 msgstr ""
 
 #. translators: %s: focal length in millimeters.
-#: src/Output/CameraData.php:290
+#: src/Output/CameraData.php:292
 #, php-format
 msgid "%s mm"
 msgstr ""
 
 #. translators: 1: focal length, e.g. "6.8 mm", 2: 35 mm equivalent focal length in millimeters.
-#: src/Output/CameraData.php:294
+#: src/Output/CameraData.php:296
 #, php-format
 msgid "%1$s (%2$s mm equiv.)"
 msgstr ""
 
 #. translators: %s: f-number, e.g. "2.8".
-#: src/Output/CameraData.php:316
+#: src/Output/CameraData.php:318
 #, php-format
 msgid "f/%s"
 msgstr ""
 
 #. translators: %s: denominator of the exposure time, e.g. "250" for 1/250 s.
-#: src/Output/CameraData.php:336
+#: src/Output/CameraData.php:338
 #, php-format
 msgid "1/%s s"
 msgstr ""
 
 #. translators: %s: exposure time in seconds.
-#: src/Output/CameraData.php:340
+#: src/Output/CameraData.php:342
 #, php-format
 msgid "%s s"
 msgstr ""
 
 #. translators: %s: ISO sensitivity, e.g. "400".
-#: src/Output/CameraData.php:359
+#: src/Output/CameraData.php:361
 #, php-format
 msgid "ISO %s"
 msgstr ""
 
-#: src/Output/GallerySlider.php:285
+#: src/Output/GallerySlider.php:287
 msgctxt "aria-roledescription of a slider image"
 msgid "slide"
 msgstr ""
 
 #. translators: 1: number of the image, 2: number of images.
-#: src/Output/GallerySlider.php:287
+#: src/Output/GallerySlider.php:289
 #, php-format
 msgid "%1$d of %2$d"
 msgstr ""
 
-#: src/Output/GallerySlider.php:328
+#: src/Output/GallerySlider.php:330
 msgctxt "aria-roledescription of the gallery slider"
 msgid "carousel"
 msgstr ""
 
 #. translators: %s: number of images.
-#: src/Output/GallerySlider.php:330
+#: src/Output/GallerySlider.php:332
 #, php-format
 msgid "Gallery, %s image"
 msgid_plural "Gallery, %s images"
@@ -746,37 +750,37 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of the image.
-#: src/Output/GallerySlider.php:361
+#: src/Output/GallerySlider.php:363
 #, php-format
 msgid "Show image %d"
 msgstr ""
 
 #. translators: 1: number of the current image, 2: number of images. Placeholders are filled in by the script.
-#: src/Output/GallerySlider.php:368
+#: src/Output/GallerySlider.php:370
 #, php-format
 msgid "Image %1$s of %2$s"
 msgstr ""
 
-#: src/Output/GallerySlider.php:371
+#: src/Output/GallerySlider.php:373
 msgid "Previous image"
 msgstr ""
 
-#: src/Output/GallerySlider.php:374
+#: src/Output/GallerySlider.php:376
 msgid "Next image"
 msgstr ""
 
 #. translators: 1: latitude, 2: longitude (decimal degrees).
-#: src/Output/PostData.php:339
+#: src/Output/PostData.php:341
 #, php-format
 msgid "%1$s, %2$s"
 msgstr ""
 
-#: src/Output/PostData.php:438
+#: src/Output/PostData.php:440
 msgid "Write a comment"
 msgstr ""
 
 #. translators: %s: number of comments.
-#: src/Output/PostData.php:441
+#: src/Output/PostData.php:443
 #, php-format
 msgid "%s comment"
 msgid_plural "%s comments"
@@ -791,120 +795,120 @@ msgstr ""
 msgid "Whether search engines may index the micro post."
 msgstr ""
 
-#: src/PostType.php:76
+#: src/PostType.php:78
 msgid "Short posts without a title."
 msgstr ""
 
-#: src/PostType.php:205
+#: src/PostType.php:209
 msgctxt "post type general name"
 msgid "Micro posts"
 msgstr ""
 
-#: src/PostType.php:207
+#: src/PostType.php:211
 msgctxt "admin menu"
 msgid "Microblog"
 msgstr ""
 
-#: src/PostType.php:208
+#: src/PostType.php:212
 msgctxt "add new on admin bar"
 msgid "Micro post"
 msgstr ""
 
-#: src/PostType.php:209
+#: src/PostType.php:213
 msgctxt "post"
 msgid "Add new micro post"
 msgstr ""
 
-#: src/PostType.php:210
+#: src/PostType.php:214
 msgid "Add new micro post"
 msgstr ""
 
-#: src/PostType.php:211
+#: src/PostType.php:215
 msgid "Edit micro post"
 msgstr ""
 
-#: src/PostType.php:212
+#: src/PostType.php:216
 msgid "New micro post"
 msgstr ""
 
-#: src/PostType.php:213
+#: src/PostType.php:217
 msgid "View micro post"
 msgstr ""
 
-#: src/PostType.php:214
+#: src/PostType.php:218
 msgid "View micro posts"
 msgstr ""
 
-#: src/PostType.php:215
+#: src/PostType.php:219
 msgid "Search micro posts"
 msgstr ""
 
-#: src/PostType.php:216
-#: src/Templates/BlockTemplates.php:207
+#: src/PostType.php:220
+#: src/Templates/BlockTemplates.php:208
 msgid "No micro posts found."
 msgstr ""
 
-#: src/PostType.php:217
+#: src/PostType.php:221
 msgid "No micro posts found in Trash."
 msgstr ""
 
-#: src/PostType.php:218
+#: src/PostType.php:222
 msgid "All micro posts"
 msgstr ""
 
-#: src/PostType.php:219
+#: src/PostType.php:223
 msgid "Micro post archives"
 msgstr ""
 
-#: src/PostType.php:220
+#: src/PostType.php:224
 msgid "Micro post attributes"
 msgstr ""
 
-#: src/PostType.php:221
+#: src/PostType.php:225
 msgid "Insert into micro post"
 msgstr ""
 
-#: src/PostType.php:222
+#: src/PostType.php:226
 msgid "Uploaded to this micro post"
 msgstr ""
 
-#: src/PostType.php:223
+#: src/PostType.php:227
 msgid "Filter micro posts list"
 msgstr ""
 
-#: src/PostType.php:224
+#: src/PostType.php:228
 msgid "Micro posts list navigation"
 msgstr ""
 
-#: src/PostType.php:225
+#: src/PostType.php:229
 msgid "Micro posts list"
 msgstr ""
 
-#: src/PostType.php:226
+#: src/PostType.php:230
 msgid "Micro post published."
 msgstr ""
 
-#: src/PostType.php:227
+#: src/PostType.php:231
 msgid "Micro post published privately."
 msgstr ""
 
-#: src/PostType.php:228
+#: src/PostType.php:232
 msgid "Micro post reverted to draft."
 msgstr ""
 
-#: src/PostType.php:229
+#: src/PostType.php:233
 msgid "Micro post scheduled."
 msgstr ""
 
-#: src/PostType.php:230
+#: src/PostType.php:234
 msgid "Micro post updated."
 msgstr ""
 
-#: src/PostType.php:231
+#: src/PostType.php:235
 msgid "Micro post link"
 msgstr ""
 
-#: src/PostType.php:232
+#: src/PostType.php:236
 msgid "A link to a micro post."
 msgstr ""
 

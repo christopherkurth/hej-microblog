@@ -30,7 +30,7 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
-$hej_micro_uninstall = static function (): void {
+$hej_microblog_uninstall = static function (): void {
 	global $wpdb;
 
 	if ( (bool) get_option( 'hej_micro_delete_data_on_uninstall', false ) ) {
@@ -126,18 +126,18 @@ $hej_micro_uninstall = static function (): void {
 };
 
 if ( is_multisite() ) {
-	$hej_micro_site_ids = get_sites(
+	$hej_microblog_site_ids = get_sites(
 		array(
 			'fields' => 'ids',
 			'number' => 0,
 		)
 	);
 
-	foreach ( $hej_micro_site_ids as $hej_micro_site_id ) {
-		switch_to_blog( (int) $hej_micro_site_id );
-		$hej_micro_uninstall();
+	foreach ( $hej_microblog_site_ids as $hej_microblog_site_id ) {
+		switch_to_blog( (int) $hej_microblog_site_id );
+		$hej_microblog_uninstall();
 		restore_current_blog();
 	}
 } else {
-	$hej_micro_uninstall();
+	$hej_microblog_uninstall();
 }

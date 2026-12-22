@@ -6,7 +6,7 @@
  * section does not exist. Shows whether ActivityPub federates micro posts
  * (decided by the post types selected in the ActivityPub settings) and the
  * option to hold back the federation while images still contain location
- * data. Hooks into hej_micro/settings/sections.
+ * data. Hooks into hej_microblog_settings_sections.
  *
  * @package hej-microblog
  * @since   0.6.0
@@ -53,7 +53,7 @@ final class FediverseSettings {
 	 * @return void
 	 */
 	public static function register(): void {
-		add_action( 'hej_micro/settings/sections', array( self::class, 'add_section' ), 25, 2 );
+		add_action( 'hej_microblog_settings_sections', array( self::class, 'add_section' ), 25, 2 );
 	}
 
 	/**

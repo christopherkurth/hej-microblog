@@ -4,7 +4,7 @@ Tags: microblog, post formats, fediverse, privacy, photos
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-beta.1
+Stable tag: 1.0.0-beta.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -118,10 +118,20 @@ All settings are removed. The micro posts, their images and the stored location 
 
 == Changelog ==
 
+= 1.0.0-beta.2 =
+* Breaking: hooks and public functions use the prefix `hej_microblog_` (e.g. `hej_microblog_location_ui`, `hej_microblog_get_attachment_gps()`), without aliases; the table of old and new names is in CHANGELOG.md. Data, settings, URLs, blocks and REST routes are unchanged.
+* Breaking: no more updates through Git Updater. Sites on 1.0.0-beta.1 install this version once from the release ZIP.
+* Standalone plugin instead of a theme module; compiled German translations included.
+* HEJ Location: the plugin supplies the stored location of photos to HEJ Location (`hej_location_attachment_gps`); while the location panel is hidden, "Location from photo" does not write the Geodata fields.
+* Fix: the comments title of the block theme template no longer shows an empty post title.
+
 = 1.0.0-beta.1 =
 * First public release: micro posts without a title, timestamp permalinks, post format archives and feeds, a calm block editor, removal of location data from photos, output for block themes and Bricks, feeds and search engines (SEOPress, Image Socialiser, sitemaps), location from a photo, optional federation with ActivityPub, comments.
 
 == Upgrade Notice ==
+
+= 1.0.0-beta.2 =
+Hooks and functions renamed to hej_microblog_ (no aliases). Install from the ZIP if you used Git Updater. With HEJ Location, update it to 1.0.1.
 
 = 1.0.0-beta.1 =
 First public release (beta).

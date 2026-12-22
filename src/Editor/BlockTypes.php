@@ -63,10 +63,11 @@ final class BlockTypes {
 		 * Filters the block types available in the editor of micro posts.
 		 *
 		 * @since 0.2.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string[] $blocks Block names. Default paragraph, image, gallery, embed, quote, audio, video.
 		 */
-		$blocks = apply_filters( 'hej_micro/allowed_blocks', self::DEFAULT );
+		$blocks = apply_filters( 'hej_microblog_allowed_blocks', self::DEFAULT );
 
 		if ( ! is_array( $blocks ) ) {
 			return self::DEFAULT;

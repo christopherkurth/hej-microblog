@@ -10,7 +10,7 @@
  * unchanged.
  *
  * - Support: not added by HEJ Microblog. The filter
- *   hej_micro/activitypub_support (default false) can add it in code.
+ *   hej_microblog_activitypub_support (default false) can add it in code.
  * - Object type: always "Note" (activitypub_post_object_type), so no name
  *   and no summary; the content template has no [ap_title]
  *   (activitypub_object_content_template).
@@ -140,10 +140,11 @@ final class ActivityPub {
 		 * to federate micro posts regardless of that selection.
 		 *
 		 * @since 0.6.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool $support Default false.
 		 */
-		if ( self::is_active() && true === apply_filters( 'hej_micro/activitypub_support', false ) ) {
+		if ( self::is_active() && true === apply_filters( 'hej_microblog_activitypub_support', false ) ) {
 			add_post_type_support( PostType::NAME, 'activitypub' );
 		}
 	}
@@ -329,11 +330,12 @@ final class ActivityPub {
 		 * Filters the ActivityStreams Place of a micro post (only public locations).
 		 *
 		 * @since 0.6.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param array<string, mixed>|null $place Place with type, latitude, longitude and name; null for none.
 		 * @param WP_Post                   $post  Micro post.
 		 */
-		return apply_filters( 'hej_micro/activitypub_location', $micro_place, $post );
+		return apply_filters( 'hej_microblog_activitypub_location', $micro_place, $post );
 	}
 
 	/**

@@ -60,10 +60,11 @@ final class AltText {
 		 * syntax that PHP (PCRE) and JavaScript understand alike.
 		 *
 		 * @since 0.6.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string[] $patterns Regular expressions without delimiters.
 		 */
-		$patterns = apply_filters( 'hej_micro/alt_filename_patterns', self::PATTERNS );
+		$patterns = apply_filters( 'hej_microblog_alt_filename_patterns', self::PATTERNS );
 
 		return is_array( $patterns ) ? array_values( array_filter( $patterns, 'is_string' ) ) : self::PATTERNS;
 	}

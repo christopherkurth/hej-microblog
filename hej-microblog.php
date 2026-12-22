@@ -3,7 +3,7 @@
  * Plugin Name:       HEJ Microblog
  * Plugin URI:        https://github.com/christopherkurth/hej-microblog
  * Description:       Microblog posts without titles: a post type with timestamp permalinks, post format archives and feeds.
- * Version:           1.0.0-beta.1
+ * Version:           1.0.0-beta.2
  * Requires at least: 6.7
  * Requires PHP:      8.3
  * Author:            Christopher Kurth
@@ -25,7 +25,7 @@ declare(strict_types=1);
 // Refuse direct requests to this file; it only makes sense inside WordPress.
 defined( 'ABSPATH' ) || exit;
 
-define( 'HEJ_MICROBLOG_VERSION', '1.0.0-beta.1' );
+define( 'HEJ_MICROBLOG_VERSION', '1.0.0-beta.2' );
 define( 'HEJ_MICROBLOG_FILE', __FILE__ );
 define( 'HEJ_MICROBLOG_DIR', __DIR__ );
 

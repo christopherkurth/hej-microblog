@@ -40,6 +40,7 @@ use HejChris\Microblog\Fediverse\Attachments;
 use HejChris\Microblog\Fediverse\FederationGate;
 use HejChris\Microblog\Feed\FeedContent;
 use HejChris\Microblog\Location\GeoMeta;
+use HejChris\Microblog\Location\HejLocation;
 use HejChris\Microblog\Feed\MainFeed;
 use HejChris\Microblog\Media\AttachmentGps;
 use HejChris\Microblog\Media\AttachmentMeta;
@@ -80,7 +81,7 @@ final class Plugin {
 	 * @since 0.5.0 Added feeds, robots, SEOPress, Image Socialiser, sitemaps and their settings.
 	 * @since 0.6.0 Added the Geodata fields, the location REST API, ActivityPub, attachments, the federation gate and their settings.
 	 * @since 1.0.0-beta.1 Added the Git Updater integration.
-	 * @since 1.0.0-beta.2 Removed the Git Updater integration and Assets::register().
+	 * @since 1.0.0-beta.2 Removed the Git Updater integration and Assets::register(); added HejLocation.
 	 *
 	 * @return void
 	 */
@@ -120,6 +121,7 @@ final class Plugin {
 		Sitemaps::register();
 		GeoMeta::register();
 		LocationController::register();
+		HejLocation::register();
 		ActivityPub::register();
 		Attachments::register();
 		FederationGate::register();

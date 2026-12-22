@@ -119,10 +119,11 @@ final class PostType {
 		 * this plugin adds it) and to the format archives.
 		 *
 		 * @since 0.1.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string[] $formats Format slugs without "standard".
 		 */
-		$formats = apply_filters( 'hej_micro/post_formats', $core );
+		$formats = apply_filters( 'hej_microblog_post_formats', $core );
 
 		if ( ! is_array( $formats ) ) {
 			return $core;
@@ -174,10 +175,11 @@ final class PostType {
 		 * Only applies if the theme does not declare post format support itself.
 		 *
 		 * @since 0.1.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool $restrict Default true: regular posts get no format selection.
 		 */
-		if ( apply_filters( 'hej_micro/restrict_post_formats_to_micro', true ) ) {
+		if ( apply_filters( 'hej_microblog_restrict_post_formats_to_micro', true ) ) {
 			remove_post_type_support( 'post', 'post-formats' );
 		}
 	}

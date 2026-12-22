@@ -295,14 +295,15 @@ final class AttachmentGps {
 			/**
 			 * Fires once the location data of an image was removed from all its files.
 			 *
-			 * The stored data stays available via hej_micro_get_attachment_gps().
+			 * The stored data stays available via hej_microblog_get_attachment_gps().
 			 *
 			 * @since 0.3.0
+			 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 			 *
 			 * @param int                  $attachment_id Attachment ID.
 			 * @param array<string, mixed> $location      Stored location data (private, never output it unasked).
 			 */
-			do_action( 'hej_micro/gps_removed', $attachment_id, AttachmentMeta::get_location( $attachment_id ) );
+			do_action( 'hej_microblog_gps_removed', $attachment_id, AttachmentMeta::get_location( $attachment_id ) );
 		}
 
 		return array(

@@ -2,7 +2,7 @@
 /**
  * Section "Display" on Settings → Microblog.
  *
- * Hooks into hej_micro/settings/sections of the settings page.
+ * Hooks into hej_microblog_settings_sections of the settings page.
  *
  * @package hej-microblog
  * @since   0.2.0
@@ -56,7 +56,7 @@ final class DisplaySettings {
 	 * @return void
 	 */
 	public static function register(): void {
-		add_action( 'hej_micro/settings/sections', array( self::class, 'add_section' ), 10, 2 );
+		add_action( 'hej_microblog_settings_sections', array( self::class, 'add_section' ), 10, 2 );
 	}
 
 	/**

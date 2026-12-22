@@ -33,6 +33,6 @@ add_filter( 'bricks/dynamic_data/render_tag', array( DynamicTags::class, 'render
 add_filter( 'bricks/dynamic_data/render_content', array( DynamicTags::class, 'render_content' ), 20, 3 );
 add_filter( 'bricks/frontend/render_data', array( DynamicTags::class, 'render_content' ), 20, 2 );
 
-add_filter( 'hej_micro/details_context', array( Integration::class, 'details_context' ), 10, 2 );
+add_filter( 'hej_microblog_details_context', array( Integration::class, 'details_context' ), 10, 2 );
 
 add_filter( 'bricks/element/set_root_attributes', array( FormatAttributes::class, 'filter_root_attributes' ), 10, 2 );

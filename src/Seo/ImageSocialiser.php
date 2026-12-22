@@ -28,7 +28,7 @@
  *   from the remembered one) is never changed. Both run before
  *   wp_after_insert_post, where Image Socialiser may render synchronously;
  *   its queue on save_post 20 already sees the new title. Filter
- *   hej_micro/image_socialiser_sync_title, WP-CLI
+ *   hej_microblog_image_socialiser_sync_title, WP-CLI
  *   "wp hej-micro image-socialiser sync-titles" for existing posts.
  * - image_socialiser_binding_text: stays as a fallback for an empty field
  *   (posts not synced yet, sync switched off); then only the rendered text
@@ -223,10 +223,11 @@ final class ImageSocialiser {
 		 * Filters whether Image Socialiser provides social images of micro posts.
 		 *
 		 * @since 0.5.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool $available Active, enabled for micro posts and connected to SEOPress.
 		 */
-		return (bool) apply_filters( 'hej_micro/image_socialiser_available', $available );
+		return (bool) apply_filters( 'hej_microblog_image_socialiser_available', $available );
 	}
 
 	/**
@@ -296,11 +297,12 @@ final class ImageSocialiser {
 		 * Filters whether the fallback title is written to the card title field of Image Socialiser.
 		 *
 		 * @since 0.5.0
+		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $sync Default: Image Socialiser is active and micro posts are enabled there.
 		 * @param WP_Post $post Micro post.
 		 */
-		return (bool) apply_filters( 'hej_micro/image_socialiser_sync_title', self::enabled_for_micro(), $post );
+		return (bool) apply_filters( 'hej_microblog_image_socialiser_sync_title', self::enabled_for_micro(), $post );
 	}
 
 	/**
