@@ -5,3 +5,5 @@
 .phpcs-cache
 /dist/
 /CLAUDE.local.md
+/.cache/
+/tests/output/

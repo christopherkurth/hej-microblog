@@ -25,4 +25,5 @@ phpcs.xml.dist
 phpstan.neon.dist
 /bin
 /tests
+/.cache
 *.zip
