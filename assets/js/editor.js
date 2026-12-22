@@ -11,8 +11,9 @@
  * - adds the sidebar panel "Microblog" (camera data, indexing) with the
  *   extension slot window.hejMicro.editor.SidebarFill,
  * - adds the format bar above the editor canvas,
- * - shows the location data status of the images (sidebar and check
- *   before publishing) with "Remove location data again",
+ * - shows the location data status of the images and videos (sidebar and
+ *   check before publishing) with "Remove location data again", and a quiet
+ *   note for videos in formats the plugin cannot check,
  * - "Location from photo" and the location of the post (Geodata fields),
  * - notices for the Fediverse (federation held back, number of images), only
  *   if ActivityPub federates micro posts (config.activitypub)
@@ -633,7 +634,7 @@
 	}
 
 	/*
-	 * 6) Images: location data status with "Remove location data again",
+	 * 6) Images and videos: location data status with "Remove location data again",
 	 *    "Location from photo" with the location of the post, Fediverse
 	 *    notices (held back federation, number of attachments) and
 	 *    alternative texts. In the sidebar "Microblog" (through the
@@ -681,7 +682,8 @@
 
 			if (
 				( 'core/image' === block.name ||
-					'core/cover' === block.name ) &&
+					( 'core/cover' === block.name &&
+						'video' !== attrs.backgroundType ) ) &&
 				attrs.id
 			) {
 				list.push( { id: Number( attrs.id ), alt: attrs.alt || '' } );
@@ -717,18 +719,57 @@
 		return list;
 	}
 
+	/**
+	 * Collects the IDs of the videos of the blocks (video blocks, media &
+	 * text and cover blocks with a video).
+	 *
+	 * @param {Array} blocks Blocks.
+	 * @param {Array} list   Collected IDs.
+	 * @return {Array} The list.
+	 */
+	function collectVideos( blocks, list ) {
+		( blocks || [] ).forEach( function ( block ) {
+			const attrs = block.attributes || {};
+
+			if ( 'core/video' === block.name && attrs.id ) {
+				list.push( Number( attrs.id ) );
+			}
+			if (
+				'core/media-text' === block.name &&
+				attrs.mediaId &&
+				'video' === attrs.mediaType
+			) {
+				list.push( Number( attrs.mediaId ) );
+			}
+			if (
+				'core/cover' === block.name &&
+				attrs.id &&
+				'video' === attrs.backgroundType
+			) {
+				list.push( Number( attrs.id ) );
+			}
+			collectVideos( block.innerBlocks, list );
+		} );
+
+		return list;
+	}
+
 	function useImages() {
 		const state = useSelect( function ( selectStore ) {
 			const editor = selectStore( 'core/editor' );
-			const images = collectImages(
-				selectStore( 'core/block-editor' ).getBlocks(),
-				[]
-			).filter( function ( image ) {
-				return image.id > 0;
+			const blocks = selectStore( 'core/block-editor' ).getBlocks();
+			const images = collectImages( blocks, [] ).filter(
+				function ( image ) {
+					return image.id > 0;
+				}
+			);
+			const videos = collectVideos( blocks, [] ).filter( function ( id ) {
+				return id > 0;
 			} );
 
 			return {
 				images: JSON.stringify( images ),
+				videos: videos.join( ',' ),
 				featured:
 					Number(
 						editor.getEditedPostAttribute( 'featured_media' )
@@ -758,7 +799,21 @@
 			},
 			[ images, state.featured ]
 		);
-		const idList = ids.join( ',' );
+		const videoIds = useMemo(
+			function () {
+				return state.videos
+					? state.videos.split( ',' ).map( Number )
+					: [];
+			},
+			[ state.videos ]
+		);
+		// Images and videos are checked; only images count as Fediverse attachments (ids).
+		const idList = ids
+			.concat( videoIds )
+			.filter( function ( id, index, all ) {
+				return all.indexOf( id ) === index;
+			} )
+			.join( ',' );
 		const [ items, setItems ] = useState( [] );
 		const [ loading, setLoading ] = useState( false );
 		const [ version, setVersion ] = useState( 0 );
@@ -839,6 +894,10 @@
 			items,
 			gpsItems: items.filter( function ( item ) {
 				return item.supported;
+			} ),
+			// Videos in formats the plugin cannot check (WebM, Ogg …).
+			uncheckedVideos: items.filter( function ( item ) {
+				return ! item.supported && videoIds.indexOf( item.id ) >= 0;
 			} ),
 			loading,
 			strip,
@@ -957,8 +1016,37 @@
 			Notice,
 			{ status: 'warning', isDismissible: false },
 			__(
-				'This micro post is not federated until the location data is removed from all images. Remove it and save again.',
+				'This micro post is not federated until the location data is removed from all images and videos. Remove it and save again.',
 				'hej-microblog'
+			)
+		);
+	}
+
+	/**
+	 * Quiet note about videos whose format the plugin cannot check, or null.
+	 *
+	 * @param {Array} videos REST items of these videos.
+	 * @return {Object|null} Element.
+	 */
+	function uncheckedVideosNote( videos ) {
+		if ( ! videos.length ) {
+			return null;
+		}
+
+		return el(
+			'p',
+			{ className: 'hej-micro-gps-panel__note' },
+			sprintf(
+				/* translators: %s: comma-separated file names */
+				__(
+					'HEJ Microblog cannot check videos in this format for location data: %s',
+					'hej-microblog'
+				),
+				videos
+					.map( function ( item ) {
+						return item.filename;
+					} )
+					.join( ', ' )
 			)
 		);
 	}
@@ -1224,7 +1312,7 @@
 				: null,
 			candidates.length > 1
 				? el( SelectControl, {
-						label: __( 'Photo', 'hej-microblog' ),
+						label: __( 'Photo or video', 'hej-microblog' ),
 						value: String( selected.id ),
 						options: candidates.map( function ( item ) {
 							return {
@@ -1256,7 +1344,10 @@
 							__next40pxDefaultSize: true,
 							onClick: takeLocation,
 						},
-						__( 'Use location from photo', 'hej-microblog' )
+						__(
+							'Use location from photo or video',
+							'hej-microblog'
+						)
 					)
 				: null,
 			hasLocation
@@ -1296,7 +1387,11 @@
 	function GpsSection( { data } ) {
 		const items = data.gpsItems;
 
-		if ( ! items.length && ! data.loading ) {
+		if (
+			! items.length &&
+			! data.uncheckedVideos.length &&
+			! data.loading
+		) {
 			return null;
 		}
 
@@ -1308,7 +1403,7 @@
 			el(
 				'h3',
 				{ className: 'hej-micro-gps-panel__title' },
-				__( 'Location data in images', 'hej-microblog' )
+				__( 'Location data in images and videos', 'hej-microblog' )
 			),
 			failed.length
 				? el(
@@ -1326,6 +1421,7 @@
 				: null,
 			failed.length && holdsFederation() ? holdNotice() : null,
 			el( ImageList, { items, strip: data.strip } ),
+			uncheckedVideosNote( data.uncheckedVideos ),
 			data.loading ? el( Spinner ) : null
 		);
 	}
@@ -1373,7 +1469,7 @@
 	function GpsPrePublish( { data } ) {
 		const items = data.gpsItems;
 
-		if ( ! items.length ) {
+		if ( ! items.length && ! data.uncheckedVideos.length ) {
 			return null;
 		}
 
@@ -1391,11 +1487,11 @@
 				{ status: 'error', isDismissible: false },
 				federates()
 					? __(
-							'Location data could not be removed from some images. ActivityPub can federate the post right after publishing: other servers would receive the location.',
+							'Location data could not be removed from some images or videos. ActivityPub can federate the post right after publishing: other servers would receive the location.',
 							'hej-microblog'
 						)
 					: __(
-							'Location data could not be removed from some images. Anyone who downloads the published images can read the location.',
+							'Location data could not be removed from some images or videos. Anyone who downloads the published files can read the location.',
 							'hej-microblog'
 						)
 			);
@@ -1404,29 +1500,38 @@
 				'p',
 				null,
 				__(
-					'Some images were not checked yet. Their location data is removed when the post is published.',
+					'Some images or videos were not checked yet. Their location data is removed when the post is published.',
+					'hej-microblog'
+				)
+			);
+		} else if ( items.length ) {
+			message = el(
+				'p',
+				null,
+				__(
+					'The images and videos contain no location data.',
 					'hej-microblog'
 				)
 			);
 		} else {
-			message = el(
-				'p',
-				null,
-				__( 'The images contain no location data.', 'hej-microblog' )
-			);
+			message = null;
 		}
 
 		return el(
 			PluginPrePublishPanel,
 			{
-				title: __( 'Location data in images', 'hej-microblog' ),
+				title: __(
+					'Location data in images and videos',
+					'hej-microblog'
+				),
 				initialOpen: failed.length > 0,
 				className: 'hej-micro-gps-prepublish',
 			},
 			message,
 			failed.length || unchecked.length
 				? el( ImageList, { items, strip: data.strip } )
-				: null
+				: null,
+			uncheckedVideosNote( data.uncheckedVideos )
 		);
 	}
 

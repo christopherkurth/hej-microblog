@@ -51,6 +51,10 @@
 		{
 			"step": "wp-cli",
 			"command": "wp --user=admin --require=/tests/log-bootstrap.php --require=/tests/fse-bootstrap.php --exec='define( \"HEJ_MICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJ_MICROBLOG_TEST_LOG\", \"/output/core.log\" ); define( \"HEJ_MICROBLOG_TEST_ACTIVITYPUB\", \"off\" );' eval-file /tests/render-test.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --require=/tests/log-bootstrap.php --exec='define( \"HEJ_MICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJ_MICROBLOG_TEST_LOG\", \"/output/core-media.log\" );' eval-file /tests/media-test.php"
 		}
 	]
 }

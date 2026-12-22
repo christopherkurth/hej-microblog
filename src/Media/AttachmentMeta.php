@@ -123,7 +123,7 @@ final class AttachmentMeta {
 			self::GPS,
 			$common + array(
 				'type'        => 'object',
-				'description' => __( 'Location data of the image, read before it was removed from the files. Private.', 'hej-microblog' ),
+				'description' => __( 'Location data of the image or video, read before it was removed from the files. Private.', 'hej-microblog' ),
 			)
 		);
 		register_post_meta(
@@ -312,6 +312,7 @@ final class AttachmentMeta {
 	 * Message of a reason code.
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 Reasons of videos and motion photos.
 	 *
 	 * @param string $reason Reason code.
 	 * @return string '' for no reason.
@@ -319,7 +320,7 @@ final class AttachmentMeta {
 	public static function reason_message( string $reason ): string {
 		return match ( $reason ) {
 			''                   => '',
-			'unreadable'         => __( 'A file of the image could not be read.', 'hej-microblog' ),
+			'unreadable'         => __( 'A file of the image or video could not be read.', 'hej-microblog' ),
 			'unsupported_format' => __( 'The file format is not supported.', 'hej-microblog' ),
 			'parse_error'        => __( 'The metadata of a file could not be read completely.', 'hej-microblog' ),
 			'extended_xmp'       => __( 'A file contains location data in extended XMP metadata, which cannot be removed without rewriting the file.', 'hej-microblog' ),
@@ -330,7 +331,12 @@ final class AttachmentMeta {
 			'validation_failed', 'length_changed' => __( 'A cleaned file failed the structure check, so the original was kept.', 'hej-microblog' ),
 			'camera_changed'     => __( 'Cleaning would have changed the camera data, so the original was kept.', 'hej-microblog' ),
 			'still_present'      => __( 'A file still contains location data after cleaning.', 'hej-microblog' ),
-			'missing_files'      => __( 'The image has no files.', 'hej-microblog' ),
+			'missing_files'      => __( 'The image or video has no files.', 'hej-microblog' ),
+			'location_track'     => __( 'The video records the location continuously in a metadata track (e.g. GPS of an action camera or drone). The plugin cannot remove it, so the original was kept.', 'hej-microblog' ),
+			'unknown_track'      => __( 'The video contains a metadata track of an unknown kind, which the plugin cannot check for location data.', 'hej-microblog' ),
+			'video_unreadable'   => __( 'The photo contains a video (motion photo) that could not be read.', 'hej-microblog' ),
+			'limit_exceeded'     => __( 'The metadata of a file are too large or too deeply nested to be checked safely.', 'hej-microblog' ),
+			'xmp_encoding'       => __( 'A file contains XMP metadata in an encoding whose location data cannot be removed without changing its length.', 'hej-microblog' ),
 			default              => __( 'Unknown error.', 'hej-microblog' ),
 		};
 	}

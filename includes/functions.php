@@ -77,7 +77,7 @@ function hej_microblog_show_exif( $post = null ): bool {
 }
 
 /**
- * Returns the stored location data of an image (for location integrations).
+ * Returns the stored location data of an image or video (for location integrations).
  *
  * The data is read from the uploaded file before the plugin removes it from
  * all files, and is stored privately (meta _hej_micro_gps, not in the REST
@@ -86,20 +86,21 @@ function hej_microblog_show_exif( $post = null ): bool {
  * Keys (each optional): latitude, longitude (decimal degrees), altitude
  * (meters), direction (degrees), direction_ref ("T" true north, "M"
  * magnetic), timestamp (GPS time, ISO 8601 UTC), place (city, region,
- * country, country_code, sublocation), sources (exif, xmp, iptc), read_at.
- * Filterable with hej_microblog_attachment_gps.
+ * country, country_code, sublocation), sources (exif, xmp, iptc, quicktime),
+ * read_at. Filterable with hej_microblog_attachment_gps.
  *
  * @since 0.3.0
  * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+ * @since 1.0.0-rc.1 Also videos (source quicktime).
  *
  * @param int $attachment_id Attachment ID.
- * @return array<string, mixed>|null Null if the image has no stored location data.
+ * @return array<string, mixed>|null Null if the attachment has no stored location data.
  */
 function hej_microblog_get_attachment_gps( int $attachment_id ): ?array {
 	$location = \HejChris\Microblog\Media\AttachmentMeta::get_location( $attachment_id );
 
 	/**
-	 * Filters the stored location data of an image.
+	 * Filters the stored location data of an image or video.
 	 *
 	 * @since 0.3.0
 	 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
@@ -113,7 +114,7 @@ function hej_microblog_get_attachment_gps( int $attachment_id ): ?array {
 }
 
 /**
- * Returns the status of the location data removal of an image.
+ * Returns the status of the location data removal of an image or video.
  *
  * @since 0.3.0
  * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
@@ -271,8 +272,8 @@ function hej_microblog_get_comments_label( $post = null ): string {
 /**
  * Whether the federation (ActivityPub) of a micro post is held back.
  *
- * True while ActivityPub federates micro posts, an image of the published
- * post still has location data or was not checked, and the option
+ * True while ActivityPub federates micro posts, an image or video of the
+ * published post still has location data or was not checked, and the option
  * hej_micro_hold_federation_on_gps_failure is on. Always false without
  * ActivityPub. Filterable with hej_microblog_hold_federation.
  *

@@ -207,18 +207,24 @@ $site_locale = determine_locale();
 switch_to_locale( 'en_US' );
 
 /*
- * Invented places and coordinates, drawn anew on every run.
+ * Invented places and coordinates, drawn from the seed of run.sh (/output/seed,
+ * HEJ_TESTS_SEED), so a failed run can be repeated.
  */
+$hmr_seed   = is_readable( '/output/seed' ) ? (int) trim( (string) file_get_contents( '/output/seed' ) ) : 0;
+$hmr_seed   = $hmr_seed > 0 ? $hmr_seed : random_int( 1, 2147483647 );
+$hmr_random = new \Random\Randomizer( new \Random\Engine\Mt19937( $hmr_seed ) );
+$hmr_int    = static fn( int $min, int $max ): int => $hmr_random->getInt( $min, $max );
+WP_CLI::log( sprintf( 'Render tests – seed %d', $hmr_seed ) );
 $hmr_place = 'Example Town';
 // Two or three decimals, the last one not 0: stored and output values stay comparable as strings.
-$hmr_lat         = sprintf( '%d.%d%d', random_int( 1, 60 ), random_int( 0, 9 ), random_int( 1, 9 ) );
-$hmr_lng         = sprintf( '%d.%02d%d', random_int( 1, 170 ), random_int( 0, 99 ), random_int( 1, 9 ) );
+$hmr_lat         = sprintf( '%d.%d%d', $hmr_int( 1, 60 ), $hmr_int( 0, 9 ), $hmr_int( 1, 9 ) );
+$hmr_lng         = sprintf( '%d.%02d%d', $hmr_int( 1, 170 ), $hmr_int( 0, 99 ), $hmr_int( 1, 9 ) );
 $hmr_coordinates = sprintf( '%.4F, %.4F', (float) $hmr_lat, (float) $hmr_lng );
 // Location read from a photo: seven decimals, stored with six (the seventh rounds down).
-$hmr_gps_lat     = sprintf( '%d.%05d%d', random_int( 10, 59 ), random_int( 0, 99999 ), random_int( 1, 9 ) );
-$hmr_gps_lng     = sprintf( '%d.%05d%d', random_int( 10, 170 ), random_int( 0, 99999 ), random_int( 1, 9 ) );
-$hmr_gps_raw_lat = $hmr_gps_lat . random_int( 1, 4 );
-$hmr_gps_raw_lng = $hmr_gps_lng . random_int( 1, 4 );
+$hmr_gps_lat     = sprintf( '%d.%05d%d', $hmr_int( 10, 59 ), $hmr_int( 0, 99999 ), $hmr_int( 1, 9 ) );
+$hmr_gps_lng     = sprintf( '%d.%05d%d', $hmr_int( 10, 170 ), $hmr_int( 0, 99999 ), $hmr_int( 1, 9 ) );
+$hmr_gps_raw_lat = $hmr_gps_lat . $hmr_int( 1, 4 );
+$hmr_gps_raw_lng = $hmr_gps_lng . $hmr_int( 1, 4 );
 // Two decimals, as a truncated or rounded leak would show them.
 $hmr_short       = static fn( string $value ): string => substr( $value, 0, (int) strpos( $value, '.' ) + 3 );
 $hmr_gps_place   = array( 'city' => 'Example Town', 'region' => 'Example Region', 'country' => 'Exampleland', 'country_code' => 'ZZ' );

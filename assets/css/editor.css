@@ -218,6 +218,13 @@
 	font-size: 12px;
 }
 
+.hej-micro-gps-panel__note {
+	margin: 0;
+	overflow-wrap: anywhere;
+	color: var(--wp-components-color-gray-700, #757575);
+	font-size: 12px;
+}
+
 .hej-micro-gps__action {
 	display: flex;
 	flex-direction: column;

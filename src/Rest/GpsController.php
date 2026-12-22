@@ -1,12 +1,13 @@
 <?php
 /**
- * REST endpoints for the location data status of images.
+ * REST endpoints for the location data status of images and videos.
  *
- * - GET  hej-micro/v1/images?ids=1,2,3   status of several images
- * - GET  hej-micro/v1/images/<id>        status of one image
+ * - GET  hej-micro/v1/images?ids=1,2,3   status of several attachments
+ * - GET  hej-micro/v1/images/<id>        status of one attachment
  * - POST hej-micro/v1/images/<id>/strip  remove the location data again
  *
- * Every image needs edit_post for the attachment. Cookie authentication
+ * The route keeps its name "images"; since 1.0.0-rc.1 it serves videos as
+ * well. Every attachment needs edit_post. Cookie authentication
  * needs the REST nonce (X-WP-Nonce, sent by wp.apiFetch). Responses never
  * contain coordinates. Since 0.6.0 they contain the stored place name
  * (place_label) for the selection "Location from photo": only editors of
@@ -15,6 +16,7 @@
  * @package hej-microblog
  * @since   0.3.0
  * @since   0.6.0 Responses contain the title, the place name and whether the image has coordinates.
+ * @since   1.0.0-rc.1 Also videos.
  */
 
 declare(strict_types=1);
@@ -173,7 +175,7 @@ final class GpsController {
 		}
 
 		if ( ! current_user_can( 'edit_post', $id ) ) {
-			return new WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to edit this image.', 'hej-microblog' ), array( 'status' => rest_authorization_required_code() ) );
+			return new WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to edit this attachment.', 'hej-microblog' ), array( 'status' => rest_authorization_required_code() ) );
 		}
 
 		return true;

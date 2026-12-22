@@ -68,7 +68,7 @@ final class SystemStatus {
 				'label'    => __( 'Location data cleaner', 'hej-microblog' ),
 				'ok'       => class_exists( FileProcessor::class ),
 				'required' => true,
-				'message'  => __( 'Built into the plugin, without an external library. Removes GPS data and place names from JPEG, HEIC/HEIF, AVIF, WebP and PNG without re-encoding the image.', 'hej-microblog' ),
+				'message'  => __( 'Built into the plugin, without an external library. Removes GPS data and place names from JPEG, HEIC/HEIF, AVIF, WebP and PNG, from MP4, MOV, M4V and 3GP videos and from motion photos, without re-encoding.', 'hej-microblog' ),
 			),
 			'uploads' => array(
 				'label'    => __( 'Uploads folder writable', 'hej-microblog' ),
@@ -76,7 +76,7 @@ final class SystemStatus {
 				'required' => true,
 				'message'  => $writable
 					? __( 'Cleaned files can replace the originals.', 'hej-microblog' )
-					: __( 'Location data cannot be removed: cleaned files cannot be written. Images keep their GPS data.', 'hej-microblog' ),
+					: __( 'Location data cannot be removed: cleaned files cannot be written. Images and videos keep their location data.', 'hej-microblog' ),
 			),
 			'exif'    => array(
 				'label'    => __( 'PHP extension exif', 'hej-microblog' ),
@@ -149,7 +149,7 @@ final class SystemStatus {
 	 * @return void
 	 */
 	public static function render_section(): void {
-		echo '<p>' . esc_html__( 'What the removal of location data from images of micro posts needs on this server.', 'hej-microblog' ) . '</p>';
+		echo '<p>' . esc_html__( 'What the removal of location data from images and videos of micro posts needs on this server.', 'hej-microblog' ) . '</p>';
 		echo '<ul class="hej-micro-status">';
 
 		foreach ( self::checks() as $check ) {
@@ -210,7 +210,7 @@ final class SystemStatus {
 
 		printf(
 			'<div class="notice notice-error"><p><strong>%1$s</strong> %2$s <a href="%3$s">%4$s</a></p></div>',
-			esc_html__( 'HEJ Microblog cannot remove location data from images.', 'hej-microblog' ),
+			esc_html__( 'HEJ Microblog cannot remove location data from images and videos.', 'hej-microblog' ),
 			esc_html(
 				sprintf(
 					/* translators: %s: list of missing requirements */
