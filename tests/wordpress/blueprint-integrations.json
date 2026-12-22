@@ -1,0 +1,76 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "HEJ Microblog render tests: integrations",
+		"description": "Throwaway site for tests/wordpress/run.sh: HEJ Microblog with SEOPress and ActivityPub from WordPress.org, German, Twenty Twenty-Five. Mounts: dist/hej-microblog -> /wordpress/wp-content/plugins/hej-microblog, tests/wordpress -> /tests, tests/output/wordpress -> /output.",
+		"author": "hej-microblog"
+	},
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "latest"
+	},
+	"steps": [
+		{
+			"step": "mkdir",
+			"path": "/wordpress/wp-content/mu-plugins"
+		},
+		{
+			"step": "cp",
+			"fromPath": "/tests/guard.php",
+			"toPath": "/wordpress/wp-content/mu-plugins/hej-microblog-tests-guard.php"
+		},
+		{
+			"step": "setSiteLanguage",
+			"language": "de_DE"
+		},
+		{
+			"step": "installTheme",
+			"themeData": {
+				"resource": "wordpress.org/themes",
+				"slug": "twentytwentyfive"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "setSiteOptions",
+			"options": {
+				"permalink_structure": "/%postname%/",
+				"blog_public": "1"
+			}
+		},
+		{
+			"step": "activatePlugin",
+			"pluginPath": "hej-microblog/hej-microblog.php"
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "wordpress.org/plugins",
+				"slug": "wp-seopress"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "wordpress.org/plugins",
+				"slug": "activitypub"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp eval 'flush_rewrite_rules( false );'"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --require=/tests/log-bootstrap.php --require=/tests/fse-bootstrap.php --exec='define( \"HEJ_MICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJ_MICROBLOG_TEST_LOG\", \"/output/integrations.log\" );' eval-file /tests/render-test.php"
+		}
+	]
+}
