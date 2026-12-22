@@ -38,48 +38,85 @@ Optional, each detected at runtime (without it the part is simply not active):
 - [SEOPress](https://www.seopress.org/): indexing, titles, meta description, social images and sitemaps of micro posts (tested with 10.4). Without SEOPress the plugin uses the core robots tag and sitemaps.
 - [ActivityPub](https://wordpress.org/plugins/activitypub/): federation of micro posts (tested with 9.5), see "Fediverse".
 - [Image Socialiser](https://github.com/krafit/image-socialiser): generated social images (tested with 1.0.0-beta.3, with SEOPress as its SEO adapter).
-- [Git Updater](https://git-updater.com/): updates from GitHub, see "Updates".
 
 ## Installation
 
-1. Download the ZIP `hej-microblog-<version>.zip` of a release (betas are marked as pre-release).
-2. Go to **Plugins → Add New → Upload Plugin** and install the ZIP.
-3. Activate the plugin (on multisite on the sites that use it, or for the network).
-4. Check **Settings → Microblog** and **Settings → Permalinks** (field "Microblog base").
+- **GitHub:** download `hej-microblog-<version>.zip` from the [releases](https://github.com/christopherkurth/hej-microblog/releases) (betas and release candidates are marked as pre-release) and upload it under **Plugins → Add New → Upload Plugin**. The ZIP contains the compiled translations.
+- **WordPress.org:** coming soon.
+
+Then:
+
+1. Activate the plugin (on multisite on the sites that use it, or for the network).
+2. Check **Settings → Microblog** and **Settings → Permalinks** (field "Microblog base").
 
 ## Updates
 
-Updates are delivered through [Git Updater](https://git-updater.com/). The plugin header contains:
+Install a newer release ZIP the same way (WordPress offers to replace the installed version). Once the plugin is on WordPress.org, updates come from there like for any other plugin.
 
-```
-Update URI:        https://github.com/christopherkurth/hej-microblog
-GitHub Plugin URI: https://github.com/christopherkurth/hej-microblog
-Primary Branch:    main
-Release Asset:     true
-```
-
-Git Updater installs the release asset `hej-microblog-<version>.zip` (tag `<version>`, without `v`), which contains the compiled translations. `Update URI` prevents WordPress from replacing the plugin with a different plugin of the same slug from wordpress.org; the plugin also registers itself in the Git Updater filter `gu_override_dot_org`.
-
-**Betas and release candidates.** Versions with a suffix (`1.0.0-beta.1`, `1.0.0-rc.1`) are pre-releases: the GitHub release is marked as pre-release. Git Updater ignores release assets of such tags unless its filter `gu_dev_release_asset` is on for the plugin. HEJ Microblog turns it on for itself while the **installed** version is a pre-release:
-
-- installed beta or RC: updates to the next beta, RC or stable release, whichever is higher (`1.0.0-beta.1` < `1.0.0-beta.2` < `1.0.0-rc.1` < `1.0.0`),
-- installed stable release: only stable releases.
-
-To stay on stable releases while a beta is installed, return `false` from the filter `hej_micro/prerelease_updates`; to receive pre-releases on a stable install, return `true`:
-
-```php
-add_filter( 'hej_micro/prerelease_updates', '__return_true' );
-```
-
-While only pre-releases exist, a site with `hej_micro/prerelease_updates` returning `false` gets no working update from Git Updater (it finds no stable release asset). Install the first beta manually from the release ZIP (see "Installation").
+Versions with a suffix (`1.0.0-beta.2`, `1.0.0-rc.1`) are pre-releases and only published on GitHub; versions without a suffix are normal releases.
 
 ## Translations
 
-English is the source language. A German translation (informal) is included. The plugin loads its translations, also those of its scripts, from its own `languages/` folder.
+English is the source language. A German translation (informal) is included. The plugin loads its translations, also those of its scripts, from its own `languages/` folder; a language pack in `wp-content/languages/plugins/` takes precedence.
 
 ## Development
 
-Development happens in a private repository; issues and pull requests are welcome as suggestions and are ported manually.
+Issues and pull requests are welcome on [GitHub](https://github.com/christopherkurth/hej-microblog).
+
+```sh
+composer install    # dev tools only, the plugin has no runtime dependencies
+composer lint       # PHPCS: WordPress Coding Standards + PHPCompatibility (PHP 8.3+)
+composer lint:fix   # fix what PHPCS can fix
+composer analyse    # PHPStan, level 6 (stubs for WP-CLI, Bricks, ActivityPub, Image Socialiser in tests/phpstan/)
+
+npm ci              # Node version in .nvmrc; dev tools only
+npm run lint:js     # ESLint (WordPress rules) for assets/js/
+npm run lint:css    # Stylelint for assets/css/
+```
+
+The scripts in `assets/js/` are plain JavaScript with the WordPress globals and ship as they are: there is no build step.
+
+Translations (WP-CLI):
+
+```sh
+wp i18n make-pot . languages/hej-microblog.pot --exclude=vendor,node_modules,dist,tests,bin
+wp i18n update-po languages/hej-microblog.pot languages/
+# translate languages/hej-microblog-de_DE.po
+wp i18n make-mo languages
+wp i18n make-json languages   # one JSON per script: assets/js/editor.js, blocks.js, media.js
+```
+
+The `.mo` and JSON files are committed and go into the release ZIP. WordPress finds a script's JSON by the MD5 of its path relative to the plugin folder (`assets/js/editor.js`), the same path the `.pot` references. `bin/build-release.sh` stops if a `.mo` or a script's JSON is missing or a JSON belongs to no script.
+
+Release build (the same script as in CI):
+
+```sh
+composer release                       # bin/build-release.sh → dist/hej-microblog/ and dist/hej-microblog-<version>.zip
+bin/build-release.sh --dir-only        # only dist/hej-microblog/ (for Plugin Check)
+bin/check-version.sh 1.0.0-beta.2      # header, constant, readme.txt, package.json and lock agree
+wp plugin check "$PWD/dist/hej-microblog" --slug=hej-microblog   # Plugin Check on the release files
+```
+
+`.distignore` is the one rule for what ships (also what goes to SVN `trunk/`).
+
+### Repository format
+
+This repository uses the SHA-256 object format. `actions/checkout` cannot fetch from it, so the workflows check out with plain git (`git init --object-format=sha256`, `git fetch --depth=1`, `git checkout --detach FETCH_HEAD`).
+
+### Releases
+
+Workflows: `.github/workflows/lint.yml` (`php -l` with PHP 8.3, PHPCS, PHPStan, JS and CSS lint; job `plugin-check` runs `WordPress/plugin-check-action` on the release folder) and `.github/workflows/release.yml`.
+
+1. Set the version everywhere: plugin header, `HEJ_MICROBLOG_VERSION`, `readme.txt` (`Stable tag`, changelog, upgrade notice), `package.json` and `package-lock.json`; turn `[Unreleased]` in `CHANGELOG.md` into the version section. `bin/check-version.sh <version>` checks the numbers.
+2. Merge into `main`, then push an annotated tag without `v`:
+
+   ```sh
+   git tag -a 1.0.0-beta.2 -m "HEJ Microblog 1.0.0-beta.2"
+   git push origin 1.0.0-beta.2
+   ```
+
+3. `release.yml` runs on tags `major.minor.patch[-suffix]`: SHA-256 checkout, version check (stops on any difference), `bin/build-release.sh` (files by `.distignore`, translations checked, folder `hej-microblog/` in the ZIP, stops at 10 MB) and a GitHub release with the ZIP and the `CHANGELOG.md` section as text. A version with a suffix becomes a pre-release, one without a normal release.
+4. WordPress.org: by hand through SVN (`dist/hej-microblog/` → `trunk/`, `svn cp trunk tags/<version>`). No workflow deploys to WordPress.org.
 
 ## Features
 
@@ -422,7 +459,7 @@ The URL base `micro` can be changed under **Settings → Permalinks → Microblo
 - **Feeds → Main feed:** **Include micro posts in the main feed** (option `hej_micro_in_main_feed`, off by default), see "Feeds".
 - **Fediverse** (only with the ActivityPub plugin active): status of ActivityPub and **Do not federate micro posts while location data could not be removed from an image** (option `hej_micro_hold_federation_on_gps_failure`, on by default), see "Fediverse".
 - **Search engines:** indexing per post format and of the archives, see "Search engines"; source of the social image, see "Social image and Image Socialiser".
-- **System status:** what the removal of location data needs on the server: the built-in cleaner and a writable uploads folder (required; if missing, a notice appears on the micro post screens, the media library and this page), the PHP extension exif, Imagick with HEIC support (server-side HEIC conversion) and GD, each with what it means. As a plugin the check also runs on activation (notice only, the activation never fails).
+- **System status:** what the removal of location data needs on the server: the built-in cleaner and a writable uploads folder (required; if missing, a notice appears on the micro post screens, the media library and this page), the PHP extension exif, Imagick with HEIC support (server-side HEIC conversion) and GD, each with what it means. The check also runs on activation (notice only, the activation never fails).
 - **Uninstall → Delete content:** **Also remove all content when the plugin is deleted** (off by default).
 
 ## Uninstall
@@ -496,7 +533,6 @@ Deleting the plugin removes all `hej_micro_*` options on every site. Only on sit
 | Filter `hej_micro/comments_label` | Change the label (`$label`, `$count`, `$post`) |
 | Filter `hej_micro/template_reactions` | `false` leaves the Fediverse reactions out of the single template |
 | Filter `hej_micro/archive_title` | Title of the micro post archives (`$title`, `$format`; `''` on the archive of all micro posts) |
-| Filter `hej_micro/prerelease_updates` | Whether Git Updater may install pre-releases of this plugin (`$prerelease`, default `true` while the installed version is a pre-release; `$version`), see "Updates" |
 
 Post meta `_hej_micro_show_exif`: `''` (default of the site), `show` or `hide`; `_hej_micro_robots`: `''` (default of the format), `index` or `noindex`. Both in the REST API for users who can edit the post, as the Geodata fields `geo_*` (context `edit`).
 
@@ -540,11 +576,9 @@ wp.plugins.registerPlugin( 'my-micro-addon', {
 
 The plugin itself uses the slot for the location, the list of images with their location data status and the notices on alternative text and the Fediverse. Enqueue such a script on `enqueue_block_editor_assets` with the dependency `hej-micro-editor`. `window.hejMicro.editor` also exposes `templates`, `formats` (slug, label, icon) and `insertTemplate( format )`.
 
-Asset URLs are derived from the plugin folder (below `WP_CONTENT_DIR` → `content_url()`, otherwise `WP_PLUGIN_DIR` → `WP_PLUGIN_URL`), so the plugin works the same when bundled inside a theme. Script translations are JSON files in `languages/` (`wp i18n make-json`).
+Asset URLs come from `plugins_url()`. Script translations are JSON files in `languages/` (`wp i18n make-json`, see "Development").
 
 Prefixes: functions, options and hooks `hej_micro`, post meta `_hej_micro_`, constants `HEJ_MICROBLOG_`, namespace `HejChris\Microblog` (PSR-4 in `src/`).
-
-The plugin works as a regular plugin and as a copy bundled inside a theme. If both exist, the plugin loads first and the bundled copy stays inactive (constant `HEJ_MICROBLOG_VERSION`).
 
 ## License
 

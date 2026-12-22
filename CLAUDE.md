@@ -1,0 +1,114 @@
+# HEJ Microblog
+
+WordPress plugin for micro posts: short posts without a title, built on the core post formats, with
+timestamp permalinks, post format archives and feeds, and removal of location data from their photos.
+Target: release on WordPress.org. Works per site; may be network-activated on multisite.
+
+Formerly a module of a child theme; since 1.0.0-beta.2 it is a standalone plugin and is developed only
+in this repository. There is no copy bundled inside a theme any more, no double-load guard and no
+Git Updater integration.
+
+## Architecture
+
+- Bootstrap `hej-microblog.php`: constants `HEJ_MICROBLOG_VERSION` (literal, checked by
+  `bin/check-version.sh`), `HEJ_MICROBLOG_FILE`, `HEJ_MICROBLOG_DIR`; `includes/autoload.php`
+  (PSR-4 for `HejChris\Microblog\` from `src/`, no Composer at runtime), `includes/functions.php`
+  (public `hej_micro_*()` functions), activation/deactivation (`Lifecycle`), then `Plugin::boot()`.
+- `Plugin::boot()` is the one place that wires components. Every class registers its own hooks in a
+  static `register()`; admin-only classes are booted inside `is_admin()`.
+- Data model (stable, see "Stability" in readme.md): post type `hej_micro` (`PostType::NAME`),
+  timestamp slugs locked after publishing (`PostSlug`, meta `_hej_micro_slug_locked`), post meta
+  `_hej_micro_*` (`PostMeta`), Geodata `geo_*` (`Location\GeoMeta`, registered only if nobody else
+  did), attachment meta `_hej_micro_gps*`, options `hej_micro_*` (`Options`, per site).
+- URLs: base `Options::get_slug()` (default `micro`); `Rewrite` adds `/<base>/<format>/` with feeds
+  and pagination and restores `post_type=hej_micro` after core's `_post_format_request()`.
+  `Rewrite::maybe_flush()` (init 99) regenerates the rules once whenever `<version>|<slug>` changes
+  (option `hej_micro_rewrite_state`). Keep it: updates run no activation hook.
+- Assets: `Assets::path()` / `Assets::url()` (`plugins_url()`) / `Assets::version()` (mtime).
+  `assets/js/` is plain JavaScript with the WordPress globals, no build step.
+- I18n: `I18n::load()` calls `load_plugin_textdomain()` on `after_setup_theme`; scripts get
+  `wp_set_script_translations( …, HEJ_MICROBLOG_DIR . '/languages' )`.
+- Location data of photos (`Gps\*`, `Media\AttachmentGps`): removed in place without re-encoding,
+  on `add_attachment`, `wp_generate_attachment_metadata` and `save_post_hej_micro` (priority 5,
+  before ActivityPub schedules federation). Values are stored privately in `_hej_micro_gps`, never
+  output; only "Use location from photo" (`Location\FromImage`, REST) copies them into `geo_*`.
+- Output: `Output\RenderContext` (`single`, `list`, `feed`, `federation`; syndication contexts get
+  plain markup), `Output\PostData` is the one API for blocks (`blocks/`, `Blocks\*`), Bricks
+  (`Bricks\*`, loaded from `includes/bricks.php` on `after_setup_theme` only if Bricks is active)
+  and themes. Block templates in `templates/` only for block themes.
+- Integrations, each detected at runtime and optional: SEOPress (`Seo\*`, constant
+  `SEOPRESS_VERSION`), ActivityPub (`Fediverse\*`, constant `ACTIVITYPUB_PLUGIN_VERSION`; federation
+  is chosen only in the ActivityPub settings), Image Socialiser (`Seo\ImageSocialiser`), Bricks.
+  PHPStan knows them through the stubs in `tests/phpstan/`.
+- REST `hej-micro/v1` (`Rest\GpsController`, `Rest\LocationController`; for the plugin's own editor,
+  not a public API). WP-CLI `wp hej-micro gps …`, `wp hej-micro image-socialiser sync-titles`.
+- `uninstall.php` removes all `hej_micro_*` options on every site; content only where the site
+  enabled `hej_micro_delete_data_on_uninstall`.
+
+## Rules
+
+- No functional changes unless asked: post type, meta keys, options, public functions, REST routes
+  and URLs stay as they are.
+- Hooks are still named `hej_micro/…` (slash). Do not rename them outside the planned rename change;
+  `phpcs.xml.dist` allows the slash temporarily (`ValidHookName` `additionalWordDelimiters`), that
+  exception goes away with the rename.
+- PHP 8.3+, WordPress 6.7+. `declare(strict_types=1);` in every PHP file.
+- Namespace `HejChris\Microblog\`, PSR-4 class files in `src/` named like the class
+  (`SettingsPage.php`). Prefixes: functions, options and hooks `hej_micro`, post meta `_hej_micro_`,
+  constants `HEJ_MICROBLOG_`. Exception: `geo_*`.
+- Slug and text domain `hej-microblog`. Display name "HEJ Microblog".
+- WPCS 3: tabs, Yoda conditions, long `array()`, full docblocks with `@since`. New or changed
+  elements get `@since 1.0.0-beta.2` until the version is raised.
+- No parameter types on hook callbacks (other plugins may pass anything); validate inside.
+- Comment the WHY, not the WHAT.
+- Strings, code, comments and docs in English. Only translation: de_DE, informal (Du-Form).
+- Security: capability checks, nonces via the Settings API or REST, sanitize on input, escape late,
+  database only via WordPress APIs or `$wpdb->prepare()`; phpcs ignores only per line with a reason.
+  `defined( 'ABSPATH' ) || exit;` in every file.
+- License GPL-2.0-or-later. No external requests, no runtime dependencies.
+- Keep personal details out of tracked files: no real place names, post IDs, local paths or
+  hostnames. Local details go to `CLAUDE.local.md` (gitignored, never shipped).
+
+## Commands
+
+The exact WP-CLI command (PHP binary, `--url`) and which sites hold real data are in
+`CLAUDE.local.md`; read it before running WP-CLI.
+
+- `composer lint` / `composer lint:fix` — PHPCS (WPCS 3 + PHPCompatibility, PHP 8.3+)
+- `composer analyse` — PHPStan level 6
+- `php -l` with PHP 8.3 on every PHP file (CI does the same)
+- `npm ci`, `npm run lint:js` (assets/js), `npm run lint:css` (assets/css). Node version in `.nvmrc`.
+- Translations: `wp i18n make-pot . languages/hej-microblog.pot --exclude=vendor,node_modules,dist,tests,bin`,
+  `wp i18n update-po languages/hej-microblog.pot languages/`, translate,
+  `wp i18n make-mo languages`, `wp i18n make-json languages`. `.mo` and JSON are committed; the JSON
+  name is the MD5 of the script path relative to the plugin (`assets/js/editor.js`).
+- `composer release` (`bin/build-release.sh` → `dist/`), `bin/build-release.sh --dir-only`,
+  `bin/check-version.sh <version>`; Plugin Check:
+  `wp plugin check "$PWD/dist/hej-microblog" --slug=hej-microblog`.
+
+After every change to PHP files run `composer lint` and `composer analyse`, after changes to
+`assets/` the JS/CSS lint, and fix everything before reporting a task as done.
+
+## Release rules
+
+- `.distignore` is the one rule for what ships (`bin/build-release.sh` locally and in CI, and so
+  SVN `trunk/`). New dev-only files go there.
+- Versions: plugin header, `HEJ_MICROBLOG_VERSION`, `readme.txt` Stable tag, `package.json` and both
+  fields of `package-lock.json`; `bin/check-version.sh` must pass, and `CHANGELOG.md` needs the
+  section (it is the release text). `readme.txt` gets a shortened changelog entry and an upgrade notice.
+- Tags are annotated, without `v`, pushed by the user. `release.yml` makes a GitHub release: a version
+  with a suffix (`1.0.0-beta.2`) as pre-release, one without as normal release. No workflow deploys
+  to WordPress.org; SVN is maintained by hand by the user.
+- Before a release: Plugin Check on `dist/hej-microblog` without errors.
+
+## Repository format
+
+The repository uses the SHA-256 object format. `actions/checkout` cannot fetch from it, so the
+workflows check out with plain git (`git init --object-format=sha256`, fetch,
+`checkout --detach FETCH_HEAD`). Any other action that checks out the repository needs the same.
+
+## Git
+
+- Git is done by Chris: no commits, branches, tags or pushes. Propose commits instead.
+- Commit messages in English, Conventional Commits, no Co-Authored-By trailer.
+- Do not edit `vendor/` or `node_modules/`. Do not add dependencies without asking.
