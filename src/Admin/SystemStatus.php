@@ -1,6 +1,6 @@
 <?php
 /**
- * Section "System status" on Settings → Microblog and admin notices.
+ * System status on Settings → Microblog, tab "Advanced", and admin notices.
  *
  * Checks what the removal of location data needs. The removal itself is
  * built in (no library, no PHP extension). Required is only a writable
@@ -9,6 +9,7 @@
  *
  * @package hej-microblog
  * @since   0.3.0
+ * @since   1.0.0-beta.2 Output after the form of the tab "Advanced" instead of a settings section; a list with the state in words.
  */
 
 declare(strict_types=1);
@@ -28,14 +29,6 @@ defined( 'ABSPATH' ) || exit;
 final class SystemStatus {
 
 	/**
-	 * ID of the section.
-	 *
-	 * @since 0.3.0
-	 * @var string
-	 */
-	private const string SECTION = 'hej_micro_system_status';
-
-	/**
 	 * Transient for the one-time notice after activation.
 	 *
 	 * @since 0.3.0
@@ -47,11 +40,11 @@ final class SystemStatus {
 	 * Registers the hooks.
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-beta.2 No settings section any more; SettingsPage outputs the status.
 	 *
 	 * @return void
 	 */
 	public static function register(): void {
-		add_action( 'hej_microblog_settings_sections', array( self::class, 'add_section' ), 20, 2 );
 		add_action( 'admin_notices', array( self::class, 'render_notices' ) );
 	}
 
@@ -146,53 +139,45 @@ final class SystemStatus {
 	}
 
 	/**
-	 * Adds the section (output only, no settings).
+	 * Renders the checks.
+	 *
+	 * The state is stated in words; the icon only repeats it.
 	 *
 	 * @since 0.3.0
-	 *
-	 * @param string $page  Page slug.
-	 * @param string $group Option group. Unused.
-	 * @return void
-	 */
-	public static function add_section( $page, $group ): void {
-		unset( $group );
-
-		add_settings_section( self::SECTION, __( 'System status', 'hej-microblog' ), array( self::class, 'render_section' ), (string) $page );
-	}
-
-	/**
-	 * Renders the table of checks.
-	 *
-	 * @since 0.3.0
+	 * @since 1.0.0-beta.2 A list like the system status of HEJ Location instead of a coloured table.
 	 *
 	 * @return void
 	 */
 	public static function render_section(): void {
 		echo '<p>' . esc_html__( 'What the removal of location data from images of micro posts needs on this server.', 'hej-microblog' ) . '</p>';
-		echo '<table class="widefat striped" style="max-width:60rem"><tbody>';
+		echo '<ul class="hej-micro-status">';
 
 		foreach ( self::checks() as $check ) {
 			if ( ! empty( $check['ok'] ) ) {
 				$state = __( 'Available', 'hej-microblog' );
-				$color = '#00a32a';
+				$icon  = 'dashicons-yes-alt';
+				$class = 'is-ok';
 			} elseif ( ! empty( $check['required'] ) ) {
 				$state = __( 'Missing (required)', 'hej-microblog' );
-				$color = '#d63638';
+				$icon  = 'dashicons-warning';
+				$class = 'is-missing';
 			} else {
 				$state = __( 'Not available', 'hej-microblog' );
-				$color = '#996800';
+				$icon  = 'dashicons-info';
+				$class = 'is-optional';
 			}
 
 			printf(
-				'<tr><th scope="row" style="width:16rem">%1$s</th><td style="width:12rem;color:%2$s;font-weight:600">%3$s</td><td>%4$s</td></tr>',
+				'<li class="%1$s"><span class="dashicons %2$s" aria-hidden="true"></span> <strong>%3$s:</strong> %4$s – %5$s</li>',
+				esc_attr( $class ),
+				esc_attr( $icon ),
 				esc_html( (string) $check['label'] ),
-				esc_attr( $color ),
 				esc_html( $state ),
 				esc_html( (string) $check['message'] )
 			);
 		}
 
-		echo '</tbody></table>';
+		echo '</ul>';
 	}
 
 	/**
@@ -233,7 +218,7 @@ final class SystemStatus {
 					implode( ', ', $missing )
 				)
 			),
-			esc_url( admin_url( 'options-general.php?page=' . SettingsPage::PAGE ) ),
+			esc_url( SettingsPage::url( SettingsPage::TAB_ADVANCED ) ),
 			esc_html__( 'System status', 'hej-microblog' )
 		);
 	}

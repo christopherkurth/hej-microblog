@@ -88,8 +88,9 @@ HEJ Microblog is now a standalone plugin, developed only in its own repository. 
   | `hej_micro_get_comments_label()` | `hej_microblog_get_comments_label()` |
   | `hej_micro_is_federation_held()` | `hej_microblog_is_federation_held()` |
 
-  Not renamed, because stored data or interfaces depend on them: the post type `hej_micro` and the core hooks derived from it (e.g. `save_post_hej_micro`), the post and attachment meta `_hej_micro_…`, the options `hej_micro_…` (and the settings group, sections and transient named like them), the blocks and REST namespace `hej-micro/…`, the REST error codes `hej_micro_…`, the WP-CLI command `wp hej-micro`, the Bricks tags `{micro_…}` and the Bricks condition `hej_micro_post_format`, CSS classes, script handles, URLs and template slugs.
+  Not renamed, because stored data or interfaces depend on them: the post type `hej_micro` and the core hooks derived from it (e.g. `save_post_hej_micro`), the post and attachment meta `_hej_micro_…`, the options `hej_micro_…` (and the settings sections and transient named like them; the settings groups changed, see below), the blocks and REST namespace `hej-micro/…`, the REST error codes `hej_micro_…`, the WP-CLI command `wp hej-micro`, the Bricks tags `{micro_…}` and the Bricks condition `hej_micro_post_format`, CSS classes, script handles, URLs and template slugs.
 - **No more updates through Git Updater** (see "Removed"): a site running 1.0.0-beta.1 does not get this version offered. Install 1.0.0-beta.2 once from the release ZIP (**Plugins → Add New → Upload Plugin**, then "Replace current with uploaded"); settings and content stay.
+- **Settings in tabs, one option group per tab:** the action `hej_microblog_settings_sections` now fires once per tab and gets a new first parameter: `( $tab, $page, $group )` instead of `( $page, $group )`. `$page` is the tab's page slug (`hej-microblog-<tab>` instead of `hej-microblog`) and `$group` its option group (`hej_micro_settings_<tab>`); the single group `hej_micro_settings` and the constant `SettingsPage::GROUP` are gone. Callbacks check `$tab` and register their settings on the group of the tab that shows them, with `add_action( …, …, 10, 3 )`. One group for all tabs would not work: options.php stores every option of the submitted group and resets those missing from the request. The groups are not stored, so nothing changes in the database.
 - With **HEJ Location** older than 1.0.1, its integration only knows the old hook names and no longer hides the location panel of micro posts. Update HEJ Location to 1.0.1 or later.
 
 ### Fixed
@@ -98,6 +99,7 @@ HEJ Microblog is now a standalone plugin, developed only in its own repository. 
 
 ### Added
 
+- "Settings" link to Settings → Microblog in the plugin list
 - HEJ Location integration: HEJ Microblog answers HEJ Location's filter `hej_location_attachment_gps` itself (priority 10) with the location it stored before removing it from the image files, in HEJ Location's format (`lat`, `lng` as float, `captured_at` as Unix time from the GPS time stamp or the camera's capture time, otherwise `null`). An earlier answer is kept; without stored data the answer is `null`. Without HEJ Location nothing happens (`Location\HejLocation`)
 - `readme.txt` for WordPress.org
 - Development tools: Composer with PHPCS (WordPress Coding Standards, PHPCompatibility for PHP 8.3+) and PHPStan (level 6, stubs for WP-CLI, Bricks, ActivityPub and Image Socialiser), ESLint and Stylelint through `@wordpress/scripts` (the scripts keep shipping without a build step)
@@ -110,6 +112,10 @@ HEJ Microblog is now a standalone plugin, developed only in its own repository. 
 
 ### Changed
 
+- **Settings → Microblog in tabs**, built and styled like HEJ Location (`nav-tab-wrapper`, parameter `tab`, `aria-current` on the open tab): "General" (Microblog base, Display, Feeds), "Search engines" (indexing, social image and the SEOPress notices), "Fediverse" (only with ActivityPub) and "Advanced" (Uninstall, then the system status outside the form). An unknown or unavailable tab opens "General". Each tab is saved on its own and stays open after saving, with the success notice; the values of the other tabs are kept. Option names, defaults and their effect are unchanged
+- Settings page heading and browser title "HEJ Microblog" (not translated); the menu item stays "Microblog"
+- Settings page: checkboxes in fieldsets with one label each and their description linked (`aria-describedby`); the "Delete content" description starts with "Warning:"; the system status is a list with the state in words ("Available", "Missing (required)", "Not available") and decorative icons, no longer a table where colour carried the state; layout styles in `assets/css/settings.css`, loaded only on this page, also for narrow windows
+- The system status notice ("HEJ Microblog cannot remove location data from images") links to the tab "Advanced"
 - Plugin only: the double-load guard, the asset URL lookup for a copy bundled inside a theme and the filter `load_script_textdomain_relative_path` are gone; asset URLs come from `plugins_url()`, and WordPress derives the script translation paths (`assets/js/…`) itself
 - Translations are loaded with `load_plugin_textdomain()` (still on `after_setup_theme`); WordPress reloads them after a locale switch, and a language pack in `wp-content/languages/plugins/` takes precedence over the bundled files
 - `HEJ_MICROBLOG_VERSION` is a literal instead of being read from the plugin header

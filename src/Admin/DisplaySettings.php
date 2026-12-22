@@ -1,12 +1,13 @@
 <?php
 /**
- * Section "Display" on Settings → Microblog.
+ * Section "Display" on Settings → Microblog, tab "General".
  *
  * Hooks into hej_microblog_settings_sections of the settings page.
  *
  * @package hej-microblog
  * @since   0.2.0
  * @since   0.4.0 Added "Show camera data and location in lists and archives".
+ * @since   1.0.0-beta.2 Tab "General"; checkboxes in fieldsets.
  */
 
 declare(strict_types=1);
@@ -56,7 +57,7 @@ final class DisplaySettings {
 	 * @return void
 	 */
 	public static function register(): void {
-		add_action( 'hej_microblog_settings_sections', array( self::class, 'add_section' ), 10, 2 );
+		add_action( 'hej_microblog_settings_sections', array( self::class, 'add_section' ), 10, 3 );
 	}
 
 	/**
@@ -64,12 +65,17 @@ final class DisplaySettings {
 	 *
 	 * @since 0.2.0
 	 * @since 0.4.0 Added the option hej_micro_details_in_lists.
+	 * @since 1.0.0-beta.2 Only on the tab "General" (parameter $tab).
 	 *
+	 * @param string $tab   Tab.
 	 * @param string $page  Page slug.
 	 * @param string $group Option group.
 	 * @return void
 	 */
-	public static function add_section( $page, $group ): void {
+	public static function add_section( $tab, $page, $group ): void {
+		if ( SettingsPage::TAB_GENERAL !== $tab ) {
+			return;
+		}
 		register_setting(
 			(string) $group,
 			Options::SHOW_EXIF,
@@ -98,16 +104,14 @@ final class DisplaySettings {
 			__( 'Camera data', 'hej-microblog' ),
 			array( self::class, 'render_show_exif' ),
 			(string) $page,
-			self::SECTION,
-			array( 'label_for' => self::FIELD_ID )
+			self::SECTION
 		);
 		add_settings_field(
 			Options::DETAILS_IN_LISTS,
 			__( 'Lists and archives', 'hej-microblog' ),
 			array( self::class, 'render_details_in_lists' ),
 			(string) $page,
-			self::SECTION,
-			array( 'label_for' => self::LISTS_FIELD_ID )
+			self::SECTION
 		);
 	}
 
@@ -115,21 +119,20 @@ final class DisplaySettings {
 	 * Renders the checkbox "Show camera data and location in lists and archives".
 	 *
 	 * @since 0.4.0
+	 * @since 1.0.0-beta.2 In a fieldset (SettingsPage::checkbox()).
 	 *
 	 * @return void
 	 */
 	public static function render_details_in_lists(): void {
-		printf(
-			'<label><input name="%1$s" id="%2$s" type="checkbox" value="1" aria-describedby="%2$s-description" %3$s /> %4$s</label>',
-			esc_attr( Options::DETAILS_IN_LISTS ),
-			esc_attr( self::LISTS_FIELD_ID ),
-			checked( Options::details_in_lists(), true, false ),
-			esc_html__( 'Show camera data and location in lists and archives', 'hej-microblog' )
-		);
-		printf(
-			'<p class="description" id="%1$s-description">%2$s</p>',
-			esc_attr( self::LISTS_FIELD_ID ),
-			esc_html__( 'Off: they only appear on the page of the micro post. Text, images, galleries and the post format are shown everywhere.', 'hej-microblog' )
+		SettingsPage::checkbox(
+			array(
+				'name'        => Options::DETAILS_IN_LISTS,
+				'id'          => self::LISTS_FIELD_ID,
+				'checked'     => Options::details_in_lists(),
+				'legend'      => __( 'Lists and archives', 'hej-microblog' ),
+				'label'       => __( 'Show camera data and location in lists and archives', 'hej-microblog' ),
+				'description' => __( 'Off: they only appear on the page of the micro post. Text, images, galleries and the post format are shown everywhere.', 'hej-microblog' ),
+			)
 		);
 	}
 
@@ -137,21 +140,20 @@ final class DisplaySettings {
 	 * Renders the checkbox "Show camera data by default".
 	 *
 	 * @since 0.2.0
+	 * @since 1.0.0-beta.2 In a fieldset (SettingsPage::checkbox()).
 	 *
 	 * @return void
 	 */
 	public static function render_show_exif(): void {
-		printf(
-			'<label><input name="%1$s" id="%2$s" type="checkbox" value="1" aria-describedby="%2$s-description" %3$s /> %4$s</label>',
-			esc_attr( Options::SHOW_EXIF ),
-			esc_attr( self::FIELD_ID ),
-			checked( Options::show_exif_default(), true, false ),
-			esc_html__( 'Show camera data by default', 'hej-microblog' )
-		);
-		printf(
-			'<p class="description" id="%1$s-description">%2$s</p>',
-			esc_attr( self::FIELD_ID ),
-			esc_html__( 'Camera, lens and exposure of the images. Each micro post can override this in the editor sidebar “Microblog”.', 'hej-microblog' )
+		SettingsPage::checkbox(
+			array(
+				'name'        => Options::SHOW_EXIF,
+				'id'          => self::FIELD_ID,
+				'checked'     => Options::show_exif_default(),
+				'legend'      => __( 'Camera data', 'hej-microblog' ),
+				'label'       => __( 'Show camera data by default', 'hej-microblog' ),
+				'description' => __( 'Camera, lens and exposure of the images. Each micro post can override this in the editor sidebar “Microblog”.', 'hej-microblog' ),
+			)
 		);
 	}
 }

@@ -1,6 +1,6 @@
 <?php
 /**
- * Section "Search engines" on Settings → Microblog.
+ * Tab "Search engines" on Settings → Microblog.
  *
  * Indexing defaults per post format (option hej_micro_robots) and of the
  * archives (option hej_micro_robots_archive). With SEOPress, a notice says
@@ -10,6 +10,7 @@
  *
  * @package hej-microblog
  * @since   0.5.0
+ * @since   1.0.0-beta.2 Own tab "Search engines", section without heading.
  */
 
 declare(strict_types=1);
@@ -72,19 +73,25 @@ final class SeoSettings {
 	 * @return void
 	 */
 	public static function register(): void {
-		add_action( 'hej_microblog_settings_sections', array( self::class, 'add_section' ), 30, 2 );
+		add_action( 'hej_microblog_settings_sections', array( self::class, 'add_section' ), 10, 3 );
 	}
 
 	/**
 	 * Registers the settings, the section and its fields.
 	 *
 	 * @since 0.5.0
+	 * @since 1.0.0-beta.2 Only on the tab "Search engines" (parameter $tab).
 	 *
+	 * @param string $tab   Tab.
 	 * @param string $page  Page slug.
 	 * @param string $group Option group.
 	 * @return void
 	 */
-	public static function add_section( $page, $group ): void {
+	public static function add_section( $tab, $page, $group ): void {
+		if ( SettingsPage::TAB_SEARCH !== $tab ) {
+			return;
+		}
+
 		register_setting(
 			(string) $group,
 			Options::ROBOTS,
@@ -117,7 +124,8 @@ final class SeoSettings {
 			)
 		);
 
-		add_settings_section( self::SECTION, __( 'Search engines', 'hej-microblog' ), array( self::class, 'render_intro' ), (string) $page );
+		// No heading: the tab already says it.
+		add_settings_section( self::SECTION, '', array( self::class, 'render_intro' ), (string) $page );
 		add_settings_field(
 			Options::ROBOTS,
 			__( 'Micro posts', 'hej-microblog' ),
@@ -198,7 +206,7 @@ final class SeoSettings {
 			$label = PostData::STANDARD === $format ? __( 'Without format', 'hej-microblog' ) : Formats::label( $format );
 
 			printf(
-				'<tr><th scope="row" style="padding:4px 12px 4px 0;font-weight:400"><label for="%1$s">%2$s</label></th><td style="padding:4px 0">',
+				'<tr><th scope="row"><label for="%1$s">%2$s</label></th><td>',
 				esc_attr( $id ),
 				esc_html( $label )
 			);
@@ -272,7 +280,7 @@ final class SeoSettings {
 			$disabled = $labels[2] && ! $active;
 
 			printf(
-				'<p><label for="%1$s"><input type="radio" name="%2$s" id="%1$s" value="%3$s" aria-describedby="%1$s-description"%4$s%5$s> %6$s</label><br><span class="description" id="%1$s-description">%7$s</span></p>',
+				'<p class="hej-micro-choice"><label for="%1$s"><input type="radio" name="%2$s" id="%1$s" value="%3$s" aria-describedby="%1$s-description"%4$s%5$s> %6$s</label><span class="description" id="%1$s-description">%7$s</span></p>',
 				esc_attr( $id ),
 				esc_attr( Options::SOCIAL_IMAGE ),
 				esc_attr( $option ),

@@ -370,7 +370,7 @@ Camera tags follow the display setting of the post, like the camera line.
 ### Feeds
 
 - **Microblog feeds:** `/micro/feed/` and `/micro/<format>/feed/` (and their variants such as `/atom/`) always exist.
-- **Main feed:** with **Settings → Microblog → Feeds → Include micro posts in the main feed** (option `hej_micro_in_main_feed`, off by default), `/feed/` and its variants list micro posts in addition to posts. Category, tag, author, date, search and comment feeds stay unchanged.
+- **Main feed:** with **Settings → Microblog → General → Feeds → Include micro posts in the main feed** (option `hej_micro_in_main_feed`, off by default), `/feed/` and its variants list micro posts in addition to posts. Category, tag, author, date, search and comment feeds stay unchanged.
 - **Content:** micro posts always have their full content in feeds, also with *Settings → Reading → For each post in a feed, include: Excerpt*. Galleries become a plain sequence of images with their captions (the caption of the gallery follows as a paragraph); there is no slider markup and no controls, no camera data line, no location and no empty paragraphs.
 - **Title:** empty by default, the convention of microblogs: feed readers then show the content. To use the fallback title instead:
 
@@ -468,15 +468,20 @@ The URL base `micro` can be changed under **Settings → Permalinks → Microblo
 
 ### Settings
 
-**Settings → Microblog** shows the current URL base and has these options:
+**Settings → Microblog** (heading "HEJ Microblog") has one tab per topic; each tab is saved on its own and keeps the values of the other tabs:
 
-- **Display → Camera data:** **Show camera data by default** (option `hej_micro_show_exif`, off by default). Each micro post can override it in the editor.
-- **Display → Lists and archives:** **Show camera data and location in lists and archives** (option `hej_micro_details_in_lists`, off by default). Off: camera data and location only appear on the page of the micro post, see "Output → Details".
-- **Feeds → Main feed:** **Include micro posts in the main feed** (option `hej_micro_in_main_feed`, off by default), see "Feeds".
+- **General**
+  - **Microblog base:** the current URL base, changed under Settings → Permalinks.
+  - **Display → Camera data:** **Show camera data by default** (option `hej_micro_show_exif`, off by default). Each micro post can override it in the editor.
+  - **Display → Lists and archives:** **Show camera data and location in lists and archives** (option `hej_micro_details_in_lists`, off by default). Off: camera data and location only appear on the page of the micro post, see "Output → Details".
+  - **Feeds → Main feed:** **Include micro posts in the main feed** (option `hej_micro_in_main_feed`, off by default), see "Feeds".
+- **Search engines:** indexing per post format and of the archives, see "Search engines"; source of the social image, see "Social image and Image Socialiser". With SEOPress, notices show how the values reach SEOPress and where its settings contradict them.
 - **Fediverse** (only with the ActivityPub plugin active): status of ActivityPub and **Do not federate micro posts while location data could not be removed from an image** (option `hej_micro_hold_federation_on_gps_failure`, on by default), see "Fediverse".
-- **Search engines:** indexing per post format and of the archives, see "Search engines"; source of the social image, see "Social image and Image Socialiser".
-- **System status:** what the removal of location data needs on the server: the built-in cleaner and a writable uploads folder (required; if missing, a notice appears on the micro post screens, the media library and this page), the PHP extension exif, Imagick with HEIC support (server-side HEIC conversion) and GD, each with what it means. The check also runs on activation (notice only, the activation never fails).
-- **Uninstall → Delete content:** **Also remove all content when the plugin is deleted** (off by default).
+- **Advanced**
+  - **Uninstall → Delete content:** **Also remove all content when the plugin is deleted** (off by default).
+  - **System status:** what the removal of location data needs on the server: the built-in cleaner and a writable uploads folder (required; if missing, a notice appears on the micro post screens, the media library and this page, with a link to this tab), the PHP extension exif, Imagick with HEIC support (server-side HEIC conversion) and GD, each with what it means. The check also runs on activation (notice only, the activation never fails).
+
+Tabs are addressed with the parameter `tab` (`options-general.php?page=hej-microblog&tab=search`); an unknown tab, or "Fediverse" without ActivityPub, opens "General". The plugin list has a "Settings" link to the page.
 
 ## Uninstall
 
@@ -500,7 +505,7 @@ Deleting the plugin removes all `hej_micro_*` options on every site. Only on sit
 | Filter `hej_microblog_fallback_title_words` | Number of words (default 8) |
 | Filter `hej_microblog_post_formats` | Allowed post formats (core formats only) |
 | Filter `hej_microblog_restrict_post_formats_to_micro` | `false` keeps the format selection on regular posts |
-| Action `hej_microblog_settings_sections` | Add sections to Settings → Microblog (`$page`, `$group`) |
+| Action `hej_microblog_settings_sections` | Add sections and settings to a tab of Settings → Microblog; fires once per tab (`$tab`, `$page`, `$group`), see below |
 | `hej_microblog_get_attachment_gps( $attachment_id )` | Stored location data of an image (array, see "Photos") or `null`, e.g. for "use the place of the photo" |
 | Filter `hej_microblog_attachment_gps` | Change that data (`$location`, `$attachment_id`) |
 | `hej_microblog_get_gps_status( $attachment_id )` | `none`, `pending`, `removed`, `failed` or `''` (never checked) |
@@ -574,6 +579,23 @@ wp hej-micro gps inspect <file> [--show-coordinates]          # EXIF/XMP/IPTC lo
 None. The cleaner is part of the plugin (`src/Gps/`, plain PHP 8.3, GPL-2.0-or-later). [PEL](https://github.com/pel/pel) was considered: it is archived (last release 0.9.12 from 2022) and rewrites the whole EXIF block, which breaks offsets inside maker notes and embedded images of phone photos. The in-place approach avoids both.
 
 Optional PHP extensions: exif (WordPress reads camera data of JPEG itself), Imagick with HEIC support (server-side HEIC conversion), GD (fallback editor, decode check).
+
+#### Settings extensions
+
+The settings page is built with the Settings API, in tabs. Each tab has its own page slug (`hej-microblog-<tab>`) and its own option group (`hej_micro_settings_<tab>`): saving a tab only stores the settings registered on its group, so settings of the other tabs are never reset. The action `hej_microblog_settings_sections` fires on `admin_init` once per available tab (`general`, `search`, `fediverse` only with ActivityPub, `advanced`) with the tab, its page slug and its option group. Register your setting on the group of the tab it is shown on:
+
+```php
+add_action( 'hej_microblog_settings_sections', function ( $tab, $page, $group ) {
+	if ( 'general' !== $tab ) {
+		return;
+	}
+	register_setting( $group, 'my_micro_option', array( 'type' => 'boolean', 'sanitize_callback' => 'rest_sanitize_boolean' ) );
+	add_settings_section( 'my_micro_section', __( 'My section', 'my-plugin' ), '__return_null', $page );
+	add_settings_field( 'my_micro_option', __( 'My option', 'my-plugin' ), 'my_micro_render_option', $page, 'my_micro_section' );
+}, 30, 3 );
+```
+
+The plugin adds its own sections the same way. Sections appear in the order of the callbacks: General 5 (Microblog base), 10 (Display), 20 (Feeds); Search engines 10; Fediverse 10; Advanced 10 (Uninstall, followed by the system status outside the form). Until 1.0.0-beta.1 the action fired once with `$page` and `$group` for a single group `hej_micro_settings`, which no longer exists.
 
 #### Editor extensions
 

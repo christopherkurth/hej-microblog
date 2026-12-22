@@ -57,7 +57,7 @@ function hej_microblog_get_slug(): string {
  * Whether the camera data (EXIF) of a micro post is shown.
  *
  * Resolves the meta _hej_micro_show_exif ("show", "hide") against the option
- * hej_micro_show_exif (Settings → Microblog → Display). Filterable with
+ * hej_micro_show_exif (Settings → Microblog → General → Display). Filterable with
  * hej_microblog_show_exif.
  *
  * @since 0.2.0

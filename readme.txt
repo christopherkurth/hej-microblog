@@ -67,7 +67,7 @@ Requirements:
 
 1. Upload the plugin folder to `/wp-content/plugins/` or install it through the Plugins screen.
 2. Activate it (on multisite on the sites that use it, or network-wide).
-3. Check Settings → Microblog, and the field "Microblog base" under Settings → Permalinks.
+3. Check the tabs of Settings → Microblog, and the field "Microblog base" under Settings → Permalinks.
 4. Write your first micro post under Microblog → Add new micro post.
 
 == Frequently Asked Questions ==
@@ -98,7 +98,7 @@ Block themes get templates and blocks. Bricks gets its own integration. Classic 
 
 = What happens when I delete the plugin? =
 
-All settings are removed. The micro posts, their images and the stored location data are only removed if you turn on "Also remove all content when the plugin is deleted" under Settings → Microblog.
+All settings are removed. The micro posts, their images and the stored location data are only removed if you turn on "Also remove all content when the plugin is deleted" under Settings → Microblog → Advanced.
 
 == Screenshots ==
 
@@ -108,7 +108,7 @@ All settings are removed. The micro posts, their images and the stored location 
 4. A gallery post with the accessible slider and the camera data of the current image.
 5. A single image post with its camera data below the photo.
 6. The list of micro posts with the format column and filter, and the menu icon.
-7. Settings → Microblog: URL base, display, feeds and the system status of the location data removal.
+7. Settings → Microblog, tab General: URL base, display and feeds. Further tabs for search engines, the Fediverse (with ActivityPub) and advanced settings with the system status.
 
 == Privacy ==
 
@@ -121,6 +121,8 @@ All settings are removed. The micro posts, their images and the stored location 
 = 1.0.0-beta.2 =
 * Breaking: hooks and public functions use the prefix `hej_microblog_` (e.g. `hej_microblog_location_ui`, `hej_microblog_get_attachment_gps()`), without aliases; the table of old and new names is in CHANGELOG.md. Data, settings, URLs, blocks and REST routes are unchanged.
 * Breaking: no more updates through Git Updater. Sites on 1.0.0-beta.1 install this version once from the release ZIP.
+* Breaking for extensions: Settings → Microblog has tabs with one option group each; `hej_microblog_settings_sections` fires once per tab with `( $tab, $page, $group )`.
+* Settings → Microblog in tabs (General, Search engines, Fediverse, Advanced), each saved on its own; "Settings" link in the plugin list.
 * Standalone plugin instead of a theme module; compiled German translations included.
 * HEJ Location: the plugin supplies the stored location of photos to HEJ Location (`hej_location_attachment_gps`); while the location panel is hidden, "Location from photo" does not write the Geodata fields.
 * Fix: the comments title of the block theme template no longer shows an empty post title.
