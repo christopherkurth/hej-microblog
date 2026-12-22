@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T17:09:04+00:00\n"
+"POT-Creation-Date: 2026-12-22T20:08:54+00:00\n"
 "Project-Id-Version: HEJ Microblog 1.0.0-beta.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hej-microblog\n"
 "X-Domain: hej-microblog\n"
@@ -78,8 +78,8 @@ msgstr ""
 
 #: src/Admin/FediverseSettings.php:100
 #: src/Admin/FediverseSettings.php:189
-#: src/Admin/MediaLibrary.php:90
-#: src/Admin/MediaLibrary.php:135
+#: src/Admin/MediaLibrary.php:91
+#: src/Admin/MediaLibrary.php:136
 msgid "Location data"
 msgstr ""
 
@@ -111,11 +111,11 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/Admin/FediverseSettings.php:190
-msgid "Do not federate micro posts while location data could not be removed from an image"
+msgid "Do not federate micro posts while location data could not be removed from an image or video"
 msgstr ""
 
 #: src/Admin/FediverseSettings.php:191
-msgid "Applies to images whose check failed or is not finished. The editor shows a notice. After the location data is removed, the micro post is federated with the next save."
+msgid "Applies to images and videos whose check failed or is not finished. The editor shows a notice. After the location data is removed, the micro post is federated with the next save."
 msgstr ""
 
 #: src/Admin/FeedSettings.php:82
@@ -135,8 +135,8 @@ msgstr ""
 msgid "Category, tag and author feeds stay unchanged. The microblog always has its own feeds, also per format:"
 msgstr ""
 
-#: src/Admin/MediaLibrary.php:163
-#: assets/js/editor.js:880
+#: src/Admin/MediaLibrary.php:164
+#: assets/js/editor.js:939
 msgid "Remove location data again"
 msgstr ""
 
@@ -267,17 +267,17 @@ msgid "Image Socialiser does not output its images through SEOPress. HEJ Microbl
 msgstr ""
 
 #: src/Admin/SeoSettings.php:442
-#: assets/js/editor.js:439
+#: assets/js/editor.js:440
 msgid "Index"
 msgstr ""
 
 #: src/Admin/SeoSettings.php:445
-#: assets/js/editor.js:443
+#: assets/js/editor.js:444
 msgid "Noindex"
 msgstr ""
 
 #: src/Admin/SettingsPage.php:252
-#: assets/js/editor.js:393
+#: assets/js/editor.js:394
 msgid "Microblog"
 msgstr ""
 
@@ -304,8 +304,8 @@ msgid "Search engines"
 msgstr ""
 
 #: src/Admin/SettingsPage.php:402
-#: assets/js/editor.js:1352
-#: assets/js/editor.js:1454
+#: assets/js/editor.js:1448
+#: assets/js/editor.js:1559
 msgid "Fediverse"
 msgstr ""
 
@@ -347,7 +347,7 @@ msgid "Location data cleaner"
 msgstr ""
 
 #: src/Admin/SystemStatus.php:71
-msgid "Built into the plugin, without an external library. Removes GPS data and place names from JPEG, HEIC/HEIF, AVIF, WebP and PNG without re-encoding the image."
+msgid "Built into the plugin, without an external library. Removes GPS data and place names from JPEG, HEIC/HEIF, AVIF, WebP and PNG, from MP4, MOV, M4V and 3GP videos and from motion photos, without re-encoding."
 msgstr ""
 
 #: src/Admin/SystemStatus.php:74
@@ -359,7 +359,7 @@ msgid "Cleaned files can replace the originals."
 msgstr ""
 
 #: src/Admin/SystemStatus.php:79
-msgid "Location data cannot be removed: cleaned files cannot be written. Images keep their GPS data."
+msgid "Location data cannot be removed: cleaned files cannot be written. Images and videos keep their location data."
 msgstr ""
 
 #: src/Admin/SystemStatus.php:82
@@ -403,7 +403,7 @@ msgid "Without GD (and without Imagick) cleaned files are checked only structura
 msgstr ""
 
 #: src/Admin/SystemStatus.php:152
-msgid "What the removal of location data from images of micro posts needs on this server."
+msgid "What the removal of location data from images and videos of micro posts needs on this server."
 msgstr ""
 
 #: src/Admin/SystemStatus.php:157
@@ -419,7 +419,7 @@ msgid "Not available"
 msgstr ""
 
 #: src/Admin/SystemStatus.php:213
-msgid "HEJ Microblog cannot remove location data from images."
+msgid "HEJ Microblog cannot remove location data from images and videos."
 msgstr ""
 
 #. translators: %s: list of missing requirements
@@ -449,7 +449,7 @@ msgid "Microblog"
 msgstr ""
 
 #: src/Bricks/Conditions.php:82
-#: assets/js/editor.js:587
+#: assets/js/editor.js:588
 msgid "Post format"
 msgstr ""
 
@@ -505,7 +505,7 @@ msgid "Exposure (focal length, aperture, shutter speed, ISO)"
 msgstr ""
 
 #: src/Bricks/DynamicTags.php:76
-#: assets/js/editor.js:1211
+#: assets/js/editor.js:1299
 msgid "Location"
 msgstr ""
 
@@ -591,20 +591,20 @@ msgctxt "post format"
 msgid "Chat"
 msgstr ""
 
-#: src/Location/FromImage.php:161
+#: src/Location/FromImage.php:162
 msgid "This is not a micro post."
 msgstr ""
 
-#: src/Location/FromImage.php:168
+#: src/Location/FromImage.php:169
 msgid "The location of micro posts is managed by another plugin on this site. Use its location panel to take the location from a photo."
 msgstr ""
 
-#: src/Location/FromImage.php:174
-msgid "The image is not used in this micro post. Save the micro post first."
+#: src/Location/FromImage.php:175
+msgid "The image or video is not used in this micro post. Save the micro post first."
 msgstr ""
 
-#: src/Location/FromImage.php:181
-msgid "The image has no stored location."
+#: src/Location/FromImage.php:182
+msgid "The image or video has no stored location."
 msgstr ""
 
 #: src/Location/GeoMeta.php:181
@@ -624,7 +624,7 @@ msgid "Whether the location is shown publicly (1) or not (0)."
 msgstr ""
 
 #: src/Media/AttachmentMeta.php:126
-msgid "Location data of the image, read before it was removed from the files. Private."
+msgid "Location data of the image or video, read before it was removed from the files. Private."
 msgstr ""
 
 #: src/Media/AttachmentMeta.php:134
@@ -655,55 +655,75 @@ msgstr ""
 msgid "Not checked yet"
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:322
-msgid "A file of the image could not be read."
-msgstr ""
-
 #: src/Media/AttachmentMeta.php:323
-msgid "The file format is not supported."
+msgid "A file of the image or video could not be read."
 msgstr ""
 
 #: src/Media/AttachmentMeta.php:324
-msgid "The metadata of a file could not be read completely."
+msgid "The file format is not supported."
 msgstr ""
 
 #: src/Media/AttachmentMeta.php:325
-msgid "A file contains location data in extended XMP metadata, which cannot be removed without rewriting the file."
+msgid "The metadata of a file could not be read completely."
 msgstr ""
 
 #: src/Media/AttachmentMeta.php:326
-msgid "A file contains compressed XMP metadata, which cannot be checked."
+msgid "A file contains location data in extended XMP metadata, which cannot be removed without rewriting the file."
 msgstr ""
 
 #: src/Media/AttachmentMeta.php:327
-msgid "The metadata of the HEIF/AVIF file are stored in an unsupported way."
+msgid "A file contains compressed XMP metadata, which cannot be checked."
 msgstr ""
 
 #: src/Media/AttachmentMeta.php:328
-msgid "A cleaned file could not be written. Check the permissions of the uploads folder."
+msgid "The metadata of the HEIF/AVIF file are stored in an unsupported way."
 msgstr ""
 
 #: src/Media/AttachmentMeta.php:329
-msgid "A cleaned file could not be decoded, so the original was kept."
+msgid "A cleaned file could not be written. Check the permissions of the uploads folder."
 msgstr ""
 
 #: src/Media/AttachmentMeta.php:330
-msgid "A cleaned file failed the structure check, so the original was kept."
+msgid "A cleaned file could not be decoded, so the original was kept."
 msgstr ""
 
 #: src/Media/AttachmentMeta.php:331
-msgid "Cleaning would have changed the camera data, so the original was kept."
+msgid "A cleaned file failed the structure check, so the original was kept."
 msgstr ""
 
 #: src/Media/AttachmentMeta.php:332
-msgid "A file still contains location data after cleaning."
+msgid "Cleaning would have changed the camera data, so the original was kept."
 msgstr ""
 
 #: src/Media/AttachmentMeta.php:333
-msgid "The image has no files."
+msgid "A file still contains location data after cleaning."
 msgstr ""
 
 #: src/Media/AttachmentMeta.php:334
+msgid "The image or video has no files."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:335
+msgid "The video records the location continuously in a metadata track (e.g. GPS of an action camera or drone). The plugin cannot remove it, so the original was kept."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:336
+msgid "The video contains a metadata track of an unknown kind, which the plugin cannot check for location data."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:337
+msgid "The photo contains a video (motion photo) that could not be read."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:338
+msgid "The metadata of a file are too large or too deeply nested to be checked safely."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:339
+msgid "A file contains XMP metadata in an encoding whose location data cannot be removed without changing its length."
+msgstr ""
+
+#: src/Media/AttachmentMeta.php:340
 msgid "Unknown error."
 msgstr ""
 
@@ -942,25 +962,24 @@ msgstr ""
 msgid "A link to a micro post."
 msgstr ""
 
-#: src/Rest/GpsController.php:104
+#: src/Rest/GpsController.php:106
 msgid "Attachment IDs, comma separated."
 msgstr ""
 
-#: src/Rest/GpsController.php:115
+#: src/Rest/GpsController.php:117
 msgid "Attachment ID."
 msgstr ""
 
-#: src/Rest/GpsController.php:172
+#: src/Rest/GpsController.php:174
 #: src/Rest/LocationController.php:120
 msgid "Invalid attachment ID."
 msgstr ""
 
-#: src/Rest/GpsController.php:176
-#: src/Rest/LocationController.php:124
-msgid "Sorry, you are not allowed to edit this image."
+#: src/Rest/GpsController.php:178
+msgid "Sorry, you are not allowed to edit this attachment."
 msgstr ""
 
-#: src/Rest/GpsController.php:228
+#: src/Rest/GpsController.php:230
 msgid "This file type cannot contain location data that the plugin removes."
 msgstr ""
 
@@ -979,6 +998,10 @@ msgstr ""
 
 #: src/Rest/LocationController.php:116
 msgid "Sorry, you are not allowed to edit this micro post."
+msgstr ""
+
+#: src/Rest/LocationController.php:124
+msgid "Sorry, you are not allowed to edit this image."
 msgstr ""
 
 #: src/Seo/SeoPress.php:431
@@ -1081,171 +1104,177 @@ msgstr ""
 msgid "Show icon"
 msgstr ""
 
-#: assets/js/editor.js:237
+#: assets/js/editor.js:238
 msgid "Your content was kept. You can add the blocks of the new format."
 msgstr ""
 
-#: assets/js/editor.js:246
-#: assets/js/editor.js:470
+#: assets/js/editor.js:247
+#: assets/js/editor.js:471
 msgid "Insert template"
 msgstr ""
 
-#: assets/js/editor.js:340
+#: assets/js/editor.js:341
 msgid "Default (index)"
 msgstr ""
 
-#: assets/js/editor.js:341
+#: assets/js/editor.js:342
 msgid "Default (noindex)"
 msgstr ""
 
 #. translators: %s: post format, e.g. Image.
-#: assets/js/editor.js:347
+#: assets/js/editor.js:348
 #, js-format
 msgid "Default (%s: index)"
 msgstr ""
 
 #. translators: %s: post format, e.g. Image.
-#: assets/js/editor.js:352
+#: assets/js/editor.js:353
 #, js-format
 msgid "Default (%s: noindex)"
 msgstr ""
 
-#: assets/js/editor.js:397
+#: assets/js/editor.js:398
 msgid "Show camera data"
 msgstr ""
 
-#: assets/js/editor.js:398
+#: assets/js/editor.js:399
 msgid "Camera, lens and exposure of the images in this micro post."
 msgstr ""
 
-#: assets/js/editor.js:407
+#: assets/js/editor.js:408
 msgid "Default (show)"
 msgstr ""
 
-#: assets/js/editor.js:408
+#: assets/js/editor.js:409
 msgid "Default (hide)"
 msgstr ""
 
-#: assets/js/editor.js:410
+#: assets/js/editor.js:411
 msgid "Show"
 msgstr ""
 
-#: assets/js/editor.js:411
+#: assets/js/editor.js:412
 msgid "Hide"
 msgstr ""
 
-#: assets/js/editor.js:421
+#: assets/js/editor.js:422
 msgid "Indexing"
 msgstr ""
 
-#: assets/js/editor.js:423
+#: assets/js/editor.js:424
 msgid "Passed to SEOPress. Its option “noindex” of this post also applies."
 msgstr ""
 
-#: assets/js/editor.js:427
+#: assets/js/editor.js:428
 msgid "Whether search engines may index this micro post."
 msgstr ""
 
-#: assets/js/editor.js:869
-#: assets/js/editor.js:1177
+#: assets/js/editor.js:928
+#: assets/js/editor.js:1265
 #: assets/js/media.js:82
 msgid "The request failed."
 msgstr ""
 
-#: assets/js/editor.js:959
-msgid "This micro post is not federated until the location data is removed from all images. Remove it and save again."
+#: assets/js/editor.js:1018
+msgid "This micro post is not federated until the location data is removed from all images and videos. Remove it and save again."
 msgstr ""
 
 #. translators: %s: comma-separated file names
-#: assets/js/editor.js:1052
+#: assets/js/editor.js:1041
+#, js-format
+msgid "HEJ Microblog cannot check videos in this format for location data: %s"
+msgstr ""
+
+#. translators: %s: comma-separated file names
+#: assets/js/editor.js:1140
 #, js-format
 msgid "Alternative text missing or looks like a file name: %s"
 msgstr ""
 
-#: assets/js/editor.js:1063
+#: assets/js/editor.js:1151
 msgid "Describe what the image shows (image block → Alternative text). Screen readers read it, and the Fediverse shows it as image description."
 msgstr ""
 
-#: assets/js/editor.js:1067
+#: assets/js/editor.js:1155
 msgid "Describe what the image shows (image block → Alternative text). Screen readers read it to people who cannot see the image."
 msgstr ""
 
-#: assets/js/editor.js:1092
+#: assets/js/editor.js:1180
 msgid "No images are shown in the Fediverse."
 msgstr ""
 
 #. translators: %d: maximum number of images.
-#: assets/js/editor.js:1095
+#: assets/js/editor.js:1183
 #, js-format
 msgid "Only the first %d image is shown in the Fediverse."
 msgid_plural "Only the first %d images are shown in the Fediverse."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/editor.js:1168
+#: assets/js/editor.js:1256
 msgid "The location is private until you show it publicly."
 msgstr ""
 
 #. translators: 1: file name, 2: place name, e.g. "Jena, Thüringen, Deutschland".
-#: assets/js/editor.js:1189
+#: assets/js/editor.js:1277
 #, js-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: assets/js/editor.js:1200
+#: assets/js/editor.js:1288
 msgid "Coordinates set"
 msgstr ""
 
-#: assets/js/editor.js:1202
+#: assets/js/editor.js:1290
 msgid "No location"
 msgstr ""
 
-#: assets/js/editor.js:1216
+#: assets/js/editor.js:1304
 msgid "Show location publicly"
 msgstr ""
 
-#: assets/js/editor.js:1227
-msgid "Photo"
+#: assets/js/editor.js:1315
+msgid "Photo or video"
 msgstr ""
 
-#: assets/js/editor.js:1259
-msgid "Use location from photo"
+#: assets/js/editor.js:1347
+msgid "Use location from photo or video"
 msgstr ""
 
-#: assets/js/editor.js:1280
+#: assets/js/editor.js:1371
 msgid "Remove location"
 msgstr ""
 
-#: assets/js/editor.js:1311
-#: assets/js/editor.js:1422
-msgid "Location data in images"
+#: assets/js/editor.js:1406
+#: assets/js/editor.js:1523
+msgid "Location data in images and videos"
 msgstr ""
 
 #. translators: %s: comma-separated file names
-#: assets/js/editor.js:1319
+#: assets/js/editor.js:1414
 #, js-format
 msgid "Location data could not be removed from: %s"
 msgstr ""
 
-#: assets/js/editor.js:1364
-#: assets/js/editor.js:1465
+#: assets/js/editor.js:1460
+#: assets/js/editor.js:1570
 msgid "Alternative text"
 msgstr ""
 
-#: assets/js/editor.js:1393
-msgid "Location data could not be removed from some images. ActivityPub can federate the post right after publishing: other servers would receive the location."
+#: assets/js/editor.js:1489
+msgid "Location data could not be removed from some images or videos. ActivityPub can federate the post right after publishing: other servers would receive the location."
 msgstr ""
 
-#: assets/js/editor.js:1397
-msgid "Location data could not be removed from some images. Anyone who downloads the published images can read the location."
+#: assets/js/editor.js:1493
+msgid "Location data could not be removed from some images or videos. Anyone who downloads the published files can read the location."
 msgstr ""
 
-#: assets/js/editor.js:1406
-msgid "Some images were not checked yet. Their location data is removed when the post is published."
+#: assets/js/editor.js:1502
+msgid "Some images or videos were not checked yet. Their location data is removed when the post is published."
 msgstr ""
 
-#: assets/js/editor.js:1415
-msgid "The images contain no location data."
+#: assets/js/editor.js:1511
+msgid "The images and videos contain no location data."
 msgstr ""
 
 #: assets/js/media.js:70
