@@ -22,9 +22,10 @@ defined( 'ABSPATH' ) || exit;
 final class Report {
 
 	/**
-	 * Detected container format: jpeg, png, webp, isobmff, gif or '' (unknown).
+	 * Detected container format: jpeg, png, webp, isobmff, video, gif or '' (unknown).
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 Added video (MP4, MOV, M4V, 3GP).
 	 * @var string
 	 */
 	public string $format = '';
@@ -70,9 +71,13 @@ final class Report {
 	public array $camera = array();
 
 	/**
-	 * Where location data was found: exif, xmp, xmp-extended, iptc.
+	 * Where location data was found: exif, xmp, xmp-extended, iptc, quicktime.
+	 *
+	 * The source quicktime stands for the metadata of a video (udta,
+	 * keys/ilst, loci), also of the video of a motion photo.
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 Added quicktime.
 	 * @var string[]
 	 */
 	public array $sources = array();
@@ -178,5 +183,23 @@ final class Report {
 		$this->gps        += $other->gps;
 		$this->place      += $other->place;
 		$this->camera     += $other->camera;
+	}
+
+	/**
+	 * Merges the location data and problems of another report, not its camera data.
+	 *
+	 * For the video of a motion photo or the cover image of a video: their
+	 * camera fields describe another recording and must not mix with the
+	 * camera data of the file.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param Report $other Other report.
+	 * @return void
+	 */
+	public function merge_location( Report $other ): void {
+		$camera = $this->camera;
+		$this->merge_report( $other );
+		$this->camera = $camera;
 	}
 }

@@ -1,6 +1,6 @@
 <?php
 /**
- * Inspects image files and removes their location data safely.
+ * Inspects image and video files and removes their location data safely.
  *
  * Removal never replaces a file blindly:
  * 1. the new content is built in memory and checked: container structure,
@@ -14,10 +14,22 @@
  * If a step fails, the original stays untouched and the temporary file is
  * deleted.
  *
+ * Videos (MP4, MOV, M4V, 3GP; Formats\Movie) are never loaded as a whole:
+ * they are read through a FileReader, copied by stream to a temporary file
+ * in the same folder, only the found ranges are overwritten there, and the
+ * copy is checked (same length, byte-identical outside of the ranges, valid
+ * box structure, no location data left, camera data unchanged) before it
+ * replaces the original. Without location data no copy is made. The video
+ * of a motion photo (Formats\MotionPhoto) is cleaned together with the
+ * still image, which is not changed otherwise.
+ *
+ * The format is detected by content, never by the file name.
+ *
  * Plain PHP without WordPress functions, so it can be tested on its own.
  *
  * @package hej-microblog
  * @since   0.3.0
+ * @since   1.0.0-rc.1 Videos and motion photos.
  */
 
 declare(strict_types=1);
@@ -27,6 +39,8 @@ namespace HejChris\Microblog\Gps;
 use HejChris\Microblog\Gps\Formats\Container;
 use HejChris\Microblog\Gps\Formats\Isobmff;
 use HejChris\Microblog\Gps\Formats\Jpeg;
+use HejChris\Microblog\Gps\Formats\MotionPhoto;
+use HejChris\Microblog\Gps\Formats\Movie;
 use HejChris\Microblog\Gps\Formats\Png;
 use HejChris\Microblog\Gps\Formats\Webp;
 use RuntimeException;
@@ -63,6 +77,30 @@ final class FileProcessor {
 	private const array KEPT_CAMERA_FIELDS = array( 'make', 'camera', 'lens_model', 'orientation', 'created_timestamp' );
 
 	/**
+	 * Bytes read for the detection of the format.
+	 *
+	 * @since 1.0.0-rc.1
+	 * @var int
+	 */
+	public const int HEAD = 256;
+
+	/**
+	 * Reason codes that make a complete removal impossible; the file stays untouched.
+	 *
+	 * @since 1.0.0-rc.1
+	 * @var string[]
+	 */
+	private const array BLOCKING = array( 'location_track', 'unknown_track', 'video_unreadable', 'limit_exceeded', 'xmp_encoding', 'extended_xmp', 'compressed_xmp', 'unsupported_item', 'unsupported_format', 'unreadable', 'parse_error' );
+
+	/**
+	 * Chunk size of the comparison of a video copy.
+	 *
+	 * @since 1.0.0-rc.1
+	 * @var int
+	 */
+	private const int CHUNK = 1048576;
+
+	/**
 	 * Optional callback with the path of the temporary file before it is checked (tests).
 	 *
 	 * @since 0.3.0
@@ -84,10 +122,15 @@ final class FileProcessor {
 	/**
 	 * Detects the container format by its magic bytes.
 	 *
-	 * @since 0.3.0
+	 * ISOBMFF files are told apart by their brands (major and compatible):
+	 * image brands (HEIF, AVIF) win over video brands. QuickTime files
+	 * without ftyp are recognized by their first box.
 	 *
-	 * @param string $bytes File content (the first 32 bytes suffice).
-	 * @return string jpeg, png, webp, isobmff, gif or '' (unknown).
+	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 Detects videos; compatible brands count.
+	 *
+	 * @param string $bytes File content (the first HEAD bytes suffice).
+	 * @return string jpeg, png, webp, isobmff, video, gif or '' (unknown).
 	 */
 	public static function detect( string $bytes ): string {
 		if ( str_starts_with( $bytes, "\xFF\xD8\xFF" ) ) {
@@ -102,8 +145,25 @@ final class FileProcessor {
 			return 'webp';
 		}
 
-		if ( 'ftyp' === substr( $bytes, 4, 4 ) && in_array( substr( $bytes, 8, 4 ), Isobmff::BRANDS, true ) ) {
-			return 'isobmff';
+		if ( 'ftyp' === substr( $bytes, 4, 4 ) ) {
+			$brands = Movie::brands( $bytes );
+
+			// A well-formed ftyp is required for videos; images keep the check of their parser.
+			if ( in_array( substr( $bytes, 8, 4 ), Isobmff::BRANDS, true ) || array() !== array_intersect( $brands, Isobmff::BRANDS ) ) {
+				return 'isobmff';
+			}
+
+			foreach ( $brands as $brand ) {
+				if ( Movie::is_video_brand( $brand ) ) {
+					return 'video';
+				}
+			}
+
+			return '';
+		}
+
+		if ( Movie::is_legacy( $bytes ) ) {
+			return 'video';
 		}
 
 		if ( str_starts_with( $bytes, 'GIF8' ) ) {
@@ -117,12 +177,29 @@ final class FileProcessor {
 	 * Inspects file content.
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 Videos, and the videos of motion photos.
 	 *
 	 * @param string $bytes File content.
 	 * @return Report
 	 */
 	public static function inspect_bytes( string $bytes ): Report {
+		return self::inspect_with_patches( $bytes )['report'];
+	}
+
+	/**
+	 * Inspects file content and returns the replacements of the videos in it.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $bytes File content.
+	 * @return array{report: Report, patches: array<int, string>}
+	 */
+	private static function inspect_with_patches( string $bytes ): array {
 		$format = self::detect( $bytes );
+
+		if ( 'video' === $format ) {
+			return Movie::scan( new StringReader( $bytes ), 0, strlen( $bytes ) );
+		}
 
 		if ( ! isset( self::CONTAINERS[ $format ] ) ) {
 			$report         = new Report();
@@ -133,23 +210,36 @@ final class FileProcessor {
 				$report->add_error( 'unsupported_format' );
 			}
 
-			return $report;
+			return array(
+				'report'  => $report,
+				'patches' => array(),
+			);
 		}
 
-		$class = self::CONTAINERS[ $format ];
+		$class   = self::CONTAINERS[ $format ];
+		$report  = $class::inspect( $bytes );
+		$patches = MotionPhoto::inspect( $report, $bytes );
 
-		return $class::inspect( $bytes );
+		return array(
+			'report'  => $report,
+			'patches' => $patches,
+		);
 	}
 
 	/**
 	 * Inspects a file.
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 Reads videos through a FileReader instead of loading them.
 	 *
 	 * @param string $path Absolute path.
 	 * @return Report
 	 */
 	public function inspect( string $path ): Report {
+		if ( 'video' === self::detect( self::head( $path ) ) ) {
+			return self::scan_file( $path )['report'];
+		}
+
 		$bytes = self::read_file( $path );
 
 		if ( null === $bytes ) {
@@ -165,12 +255,17 @@ final class FileProcessor {
 	 * Removes the location data of a file.
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 Videos and motion photos.
 	 *
 	 * @param string $path Absolute path.
 	 * @return array{before: Report, after: Report, changed: bool, error: string}
 	 *         error is '' on success (or if there was nothing to remove).
 	 */
 	public function strip( string $path ): array {
+		if ( 'video' === self::detect( self::head( $path ) ) ) {
+			return $this->strip_video( $path );
+		}
+
 		$bytes  = self::read_file( $path );
 		$result = array(
 			'before'  => new Report(),
@@ -232,12 +327,13 @@ final class FileProcessor {
 	 * Errors that make a complete removal impossible.
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 Reasons of videos and motion photos.
 	 *
 	 * @param Report $report Report.
 	 * @return string Reason code, '' if none.
 	 */
 	private static function blocking_error( Report $report ): string {
-		foreach ( array( 'extended_xmp', 'compressed_xmp', 'unsupported_item', 'unsupported_format', 'parse_error' ) as $code ) {
+		foreach ( self::BLOCKING as $code ) {
 			if ( in_array( $code, $report->errors, true ) ) {
 				return $code;
 			}
@@ -250,6 +346,7 @@ final class FileProcessor {
 	 * Builds and checks the new content in memory.
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 Also removes the location data of the video of a motion photo.
 	 *
 	 * @param Report $before Report of the original.
 	 * @param string $bytes  Original content.
@@ -272,12 +369,27 @@ final class FileProcessor {
 			throw new RuntimeException( 'length_changed' );
 		}
 
+		// The video of a motion photo: its ranges lie behind the still image, which keeps its bytes.
+		foreach ( self::inspect_with_patches( $bytes )['patches'] as $offset => $patch ) {
+			if ( substr( $new, $offset, strlen( $patch ) ) !== substr( $bytes, $offset, strlen( $patch ) ) ) {
+				throw new RuntimeException( 'validation_failed' );
+			}
+			$new = substr_replace( $new, $patch, $offset, strlen( $patch ) );
+		}
+
+		if ( strlen( $new ) !== strlen( $bytes ) && 'png' !== $before->format ) {
+			throw new RuntimeException( 'length_changed' );
+		}
+
 		$invalid = $class::validate( $new );
+		if ( '' === $invalid && in_array( $before->format, array( 'jpeg', 'isobmff' ), true ) ) {
+			$invalid = MotionPhoto::validate( $new, $before->format );
+		}
 		if ( '' !== $invalid ) {
 			throw new RuntimeException( $invalid ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal reason code, never output.
 		}
 
-		$after = $class::inspect( $new );
+		$after = self::inspect_bytes( $new );
 
 		if ( $after->has_location() ) {
 			throw new RuntimeException( 'still_present' );
@@ -297,6 +409,246 @@ final class FileProcessor {
 	}
 
 	/**
+	 * Scans a video file.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $path Path.
+	 * @return array{report: Report, patches: array<int, string>}
+	 */
+	private static function scan_file( string $path ): array {
+		try {
+			$reader = new FileReader( $path );
+		} catch ( RuntimeException $e ) {
+			$report         = new Report();
+			$report->format = 'video';
+			$report->add_error( 'unreadable' );
+
+			return array(
+				'report'  => $report,
+				'patches' => array(),
+			);
+		}
+
+		return Movie::scan( $reader, 0, $reader->size() );
+	}
+
+	/**
+	 * Removes the location data of a video without loading it.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $path Absolute path.
+	 * @return array{before: Report, after: Report, changed: bool, error: string}
+	 */
+	private function strip_video( string $path ): array {
+		$scan   = self::scan_file( $path );
+		$before = $scan['report'];
+		$result = array(
+			'before'  => $before,
+			'after'   => $before,
+			'changed' => false,
+			'error'   => '',
+		);
+
+		if ( ! $before->has_location() ) {
+			$result['error'] = self::blocking_error( $before );
+			$result['error'] = '' === $result['error'] ? ( $before->errors[0] ?? '' ) : $result['error'];
+			return $result;
+		}
+
+		$error = self::blocking_error( $before );
+
+		if ( '' === $error && array() === $scan['patches'] ) {
+			$error = 'still_present';
+		}
+
+		if ( '' !== $error ) {
+			$result['error'] = $error;
+			return $result;
+		}
+
+		$error = $this->replace_video( $path, $scan['patches'], $before );
+
+		if ( '' !== $error ) {
+			$result['error'] = $error;
+			return $result;
+		}
+
+		$result['changed'] = true;
+		$result['after']   = $this->inspect( $path );
+
+		if ( $result['after']->has_location() ) {
+			$result['error'] = 'still_present';
+		} elseif ( array() !== $result['after']->errors ) {
+			$result['error'] = $result['after']->errors[0];
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Copies a video to a temporary file, applies the replacements there, checks it and replaces the original.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string             $path    Original path.
+	 * @param array<int, string> $patches Replacements (offset => bytes), sorted.
+	 * @param Report             $before  Report of the original.
+	 * @return string Reason code, '' on success.
+	 */
+	private function replace_video( string $path, array $patches, Report $before ): string {
+		$temp = self::temp_path( $path );
+		$size = (int) filesize( $path );
+
+		// Plain PHP library, also used outside of WordPress (tests): no WP_Filesystem; failures become a reason code.
+		$in  = @fopen( $path, 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen, WordPress.PHP.NoSilencedErrors.Discouraged -- Stream copy of a large file, plain PHP library.
+		$out = @fopen( $temp, 'xb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen, WordPress.PHP.NoSilencedErrors.Discouraged -- New temporary file, never an existing one.
+
+		$ok = false !== $in && false !== $out && (int) stream_copy_to_stream( $in, $out ) === $size;
+
+		foreach ( $patches as $offset => $bytes ) {
+			$ok = $ok && $offset + strlen( $bytes ) <= $size && 0 === fseek( $out, $offset ) && fwrite( $out, $bytes ) === strlen( $bytes ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- Writes into the temporary copy, plain PHP library.
+		}
+
+		$ok = $ok && fflush( $out );
+
+		if ( false !== $in ) {
+			fclose( $in ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Plain PHP library.
+		}
+		if ( false !== $out ) {
+			fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Plain PHP library.
+		}
+
+		if ( ! $ok ) {
+			self::delete( $temp );
+			return 'write_failed';
+		}
+
+		if ( null !== $this->before_replace ) {
+			( $this->before_replace )( $temp );
+		}
+
+		clearstatcache( true, $temp );
+
+		$error = self::check_video_copy( $path, $temp, $patches, $before );
+
+		if ( '' !== $error ) {
+			self::delete( $temp );
+			return $error;
+		}
+
+		$perms = @fileperms( $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Missing permissions keep the default.
+		if ( false !== $perms ) {
+			@chmod( $temp, $perms & 0777 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- Plain PHP library.
+		}
+
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.rename_rename -- Atomic replacement in the same folder.
+		if ( ! @rename( $temp, $path ) ) {
+			self::delete( $temp );
+			return 'write_failed';
+		}
+
+		clearstatcache( true, $path );
+
+		return '';
+	}
+
+	/**
+	 * Checks the copy of a video before it replaces the original.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string             $path    Original.
+	 * @param string             $temp    Copy.
+	 * @param array<int, string> $patches Replacements, sorted.
+	 * @param Report             $before  Report of the original.
+	 * @return string Reason code, '' if the copy may replace the original.
+	 */
+	private static function check_video_copy( string $path, string $temp, array $patches, Report $before ): string {
+		if ( ! is_file( $temp ) || filesize( $temp ) !== filesize( $path ) ) {
+			return 'length_changed';
+		}
+
+		try {
+			$original = new FileReader( $path );
+			$copy     = new FileReader( $temp );
+
+			// Byte-identical outside of the ranges, the new bytes inside.
+			$pos = 0;
+			foreach ( $patches as $offset => $bytes ) {
+				if ( ! self::same_range( $original, $copy, $pos, $offset ) || $copy->read( $offset, strlen( $bytes ) ) !== $bytes ) {
+					return 'write_failed';
+				}
+				$pos = $offset + strlen( $bytes );
+			}
+			if ( ! self::same_range( $original, $copy, $pos, $original->size() ) ) {
+				return 'write_failed';
+			}
+
+			if ( '' !== Movie::validate( $copy ) ) {
+				return 'validation_failed';
+			}
+
+			$after = Movie::scan( $copy, 0, $copy->size() )['report'];
+		} catch ( RuntimeException $e ) {
+			return 'write_failed';
+		}
+
+		if ( $after->has_location() ) {
+			return 'still_present';
+		}
+
+		if ( array() !== $after->errors ) {
+			return $after->errors[0];
+		}
+
+		foreach ( self::KEPT_CAMERA_FIELDS as $field ) {
+			if ( ( $before->camera[ $field ] ?? '' ) !== ( $after->camera[ $field ] ?? '' ) ) {
+				return 'camera_changed';
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * Whether two files have the same bytes in a range (read in chunks).
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param FileReader $a     First file.
+	 * @param FileReader $b     Second file.
+	 * @param int        $start Start.
+	 * @param int        $end   End.
+	 * @return bool
+	 * @throws RuntimeException If a file cannot be read.
+	 */
+	private static function same_range( FileReader $a, FileReader $b, int $start, int $end ): bool {
+		for ( $pos = $start; $pos < $end; $pos += self::CHUNK ) {
+			$length = min( self::CHUNK, $end - $pos );
+
+			if ( $a->read( $pos, $length ) !== $b->read( $pos, $length ) ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Path of a temporary file next to the original.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $path Original.
+	 * @return string
+	 */
+	private static function temp_path( string $path ): string {
+		return dirname( $path ) . '/.' . basename( $path ) . '.hej-micro-' . bin2hex( random_bytes( 4 ) ) . '.tmp';
+	}
+
+	/**
 	 * Writes the new content via a checked temporary file.
 	 *
 	 * @since 0.3.0
@@ -307,7 +659,7 @@ final class FileProcessor {
 	 * @return string Reason code, '' on success.
 	 */
 	private function replace( string $path, string $format, string $content ): string {
-		$temp = dirname( $path ) . '/.' . basename( $path ) . '.hej-micro-' . bin2hex( random_bytes( 4 ) ) . '.tmp';
+		$temp = self::temp_path( $path );
 
 		// Plain PHP library, also used outside of WordPress (tests); errors are reported as reason code.
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents, WordPress.PHP.NoSilencedErrors.Discouraged
@@ -444,6 +796,25 @@ final class FileProcessor {
 		$needed = (int) ( $width * $height * 5 * 1.2 );
 
 		return memory_get_usage() + $needed < $bytes;
+	}
+
+	/**
+	 * Reads the first bytes of a file (format detection).
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $path Path.
+	 * @return string '' if unreadable.
+	 */
+	public static function head( string $path ): string {
+		if ( ! is_file( $path ) || ! is_readable( $path ) ) {
+			return '';
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents, WordPress.PHP.NoSilencedErrors.Discouraged -- Local file, first bytes only.
+		$bytes = @file_get_contents( $path, false, null, 0, self::HEAD );
+
+		return false === $bytes ? '' : $bytes;
 	}
 
 	/**

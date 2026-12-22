@@ -17,6 +17,7 @@ namespace HejChris\Microblog\Gps\Formats;
 
 use HejChris\Microblog\Gps\Blocks;
 use HejChris\Microblog\Gps\Report;
+use HejChris\Microblog\Gps\StringReader;
 use HejChris\Microblog\Gps\Tiff;
 use RuntimeException;
 
@@ -33,9 +34,10 @@ final class Isobmff implements Container {
 	 * UUID of a top-level XMP box.
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 Public, shared with the video parser.
 	 * @var string
 	 */
-	private const string XMP_UUID = "\xBE\x7A\xCF\xCB\x97\xA9\x42\xE8\x9C\x71\x99\x94\x91\xE3\xAF\xAC";
+	public const string XMP_UUID = "\xBE\x7A\xCF\xCB\x97\xA9\x42\xE8\x9C\x71\x99\x94\x91\xE3\xAF\xAC";
 
 	/**
 	 * Brands of still images that are processed.
@@ -257,6 +259,7 @@ final class Isobmff implements Container {
 	 * Parses the boxes of a range; they must fill it exactly.
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 Uses the box reader shared with the video parser.
 	 *
 	 * @param string $bytes File content.
 	 * @param int    $start Start.
@@ -265,45 +268,20 @@ final class Isobmff implements Container {
 	 * @throws RuntimeException If a box exceeds the range.
 	 */
 	private static function boxes( string $bytes, int $start, int $end ): array {
-		$boxes = array();
-		$pos   = $start;
+		return Boxes::parse( new StringReader( $bytes ), $start, $end );
+	}
 
-		while ( $pos < $end ) {
-			if ( $pos + 8 > $end ) {
-				throw new RuntimeException( 'parse_error' );
-			}
-
-			$size = (int) unpack( 'N', $bytes, $pos )[1];
-			$type = substr( $bytes, $pos + 4, 4 );
-			$body = $pos + 8;
-
-			if ( 1 === $size ) {
-				if ( $pos + 16 > $end ) {
-					throw new RuntimeException( 'parse_error' );
-				}
-				$high = (int) unpack( 'N', $bytes, $pos + 8 )[1];
-				$low  = (int) unpack( 'N', $bytes, $pos + 12 )[1];
-				$size = $high * 4294967296 + $low;
-				$body = $pos + 16;
-			} elseif ( 0 === $size ) {
-				$size = $end - $pos;
-			}
-
-			if ( $size < $body - $pos || $pos + $size > $end ) {
-				throw new RuntimeException( 'parse_error' );
-			}
-
-			$boxes[] = array(
-				'type'  => $type,
-				'start' => $pos,
-				'body'  => $body,
-				'end'   => $pos + $size,
-			);
-
-			$pos += $size;
-		}
-
-		return $boxes;
+	/**
+	 * Returns the top-level boxes of a file (for motion photos).
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $bytes File content.
+	 * @return array<int, array{type: string, start: int, body: int, end: int}>
+	 * @throws RuntimeException If the structure is invalid.
+	 */
+	public static function top_level( string $bytes ): array {
+		return self::boxes( $bytes, 0, strlen( $bytes ) );
 	}
 
 	/**
@@ -316,13 +294,7 @@ final class Isobmff implements Container {
 	 * @return array<string, mixed>|null
 	 */
 	private static function find_box( array $boxes, string $type ): ?array {
-		foreach ( $boxes as $box ) {
-			if ( $type === $box['type'] ) {
-				return $box;
-			}
-		}
-
-		return null;
+		return Boxes::find( $boxes, $type );
 	}
 
 	/**

@@ -160,6 +160,19 @@ final class Jpeg implements Container {
 	}
 
 	/**
+	 * End of the main image (after its EOI marker), where appended data starts.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $bytes File content.
+	 * @return int
+	 * @throws RuntimeException If the main image is malformed.
+	 */
+	public static function main_end( string $bytes ): int {
+		return self::segments( $bytes, 0, true )['end'];
+	}
+
+	/**
 	 * Lists the metadata blocks of the main image and the embedded images.
 	 *
 	 * @since 0.3.0
