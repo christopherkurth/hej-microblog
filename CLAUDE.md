@@ -69,7 +69,7 @@ Git Updater integration.
   post meta `_hej_micro_`, constants `HEJ_MICROBLOG_`. Exception: `geo_*`.
 - Slug and text domain `hej-microblog`. Display name "HEJ Microblog".
 - WPCS 3: tabs, Yoda conditions, long `array()`, full docblocks with `@since`. New or changed
-  elements get `@since 1.0.0-beta.2` until the version is raised.
+  elements get `@since 1.0.0-rc.1` until the version is raised.
 - No parameter types on hook callbacks (other plugins may pass anything); validate inside.
 - Comment the WHY, not the WHAT.
 - Strings, code, comments and docs in English. Only translation: de_DE, informal (Du-Form).
@@ -88,6 +88,13 @@ The exact WP-CLI command (PHP binary, `--url`) and which sites hold real data ar
 - `composer lint` / `composer lint:fix` — PHPCS (WPCS 3 + PHPCompatibility, PHP 8.3+)
 - `composer analyse` — PHPStan level 6
 - `php -l` with PHP 8.3 on every PHP file (CI does the same)
+- `composer test` — tests without WordPress (`tests/standalone/`: location data removal, indexing
+  rules; job `tests` in `lint.yml`). `composer test:playground` (`tests/wordpress/run.sh`,
+  `HEJ_TESTS_ONLY=core`) — render tests with WP-CLI in throwaway Playground sites (`core`: plugin
+  alone; `integrations`: SEOPress, ActivityPub, de_DE); `render-test.php` refuses to run elsewhere,
+  never point it at a real site. Plain PHP scripts with their own check functions, no framework.
+  Test data is invented (coordinates drawn at runtime); keep it that way. Run both after changes to
+  `src/`; Bricks and Image Socialiser checks only run where those plugins are active.
 - `npm ci`, `npm run lint:js` (assets/js, bin/screenshots), `npm run lint:css` (assets/css). Node version in `.nvmrc`.
   Dev dependencies for the screenshots: `@playwright/test`, `@wp-playground/cli` (pinned like HEJ Location).
 - Translations: `wp i18n make-pot . languages/hej-microblog.pot --exclude=vendor,node_modules,dist,tests,bin`,
