@@ -42,13 +42,20 @@ final class Blocks {
 	 * Reads an XMP packet into the report.
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 Records xmp_encoding if a UTF-16/UTF-32 packet cannot be decoded.
 	 *
 	 * @param Report $report Report.
 	 * @param string $xml    XMP packet.
 	 * @return void
 	 */
 	public static function read_xmp( Report $report, string $xml ): void {
-		$report->merge( Xmp::read( $xml ), 'xmp' );
+		$values = Xmp::read( $xml );
+
+		if ( isset( $values['error'] ) ) {
+			$report->add_error( $values['error'] );
+		}
+
+		$report->merge( $values, 'xmp' );
 	}
 
 	/**

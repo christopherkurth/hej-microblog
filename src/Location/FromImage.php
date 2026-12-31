@@ -1,9 +1,9 @@
 <?php
 /**
- * Takes the location of a micro post from one of its images.
+ * Takes the location of a micro post from one of its images or videos.
  *
- * The image keeps its location data privately in _hej_micro_gps (read
- * before it was removed from the files). This class copies coordinates and
+ * The image or video keeps its location data privately in _hej_micro_gps
+ * (read before it was removed from the files). This class copies coordinates and
  * place name into the Geodata fields of the post. The location starts
  * private (geo_public = 0); the author decides whether it is shown.
  *
@@ -122,25 +122,26 @@ final class FromImage {
 	}
 
 	/**
-	 * Whether an image belongs to a micro post.
+	 * Whether an image or video belongs to a micro post.
 	 *
 	 * Used in the saved content, in the latest autosave of the current user
 	 * (unsaved changes in the editor) or uploaded to the post.
 	 *
 	 * @since 0.6.0
+	 * @since 1.0.0-rc.1 Also videos (PostImages::media_ids()).
 	 *
 	 * @param WP_Post $post          Micro post.
 	 * @param int     $attachment_id Attachment ID.
 	 * @return bool
 	 */
 	public static function in_post( WP_Post $post, int $attachment_id ): bool {
-		if ( (int) wp_get_post_parent_id( $attachment_id ) === (int) $post->ID || in_array( $attachment_id, PostImages::ids( $post ), true ) ) {
+		if ( (int) wp_get_post_parent_id( $attachment_id ) === (int) $post->ID || in_array( $attachment_id, PostImages::media_ids( $post ), true ) ) {
 			return true;
 		}
 
 		$autosave = wp_get_post_autosave( $post->ID, get_current_user_id() );
 
-		return $autosave instanceof WP_Post && in_array( $attachment_id, PostImages::ids( $autosave ), true );
+		return $autosave instanceof WP_Post && in_array( $attachment_id, PostImages::media_ids( $autosave ), true );
 	}
 
 	/**
@@ -171,14 +172,14 @@ final class FromImage {
 		}
 
 		if ( ! self::in_post( $post, $attachment_id ) ) {
-			return new WP_Error( 'hej_micro_image_not_in_post', __( 'The image is not used in this micro post. Save the micro post first.', 'hej-microblog' ), array( 'status' => 400 ) );
+			return new WP_Error( 'hej_micro_image_not_in_post', __( 'The image or video is not used in this micro post. Save the micro post first.', 'hej-microblog' ), array( 'status' => 400 ) );
 		}
 
 		$gps         = hej_microblog_get_attachment_gps( $attachment_id );
 		$coordinates = self::coordinates( $gps );
 
 		if ( null === $gps || null === $coordinates ) {
-			return new WP_Error( 'hej_micro_no_location', __( 'The image has no stored location.', 'hej-microblog' ), array( 'status' => 400 ) );
+			return new WP_Error( 'hej_micro_no_location', __( 'The image or video has no stored location.', 'hej-microblog' ), array( 'status' => 400 ) );
 		}
 
 		$place  = isset( $gps['place'] ) && is_array( $gps['place'] ) ? $gps['place'] : array();

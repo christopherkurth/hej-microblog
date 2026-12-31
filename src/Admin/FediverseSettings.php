@@ -187,8 +187,8 @@ final class FediverseSettings {
 				'id'          => self::FIELD_ID,
 				'checked'     => Options::hold_federation(),
 				'legend'      => __( 'Location data', 'hej-microblog' ),
-				'label'       => __( 'Do not federate micro posts while location data could not be removed from an image', 'hej-microblog' ),
-				'description' => __( 'Applies to images whose check failed or is not finished. The editor shows a notice. After the location data is removed, the micro post is federated with the next save.', 'hej-microblog' ),
+				'label'       => __( 'Do not federate micro posts while location data could not be removed from an image or video', 'hej-microblog' ),
+				'description' => __( 'Applies to images and videos whose check failed or is not finished. The editor shows a notice. After the location data is removed, the micro post is federated with the next save.', 'hej-microblog' ),
 			)
 		);
 	}

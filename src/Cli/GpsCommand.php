@@ -4,6 +4,7 @@
  *
  * @package hej-microblog
  * @since   0.3.0
+ * @since   1.0.0-rc.1 Also videos and motion photos.
  */
 
 declare(strict_types=1);
@@ -21,7 +22,7 @@ use WP_CLI;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Diagnoses and removes location data (GPS, place names) of images.
+ * Diagnoses and removes location data (GPS, place names) of images and videos.
  *
  * @since 0.3.0
  */
@@ -41,12 +42,12 @@ final class GpsCommand {
 	}
 
 	/**
-	 * Shows the status of an image and which files still contain location data.
+	 * Shows the status of an image or video and which files still contain location data.
 	 *
 	 * ## OPTIONS
 	 *
 	 * <attachment-id>
-	 * : ID of the image.
+	 * : ID of the image or video.
 	 *
 	 * [--show-coordinates]
 	 * : Also show the stored location data (private).
@@ -95,10 +96,10 @@ final class GpsCommand {
 	 * ## OPTIONS
 	 *
 	 * [<attachment-id>...]
-	 * : IDs of the images.
+	 * : IDs of the images and videos.
 	 *
 	 * [--all-micro]
-	 * : All images attached to or used in micro posts of this site.
+	 * : All images and videos attached to or used in micro posts of this site.
 	 *
 	 * ## EXAMPLES
 	 *
@@ -122,7 +123,7 @@ final class GpsCommand {
 
 		foreach ( $ids as $id ) {
 			if ( ! AttachmentGps::is_supported( $id ) ) {
-				WP_CLI::warning( sprintf( '%d: not a supported image, skipped.', $id ) );
+				WP_CLI::warning( sprintf( '%d: not a supported image or video, skipped.', $id ) );
 				continue;
 			}
 
@@ -138,19 +139,19 @@ final class GpsCommand {
 		}
 
 		if ( $failed > 0 ) {
-			WP_CLI::error( sprintf( '%d of %d images failed.', $failed, count( $ids ) ) );
+			WP_CLI::error( sprintf( '%d of %d images and videos failed.', $failed, count( $ids ) ) );
 		}
 
-		WP_CLI::success( sprintf( '%d images checked.', count( $ids ) ) );
+		WP_CLI::success( sprintf( '%d images and videos checked.', count( $ids ) ) );
 	}
 
 	/**
-	 * Shows the location data (EXIF, XMP, IPTC) of a file, e.g. a test image.
+	 * Shows the location data (EXIF, XMP, IPTC, video metadata) of a file, e.g. a test image.
 	 *
 	 * ## OPTIONS
 	 *
 	 * <file>
-	 * : Path of the image file.
+	 * : Path of the image or video file.
 	 *
 	 * [--show-coordinates]
 	 * : Show coordinates and place names.
@@ -248,9 +249,10 @@ final class GpsCommand {
 	}
 
 	/**
-	 * IDs of all images attached to or used in micro posts.
+	 * IDs of all images and videos attached to or used in micro posts.
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 Also videos (PostImages::media_ids()).
 	 *
 	 * @return int[]
 	 */
@@ -266,7 +268,7 @@ final class GpsCommand {
 		);
 
 		foreach ( $posts as $post ) {
-			$ids = array_merge( $ids, PostImages::ids( $post ) );
+			$ids = array_merge( $ids, PostImages::media_ids( $post ) );
 
 			$children = get_posts(
 				array(
@@ -275,7 +277,7 @@ final class GpsCommand {
 					'post_status'      => 'inherit',
 					'numberposts'      => -1,
 					'fields'           => 'ids',
-					'suppress_filters' => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- Maintenance command: every attached image, whatever query filters other plugins add.
+					'suppress_filters' => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- Maintenance command: every attached image and video, whatever query filters other plugins add.
 				)
 			);
 			$ids      = array_merge( $ids, array_map( 'intval', $children ) );

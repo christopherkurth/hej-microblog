@@ -10,10 +10,17 @@
  * byte length: the XML stays well-formed and the length of the packet, its
  * segment or chunk does not change.
  *
+ * Packets in UTF-16 or UTF-32 (with or without byte order mark) are
+ * decoded for reading. Removal blanks every character of a property with as
+ * many spaces as it has code units, so the byte length stays exactly the
+ * same; if that is not possible (invalid code units), it fails with the
+ * reason code xmp_encoding.
+ *
  * Plain PHP without WordPress functions, so it can be tested on its own.
  *
  * @package hej-microblog
  * @since   0.3.0
+ * @since   1.0.0-rc.1 Reads and strips packets in UTF-16 and UTF-32.
  */
 
 declare(strict_types=1);
@@ -23,6 +30,7 @@ namespace HejChris\Microblog\Gps;
 use DateTimeImmutable;
 use DateTimeZone;
 use Exception;
+use RuntimeException;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -99,11 +107,30 @@ final class Xmp {
 	 * Reads the location data.
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 Decodes UTF-16 and UTF-32; error xmp_encoding if that fails.
 	 *
 	 * @param string $xml XMP packet (may be a fragment, e.g. of extended XMP).
-	 * @return array{gps_found: bool, place_found: bool, gps: array<string, float|string>, place: array<string, string>}
+	 * @return array{gps_found: bool, place_found: bool, gps: array<string, float|string>, place: array<string, string>, error?: string}
 	 */
 	public static function read( string $xml ): array {
+		list( $encoding, $bom ) = self::encoding( $xml );
+
+		if ( '' !== $encoding ) {
+			$decoded = self::decode( substr( $xml, $bom ), $encoding );
+
+			if ( null === $decoded ) {
+				return array(
+					'gps_found'   => false,
+					'place_found' => false,
+					'gps'         => array(),
+					'place'       => array(),
+					'error'       => 'xmp_encoding',
+				);
+			}
+
+			$xml = self::utf8( $decoded );
+		}
+
 		$gps_names   = self::gps_pattern();
 		$place_names = self::place_pattern( $xml );
 
@@ -145,11 +172,82 @@ final class Xmp {
 	 * Removes all location properties; the result has the same byte length.
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 Also UTF-16 and UTF-32 packets.
 	 *
 	 * @param string $xml XMP packet.
 	 * @return string
+	 * @throws RuntimeException With the reason code xmp_encoding if the packet cannot be changed exactly.
 	 */
 	public static function strip( string $xml ): string {
+		list( $encoding, $bom ) = self::encoding( $xml );
+
+		if ( '' === $encoding ) {
+			return self::blank( $xml )[0];
+		}
+
+		$body  = substr( $xml, $bom );
+		$chars = self::decode( $body, $encoding );
+
+		if ( null === $chars || self::encode( $chars, $encoding ) !== $body ) {
+			throw new RuntimeException( 'xmp_encoding' );
+		}
+
+		// Byte offset in UTF-8 of every character, to map the ranges back.
+		$utf8    = '';
+		$offsets = array();
+		foreach ( $chars as $index => $char ) {
+			$offsets[ strlen( $utf8 ) ] = $index;
+			$utf8                      .= self::utf8( array( $char ) );
+		}
+
+		$ranges = self::blank( $utf8 )[1];
+
+		if ( array() === $ranges ) {
+			return $xml;
+		}
+
+		foreach ( $ranges as list( $start, $length ) ) {
+			if ( ! isset( $offsets[ $start ] ) || ( $start + $length < strlen( $utf8 ) && ! isset( $offsets[ $start + $length ] ) ) ) {
+				throw new RuntimeException( 'xmp_encoding' );
+			}
+
+			$first = $offsets[ $start ];
+			$last  = $start + $length < strlen( $utf8 ) ? $offsets[ $start + $length ] : count( $chars );
+
+			for ( $i = $first; $i < $last; $i++ ) {
+				// A character outside the BMP has two UTF-16 code units: two spaces keep the length.
+				$chars[ $i ] = ( 'UTF-16' === substr( $encoding, 0, 6 ) && $chars[ $i ] > 0xFFFF ) ? -2 : 0x20;
+			}
+		}
+
+		$expanded = array();
+		foreach ( $chars as $char ) {
+			if ( -2 === $char ) {
+				$expanded[] = 0x20;
+				$expanded[] = 0x20;
+			} else {
+				$expanded[] = $char;
+			}
+		}
+
+		$new = substr( $xml, 0, $bom ) . self::encode( $expanded, $encoding );
+
+		if ( strlen( $new ) !== strlen( $xml ) ) {
+			throw new RuntimeException( 'xmp_encoding' );
+		}
+
+		return $new;
+	}
+
+	/**
+	 * Blanks all location properties of a UTF-8 packet.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $xml XMP packet in UTF-8.
+	 * @return array{0: string, 1: array<int, array{0: int, 1: int}>} New packet, blanked ranges (offset, length).
+	 */
+	private static function blank( string $xml ): array {
 		$names = self::gps_pattern();
 		$place = self::place_pattern( $xml );
 
@@ -157,13 +255,157 @@ final class Xmp {
 			$names = '(?:' . $place . ')|' . $names;
 		}
 
-		$blank = static fn( array $m ): string => str_repeat( ' ', strlen( $m[0] ) );
+		$ranges = array();
+		$blank  = static function ( array $m ) use ( &$ranges ): string {
+			$ranges[] = array( (int) $m[0][1], strlen( $m[0][0] ) );
+			return str_repeat( ' ', strlen( $m[0][0] ) );
+		};
 
 		// Elements (containers first, so their fields go with them), then empty elements, then attributes.
-		$xml = (string) preg_replace_callback( '/<(' . $names . ')(?:\s[^>]*?)?(?:\/>|>.*?<\/\1\s*>)/s', $blank, $xml );
-		$xml = (string) preg_replace_callback( '/\s(?:' . $names . ')\s*=\s*(?:"[^"]*"|\'[^\']*\')/', $blank, $xml );
+		$xml = (string) preg_replace_callback( '/<(' . $names . ')(?:\s[^>]*?)?(?:\/>|>.*?<\/\1\s*>)/s', $blank, $xml, -1, $count, PREG_OFFSET_CAPTURE );
+		$xml = (string) preg_replace_callback( '/\s(?:' . $names . ')\s*=\s*(?:"[^"]*"|\'[^\']*\')/', $blank, $xml, -1, $count, PREG_OFFSET_CAPTURE );
 
-		return $xml;
+		return array( $xml, $ranges );
+	}
+
+	/**
+	 * Detects a UTF-16 or UTF-32 packet by its byte order mark or its zero bytes.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $xml Packet.
+	 * @return array{0: string, 1: int} Encoding ('' for UTF-8), length of the byte order mark.
+	 */
+	private static function encoding( string $xml ): array {
+		$boms = array(
+			"\0\0\xFE\xFF" => 'UTF-32BE',
+			"\xFF\xFE\0\0" => 'UTF-32LE',
+			"\xFE\xFF"     => 'UTF-16BE',
+			"\xFF\xFE"     => 'UTF-16LE',
+		);
+
+		foreach ( $boms as $bom => $encoding ) {
+			if ( str_starts_with( $xml, $bom ) ) {
+				return array( $encoding, strlen( $bom ) );
+			}
+		}
+
+		// Without a mark: an XMP packet starts with "<" (or white space) in its encoding.
+		$head = substr( $xml, 0, 4 );
+
+		if ( 4 > strlen( $head ) || ! str_contains( $head, "\0" ) ) {
+			return array( '', 0 );
+		}
+
+		return match ( true ) {
+			"\0\0\0" === substr( $head, 0, 3 )                   => array( 'UTF-32BE', 0 ),
+			"\0\0\0" === substr( $head, 1, 3 )                   => array( 'UTF-32LE', 0 ),
+			"\0" === $head[0] && "\0" !== $head[1]                => array( 'UTF-16BE', 0 ),
+			"\0" !== $head[0] && "\0" === $head[1]                => array( 'UTF-16LE', 0 ),
+			default                                              => array( '', 0 ),
+		};
+	}
+
+	/**
+	 * Decodes UTF-16 or UTF-32 into code points.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $bytes    Data without byte order mark.
+	 * @param string $encoding UTF-16BE, UTF-16LE, UTF-32BE or UTF-32LE.
+	 * @return int[]|null Null if the data is not valid in that encoding.
+	 */
+	private static function decode( string $bytes, string $encoding ): ?array {
+		$wide  = str_starts_with( $encoding, 'UTF-32' );
+		$width = $wide ? 4 : 2;
+
+		if ( 0 !== strlen( $bytes ) % $width ) {
+			return null;
+		}
+
+		$format = str_ends_with( $encoding, 'BE' ) ? ( $wide ? 'N*' : 'n*' ) : ( $wide ? 'V*' : 'v*' );
+		$units  = '' === $bytes ? array() : array_values( (array) unpack( $format, $bytes ) );
+		$chars  = array();
+		$count  = count( $units );
+
+		for ( $i = 0; $i < $count; $i++ ) {
+			$unit = (int) $units[ $i ];
+
+			if ( $wide ) {
+				if ( $unit > 0x10FFFF || ( $unit >= 0xD800 && $unit <= 0xDFFF ) ) {
+					return null;
+				}
+				$chars[] = $unit;
+				continue;
+			}
+
+			if ( $unit >= 0xD800 && $unit <= 0xDBFF ) {
+				$low = (int) ( $units[ $i + 1 ] ?? 0 );
+				if ( $low < 0xDC00 || $low > 0xDFFF ) {
+					return null;
+				}
+				$chars[] = 0x10000 + ( ( $unit - 0xD800 ) << 10 ) + ( $low - 0xDC00 );
+				++$i;
+			} elseif ( $unit >= 0xDC00 && $unit <= 0xDFFF ) {
+				return null;
+			} else {
+				$chars[] = $unit;
+			}
+		}
+
+		return $chars;
+	}
+
+	/**
+	 * Encodes code points as UTF-16 or UTF-32.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param int[]  $chars    Code points.
+	 * @param string $encoding Encoding.
+	 * @return string
+	 */
+	private static function encode( array $chars, string $encoding ): string {
+		$wide   = str_starts_with( $encoding, 'UTF-32' );
+		$format = str_ends_with( $encoding, 'BE' ) ? ( $wide ? 'N' : 'n' ) : ( $wide ? 'V' : 'v' );
+		$out    = '';
+
+		foreach ( $chars as $char ) {
+			if ( ! $wide && $char > 0xFFFF ) {
+				$char -= 0x10000;
+				$out  .= pack( $format, 0xD800 + ( $char >> 10 ) ) . pack( $format, 0xDC00 + ( $char & 0x3FF ) );
+			} else {
+				$out .= pack( $format, $char );
+			}
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Encodes code points as UTF-8.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param int[] $chars Code points.
+	 * @return string
+	 */
+	private static function utf8( array $chars ): string {
+		$out = '';
+
+		foreach ( $chars as $char ) {
+			if ( $char < 0x80 ) {
+				$out .= chr( $char );
+			} elseif ( $char < 0x800 ) {
+				$out .= chr( 0xC0 | ( $char >> 6 ) ) . chr( 0x80 | ( $char & 0x3F ) );
+			} elseif ( $char < 0x10000 ) {
+				$out .= chr( 0xE0 | ( $char >> 12 ) ) . chr( 0x80 | ( ( $char >> 6 ) & 0x3F ) ) . chr( 0x80 | ( $char & 0x3F ) );
+			} else {
+				$out .= chr( 0xF0 | ( $char >> 18 ) ) . chr( 0x80 | ( ( $char >> 12 ) & 0x3F ) ) . chr( 0x80 | ( ( $char >> 6 ) & 0x3F ) ) . chr( 0x80 | ( $char & 0x3F ) );
+			}
+		}
+
+		return $out;
 	}
 
 	/**

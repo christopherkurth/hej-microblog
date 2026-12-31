@@ -1,10 +1,11 @@
 <?php
 /**
- * Removes location data from the images of micro posts.
+ * Removes location data from the images and videos of micro posts.
  *
- * Scope: images uploaded to a micro post (post_parent is a hej_micro) and
- * images used in a micro post when it is saved. Other uploads are not
- * touched.
+ * Scope: images and videos uploaded to a micro post (post_parent is a
+ * hej_micro) and those used in a micro post when it is saved. Other uploads
+ * are not touched. Videos: MP4, MOV, M4V, 3GP/3G2 (Gps\Formats\Movie); the
+ * video of a motion photo is cleaned with the photo.
  *
  * Order (WordPress 7.2):
  * 1. add_attachment: the uploaded file is in the uploads folder and nothing
@@ -18,13 +19,22 @@
  *    (file, "-scaled", sizes, original_image) and cleaned where location
  *    data is found, then read again. Camera fields are added to image_meta.
  * 3. save_post_hej_micro (priority 5, before wp_after_insert_post): images
- *    used in the content that were never checked, are pending or failed,
- *    are processed completely.
+ *    and videos used in the content (PostImages::media_ids()) that were
+ *    never checked, are pending or failed, are processed completely.
+ *
+ * Videos: WordPress reads their metadata with getID3 in
+ * wp_generate_attachment_metadata(), after step 1. Core keeps no location
+ * from MP4/MOV; step 2 still drops every key that names a location (another
+ * plugin may add them through wp_read_video_metadata). A cover image in the
+ * video (covr), which core turns into an attachment of its own, is cleaned
+ * in place in step 1, before core extracts it. No camera fields are added
+ * to the metadata of videos.
  *
  * A failure never blocks an upload; it is recorded as status "failed".
  *
  * @package hej-microblog
  * @since   0.3.0
+ * @since   1.0.0-rc.1 Videos and motion photos.
  */
 
 declare(strict_types=1);
@@ -49,9 +59,26 @@ final class AttachmentGps {
 	 * MIME types that are processed.
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 Added the video types.
 	 * @var string[]
 	 */
-	public const array MIME_TYPES = array( 'image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'image/avif' );
+	public const array MIME_TYPES = array( 'image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'image/avif', 'video/mp4', 'video/quicktime', 'video/x-m4v', 'video/3gpp', 'video/3gpp2' );
+
+	/**
+	 * Video MIME types that are processed (ISOBMFF and QuickTime containers).
+	 *
+	 * @since 1.0.0-rc.1
+	 * @var string[]
+	 */
+	public const array VIDEO_MIME_TYPES = array( 'video/mp4', 'video/quicktime', 'video/x-m4v', 'video/3gpp', 'video/3gpp2' );
+
+	/**
+	 * Keys of video metadata that name a location (dropped in step 2).
+	 *
+	 * @since 1.0.0-rc.1
+	 * @var string
+	 */
+	private const string LOCATION_KEY_PATTERN = '/(?:^|[_\-.])(?:gps|location|latitude|longitude|geo|geotag|iso6709|xyz|loci|coordinates)(?:$|[_\-.])/i';
 
 	/**
 	 * Camera data read on upload, per attachment ID (for image_meta).
@@ -123,13 +150,36 @@ final class AttachmentGps {
 			return $metadata;
 		}
 
-		return self::process( $attachment_id, $metadata )['metadata'];
+		$metadata = self::process( $attachment_id, $metadata )['metadata'];
+
+		return self::is_video( $attachment_id ) ? self::without_location_keys( $metadata ) : $metadata;
 	}
 
 	/**
-	 * Step 3: processes images of a micro post that are not clean yet.
+	 * Drops every key of video metadata that names a location (recursive).
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param array<int|string, mixed> $metadata Metadata of wp_read_video_metadata().
+	 * @return array<int|string, mixed>
+	 */
+	private static function without_location_keys( array $metadata ): array {
+		foreach ( $metadata as $key => $value ) {
+			if ( is_string( $key ) && 'image' !== $key && 1 === preg_match( self::LOCATION_KEY_PATTERN, $key ) ) {
+				unset( $metadata[ $key ] );
+			} elseif ( is_array( $value ) && 'image' !== $key ) {
+				$metadata[ $key ] = self::without_location_keys( $value );
+			}
+		}
+
+		return $metadata;
+	}
+
+	/**
+	 * Step 3: processes images and videos of a micro post that are not clean yet.
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 Also videos (PostImages::media_ids()).
 	 *
 	 * @param int     $post_id Post ID.
 	 * @param WP_Post $post    Post.
@@ -140,7 +190,7 @@ final class AttachmentGps {
 			return;
 		}
 
-		foreach ( PostImages::ids( $post ) as $attachment_id ) {
+		foreach ( PostImages::media_ids( $post ) as $attachment_id ) {
 			$status = AttachmentMeta::get_status( $attachment_id );
 
 			if ( AttachmentMeta::STATUS_REMOVED === $status || AttachmentMeta::STATUS_NONE === $status ) {
@@ -232,7 +282,10 @@ final class AttachmentGps {
 			AttachmentMeta::store_location( $attachment_id, $report );
 		}
 
-		$metadata = self::merge_camera( $attachment_id, $metadata, $reports );
+		// Camera fields belong to image_meta of images; videos keep the metadata WordPress read.
+		if ( ! self::is_video( $attachment_id ) ) {
+			$metadata = self::merge_camera( $attachment_id, $metadata, $reports );
+		}
 
 		// Remove where needed.
 		$errors = array();
@@ -293,12 +346,13 @@ final class AttachmentGps {
 
 		if ( AttachmentMeta::STATUS_REMOVED === $status && AttachmentMeta::STATUS_REMOVED !== $previous ) {
 			/**
-			 * Fires once the location data of an image was removed from all its files.
+			 * Fires once the location data of an image or video was removed from all its files.
 			 *
 			 * The stored data stays available via hej_microblog_get_attachment_gps().
 			 *
 			 * @since 0.3.0
 			 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+			 * @since 1.0.0-rc.1 Also for videos.
 			 *
 			 * @param int                  $attachment_id Attachment ID.
 			 * @param array<string, mixed> $location      Stored location data (private, never output it unasked).
@@ -429,15 +483,13 @@ final class AttachmentGps {
 	 * Reads the first bytes of a file (format detection).
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 Reads as many bytes as FileProcessor::detect() needs.
 	 *
 	 * @param string $path Path.
 	 * @return string
 	 */
 	private static function head( string $path ): string {
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents, WordPress.PHP.NoSilencedErrors.Discouraged -- Local file, 32 bytes.
-		$bytes = @file_get_contents( $path, false, null, 0, 32 );
-
-		return false === $bytes ? '' : $bytes;
+		return FileProcessor::head( $path );
 	}
 
 	/**
@@ -467,14 +519,27 @@ final class AttachmentGps {
 	}
 
 	/**
-	 * Whether the attachment is an image of a supported type.
+	 * Whether the attachment is an image or video of a supported type.
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 Also videos.
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @return bool
 	 */
 	public static function is_supported( int $attachment_id ): bool {
 		return 'attachment' === get_post_type( $attachment_id ) && in_array( (string) get_post_mime_type( $attachment_id ), self::MIME_TYPES, true );
+	}
+
+	/**
+	 * Whether the attachment is a video of a supported type.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return bool
+	 */
+	public static function is_video( int $attachment_id ): bool {
+		return 'attachment' === get_post_type( $attachment_id ) && in_array( (string) get_post_mime_type( $attachment_id ), self::VIDEO_MIME_TYPES, true );
 	}
 }

@@ -2,12 +2,13 @@
 /**
  * Location data status in the media library.
  *
- * - list view: column "Location data" for images in scope,
+ * - list view: column "Location data" for images and videos in scope,
  * - attachment details (modal and edit screen): field with status, reason
  *   and the button "Remove location data again" (assets/js/media.js, REST).
  *
  * @package hej-microblog
  * @since   0.3.0
+ * @since   1.0.0-rc.1 Also videos.
  */
 
 declare(strict_types=1);

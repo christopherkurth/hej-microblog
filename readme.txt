@@ -30,11 +30,12 @@ Phone photos contain the place where they were taken. Micro posts are often publ
 * A template per format; switching the format never replaces real content.
 * A format bar above the canvas and a sidebar panel "Microblog" for camera data, indexing and the location.
 
-= Photos without their location =
+= Photos and videos without their location =
 
 * GPS data and place names are removed from every file of an image (all sizes, the original, embedded images) before it is published.
+* Videos (MP4, MOV, M4V, 3GP) and motion photos too: the location in their metadata is removed in place, without re-encoding and without loading the video into memory.
 * In place and without re-encoding: camera and exposure data, colour profile and copyright stay. JPEG, HEIC/HEIF, AVIF, WebP and PNG.
-* The status of every image in the editor, the media library, the REST API and WP-CLI, with "Remove location data again".
+* The status of every image and video in the editor, the media library, the REST API and WP-CLI, with "Remove location data again".
 
 = Output =
 
@@ -80,6 +81,10 @@ In the admin menu under "Microblog", and on your site under `/micro/` (the base 
 
 GPS coordinates (EXIF and XMP) and place names (XMP and IPTC) of images uploaded to or used in a micro post, from every file of the image. It happens on upload and again when the micro post is saved, so it is done before the post is published or federated. Other uploads are not touched.
 
+= And videos? =
+
+MP4, MOV, M4V and 3GP videos and the videos inside motion photos (JPEG and HEIC) are cleaned the same way: the location in their QuickTime metadata and XMP is overwritten in place. Videos that record the position while filming (a GPS track, e.g. of action cameras) are only reported with the status "failed", because the track cannot be removed without rewriting the file. Subtitle tracks (often used by drones for the position), audio files and other video formats such as WebM are not checked; the editor shows a note for such videos.
+
 = Is the location of a photo lost? =
 
 No. Before removal the values are stored privately with the image. They are never output. Only if you click "Use location from photo" in the editor, the coordinates and the place name are copied into the location of the micro post, which stays private until you make it public.
@@ -112,7 +117,7 @@ All settings are removed. The micro posts, their images and the stored location 
 
 == Privacy ==
 
-* GPS coordinates and place names are removed from the image files of micro posts before they are published. They are stored only in private post meta of the image (not in the REST API, never output).
+* GPS coordinates and place names are removed from the image and video files of micro posts before they are published. They are stored only in private post meta of the image (not in the REST API, never output).
 * The location of a micro post (WordPress Geodata fields) is private by default. It is shown on the site or sent to the Fediverse only if you make it public.
 * The plugin makes no external requests and sets no cookies. Federation is done by the ActivityPub plugin, if you use it.
 

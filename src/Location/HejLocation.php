@@ -97,9 +97,11 @@ final class HejLocation {
 	 *
 	 * The GPS time stamp is UTC and exact. Without it the capture time that
 	 * WordPress read from the camera data (local camera time stored as UTC,
-	 * as HEJ Location does without an offset).
+	 * as HEJ Location does without an offset), for videos the creation time
+	 * WordPress read from the video.
 	 *
 	 * @since 1.0.0-beta.2
+	 * @since 1.0.0-rc.1 Creation time of videos.
 	 *
 	 * @param int                  $attachment_id Attachment ID.
 	 * @param array<string, mixed> $data          Location data.
@@ -116,6 +118,11 @@ final class HejLocation {
 
 		$meta    = wp_get_attachment_metadata( $attachment_id );
 		$created = is_array( $meta ) && isset( $meta['image_meta'] ) && is_array( $meta['image_meta'] ) ? ( $meta['image_meta']['created_timestamp'] ?? 0 ) : 0;
+
+		// wp_read_video_metadata() stores it at the top level.
+		if ( ( ! is_numeric( $created ) || (int) $created <= 0 ) && is_array( $meta ) ) {
+			$created = $meta['created_timestamp'] ?? 0;
+		}
 
 		return is_numeric( $created ) && (int) $created > 0 ? (int) $created : null;
 	}

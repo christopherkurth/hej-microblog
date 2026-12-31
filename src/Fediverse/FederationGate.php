@@ -1,15 +1,16 @@
 <?php
 /**
- * Holds back the federation of micro posts with unclean images.
+ * Holds back the federation of micro posts with unclean images or videos.
  *
- * If an image of a published micro post still has the location status
- * failed, pending or was never checked, ActivityPub must not send the post:
+ * If an image or video of a published micro post still has the location
+ * status failed, pending or was never checked, ActivityPub must not send the post:
  * other servers would receive the location. activitypub_is_post_disabled
  * returns true for such a post (Scheduler\Post::triage() on
  * wp_after_insert_post, priority 33, and the transformer factory skip it).
  *
  * The removal runs on save_post (priority 5) before; a post whose images
- * are clean federates normally. After "Remove location data again" the
+ * and videos are clean federates normally. Videos in formats the plugin
+ * cannot check (WebM, Ogg, AVI, WMV …) do not hold anything back. After "Remove location data again" the
  * post federates with the next save: ActivityPub then sends a Create (for
  * posts older than a month only if the editor sends the federation
  * setting, which the block editor does).
@@ -22,6 +23,7 @@
  *
  * @package hej-microblog
  * @since   0.6.0
+ * @since   1.0.0-rc.1 Also videos.
  */
 
 declare(strict_types=1);
@@ -73,12 +75,14 @@ final class FederationGate {
 	}
 
 	/**
-	 * Returns the images of a micro post that are not clean yet.
+	 * Returns the images and videos of a micro post that are not clean yet.
 	 *
-	 * Supported images (JPEG, PNG, WebP, HEIC/HEIF, AVIF) with the status
-	 * failed or pending or without status (never checked).
+	 * Supported images (JPEG, PNG, WebP, HEIC/HEIF, AVIF) and videos (MP4,
+	 * MOV, M4V, 3GP) with the status failed or pending or without status
+	 * (never checked).
 	 *
 	 * @since 0.6.0
+	 * @since 1.0.0-rc.1 Also videos (PostImages::media_ids()).
 	 *
 	 * @param WP_Post $post Micro post.
 	 * @return int[] Attachment IDs.
@@ -86,7 +90,7 @@ final class FederationGate {
 	public static function unclean_images( WP_Post $post ): array {
 		return array_values(
 			array_filter(
-				PostImages::ids( $post ),
+				PostImages::media_ids( $post ),
 				static function ( int $id ): bool {
 					if ( ! AttachmentGps::is_supported( $id ) ) {
 						return false;
@@ -119,7 +123,7 @@ final class FederationGate {
 		 * @since 0.6.0
 		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
 		 *
-		 * @param bool    $held Default: ActivityPub federates micro posts, the option is on and an image still has location data or was not checked.
+		 * @param bool    $held Default: ActivityPub federates micro posts, the option is on and an image or video still has location data or was not checked.
 		 * @param WP_Post $post Micro post.
 		 */
 		return (bool) apply_filters( 'hej_microblog_hold_federation', $held, $post );
