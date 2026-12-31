@@ -29,14 +29,6 @@ defined( 'ABSPATH' ) || exit;
 final class SystemStatus {
 
 	/**
-	 * Transient for the one-time notice after activation.
-	 *
-	 * @since 0.3.0
-	 * @var string
-	 */
-	public const string ACTIVATION_TRANSIENT = 'hejmicroblog_activation_check';
-
-	/**
 	 * Registers the hooks.
 	 *
 	 * @since 0.3.0
@@ -110,7 +102,6 @@ final class SystemStatus {
 		 * Filters the checks of the system status.
 		 *
 		 * @since 0.3.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param array<string, array{label: string, ok: bool, required: bool, message: string}> $checks Checks.
 		 */
@@ -181,25 +172,16 @@ final class SystemStatus {
 	}
 
 	/**
-	 * Shows a notice if a requirement is missing (micro screens, settings page) and once after activation.
+	 * Shows a notice if a requirement is missing, only on the screens of micro posts and the settings page.
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 Neither after activation nor in the media library.
 	 *
 	 * @return void
 	 */
 	public static function render_notices(): void {
-		if ( ! current_user_can( 'upload_files' ) ) {
+		if ( ! current_user_can( 'upload_files' ) || ! self::is_relevant_screen() ) {
 			return;
-		}
-
-		$after_activation = current_user_can( 'activate_plugins' ) && false !== get_transient( self::ACTIVATION_TRANSIENT );
-
-		if ( ! $after_activation && ! self::is_relevant_screen() ) {
-			return;
-		}
-
-		if ( $after_activation ) {
-			delete_transient( self::ACTIVATION_TRANSIENT );
 		}
 
 		$missing = self::missing_requirements();
@@ -237,7 +219,7 @@ final class SystemStatus {
 			return false;
 		}
 
-		return PostType::NAME === $screen->post_type || 'settings_page_' . SettingsPage::PAGE === $screen->id || 'upload' === $screen->id;
+		return PostType::NAME === $screen->post_type || 'settings_page_' . SettingsPage::PAGE === $screen->id;
 	}
 
 	/**

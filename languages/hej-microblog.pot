@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-31T13:46:16+00:00\n"
+"POT-Creation-Date: 2026-12-31T16:45:08+00:00\n"
 "Project-Id-Version: HEJ Microblog 1.0.0-beta.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hej-microblog\n"
 "X-Domain: hej-microblog\n"
@@ -78,8 +78,8 @@ msgstr ""
 
 #: src/Admin/FediverseSettings.php:100
 #: src/Admin/FediverseSettings.php:189
-#: src/Admin/MediaLibrary.php:91
-#: src/Admin/MediaLibrary.php:136
+#: src/Admin/MediaLibrary.php:94
+#: src/Admin/MediaLibrary.php:141
 msgid "Location data"
 msgstr ""
 
@@ -135,13 +135,13 @@ msgstr ""
 msgid "Category, tag and author feeds stay unchanged. The microblog always has its own feeds, also per format:"
 msgstr ""
 
-#: src/Admin/MediaLibrary.php:164
+#: src/Admin/MediaLibrary.php:169
 #: assets/js/editor.js:940
 msgid "Remove location data again"
 msgstr ""
 
 #: src/Admin/PermalinkSettings.php:59
-#: src/Admin/SettingsPage.php:351
+#: src/Admin/SettingsPage.php:350
 msgid "Microblog base"
 msgstr ""
 
@@ -286,144 +286,144 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:379
+#: src/Admin/SettingsPage.php:378
 msgid "Uninstall"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:380
-#: src/Admin/SettingsPage.php:488
+#: src/Admin/SettingsPage.php:379
+#: src/Admin/SettingsPage.php:487
 msgid "Delete content"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:400
+#: src/Admin/SettingsPage.php:399
 msgid "General"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:401
+#: src/Admin/SettingsPage.php:400
 msgid "Search engines"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:402
+#: src/Admin/SettingsPage.php:401
 #: assets/js/editor.js:1467
 #: assets/js/editor.js:1581
 msgid "Fediverse"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:403
+#: src/Admin/SettingsPage.php:402
 msgid "Advanced"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:408
+#: src/Admin/SettingsPage.php:407
 msgid "Settings sections"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:418
-#: src/Admin/SystemStatus.php:222
+#: src/Admin/SettingsPage.php:417
+#: src/Admin/SystemStatus.php:204
 msgid "System status"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:468
+#: src/Admin/SettingsPage.php:467
 msgid "Change the URL base on the permalink screen:"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:470
+#: src/Admin/SettingsPage.php:469
 msgid "Settings → Permalinks"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:489
+#: src/Admin/SettingsPage.php:488
 msgid "Also remove all content when the plugin is deleted"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:490
+#: src/Admin/SettingsPage.php:489
 msgid "Warning:"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:491
+#: src/Admin/SettingsPage.php:490
 msgid "Deletes all micro posts and their images that are not used elsewhere. This cannot be undone."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:68
+#: src/Admin/SystemStatus.php:60
 msgid "Location data cleaner"
 msgstr ""
 
-#: src/Admin/SystemStatus.php:71
+#: src/Admin/SystemStatus.php:63
 msgid "Built into the plugin, without an external library. Removes GPS data and place names from JPEG, HEIC/HEIF, AVIF, WebP and PNG, from MP4, MOV, M4V and 3GP videos and from motion photos, without re-encoding."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:74
+#: src/Admin/SystemStatus.php:66
 msgid "Uploads folder writable"
 msgstr ""
 
-#: src/Admin/SystemStatus.php:78
+#: src/Admin/SystemStatus.php:70
 msgid "Cleaned files can replace the originals."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:79
+#: src/Admin/SystemStatus.php:71
 msgid "Location data cannot be removed: cleaned files cannot be written. Images and videos keep their location data."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:82
+#: src/Admin/SystemStatus.php:74
 msgid "PHP extension exif"
 msgstr ""
 
-#: src/Admin/SystemStatus.php:86
+#: src/Admin/SystemStatus.php:78
 msgid "WordPress reads camera data of JPEG images itself."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:87
+#: src/Admin/SystemStatus.php:79
 msgid "WordPress cannot read camera data itself. For micro posts the plugin fills it in; removing location data is not affected."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:90
+#: src/Admin/SystemStatus.php:82
 msgid "Imagick with HEIC support"
 msgstr ""
 
-#: src/Admin/SystemStatus.php:94
+#: src/Admin/SystemStatus.php:86
 msgid "WordPress converts HEIC photos to JPEG on the server. Imagick keeps metadata in resized images; the plugin removes the location data from every size."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:96
+#: src/Admin/SystemStatus.php:88
 msgid "The server cannot convert HEIC photos. The block editor converts them in the browser (client-side media processing is active)."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:97
+#: src/Admin/SystemStatus.php:89
 msgid "The server cannot convert HEIC photos, and client-side media processing is not active: WordPress rejects HEIC uploads. JPEG works."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:100
+#: src/Admin/SystemStatus.php:92
 msgid "GD"
 msgstr ""
 
-#: src/Admin/SystemStatus.php:104
+#: src/Admin/SystemStatus.php:96
 msgid "Fallback image editor: resized images contain no metadata at all. Also used to decode cleaned files before they replace the originals."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:105
+#: src/Admin/SystemStatus.php:97
 msgid "Without GD (and without Imagick) cleaned files are checked only structurally before they replace the originals."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:152
+#: src/Admin/SystemStatus.php:143
 msgid "What the removal of location data from images and videos of micro posts needs on this server."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:157
+#: src/Admin/SystemStatus.php:148
 msgid "Available"
 msgstr ""
 
-#: src/Admin/SystemStatus.php:161
+#: src/Admin/SystemStatus.php:152
 msgid "Missing (required)"
 msgstr ""
 
-#: src/Admin/SystemStatus.php:165
+#: src/Admin/SystemStatus.php:156
 msgid "Not available"
 msgstr ""
 
-#: src/Admin/SystemStatus.php:213
+#: src/Admin/SystemStatus.php:195
 msgid "HEJ Microblog cannot remove location data from images and videos."
 msgstr ""
 
 #. translators: %s: list of missing requirements
-#: src/Admin/SystemStatus.php:217
+#: src/Admin/SystemStatus.php:199
 #, php-format
 msgid "Missing: %s."
 msgstr ""
@@ -518,30 +518,30 @@ msgid "Comments label (\"Write a comment\", \"3 comments\")"
 msgstr ""
 
 #: src/Editor/Editor.php:137
-#: src/Editor/FormatTemplates.php:160
+#: src/Editor/FormatTemplates.php:159
 msgid "What’s happening?"
 msgstr ""
 
-#: src/Editor/FormatTemplates.php:161
+#: src/Editor/FormatTemplates.php:160
 msgid "Say something about it…"
 msgstr ""
 
-#: src/Editor/FormatTemplates.php:174
+#: src/Editor/FormatTemplates.php:173
 msgid "Add a quote…"
 msgstr ""
 
-#: src/Editor/FormatTemplates.php:177
+#: src/Editor/FormatTemplates.php:176
 msgid "Paste a link and say something about it…"
 msgstr ""
 
-#: src/FallbackTitle.php:189
-#: src/PostType.php:210
+#: src/FallbackTitle.php:217
+#: src/PostType.php:208
 msgctxt "post type singular name"
 msgid "Micro post"
 msgstr ""
 
 #. translators: 1: post date, 2: post time (date and time format of the site).
-#: src/FallbackTitle.php:194
+#: src/FallbackTitle.php:222
 #, php-format
 msgid "Micro post from %1$s, %2$s"
 msgstr ""
@@ -591,19 +591,19 @@ msgctxt "post format"
 msgid "Chat"
 msgstr ""
 
-#: src/Location/FromImage.php:163
+#: src/Location/FromImage.php:162
 msgid "This is not a micro post."
 msgstr ""
 
-#: src/Location/FromImage.php:170
+#: src/Location/FromImage.php:169
 msgid "The location of micro posts is managed by another plugin on this site. Use its location panel to take the location from a photo."
 msgstr ""
 
-#: src/Location/FromImage.php:182
+#: src/Location/FromImage.php:181
 msgid "The image or video is not used in this micro post. Save the micro post first."
 msgstr ""
 
-#: src/Location/FromImage.php:189
+#: src/Location/FromImage.php:188
 msgid "The image or video has no stored location."
 msgstr ""
 
@@ -627,119 +627,119 @@ msgstr ""
 msgid "The location of this micro post was set with HEJ Location. To take it from a photo, enable micro posts in the settings of HEJ Location. You can still show, hide or remove the location here."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:126
+#: src/Media/AttachmentMeta.php:132
 msgid "Location data of the image or video, read before it was removed from the files. Private."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:134
+#: src/Media/AttachmentMeta.php:140
 msgid "Status of the removal of location data."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:143
+#: src/Media/AttachmentMeta.php:149
 msgid "Details of the last check for location data."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:303
+#: src/Media/AttachmentMeta.php:293
 msgid "No location data"
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:304
+#: src/Media/AttachmentMeta.php:294
 msgid "Check in progress"
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:305
+#: src/Media/AttachmentMeta.php:295
 msgid "Location data removed"
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:306
+#: src/Media/AttachmentMeta.php:296
 msgid "Location data could not be removed"
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:307
+#: src/Media/AttachmentMeta.php:297
 msgid "Not checked yet"
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:323
+#: src/Media/AttachmentMeta.php:313
 msgid "A file of the image or video could not be read."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:324
+#: src/Media/AttachmentMeta.php:314
 msgid "The file format is not supported."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:325
+#: src/Media/AttachmentMeta.php:315
 msgid "The metadata of a file could not be read completely."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:326
+#: src/Media/AttachmentMeta.php:316
 msgid "A file contains location data in extended XMP metadata, which cannot be removed without rewriting the file."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:327
+#: src/Media/AttachmentMeta.php:317
 msgid "A file contains compressed XMP metadata, which cannot be checked."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:328
+#: src/Media/AttachmentMeta.php:318
 msgid "The metadata of the HEIF/AVIF file are stored in an unsupported way."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:329
+#: src/Media/AttachmentMeta.php:319
 msgid "A cleaned file could not be written. Check the permissions of the uploads folder."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:330
+#: src/Media/AttachmentMeta.php:320
 msgid "A cleaned file could not be decoded, so the original was kept."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:331
+#: src/Media/AttachmentMeta.php:321
 msgid "A cleaned file failed the structure check, so the original was kept."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:332
+#: src/Media/AttachmentMeta.php:322
 msgid "Cleaning would have changed the camera data, so the original was kept."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:333
+#: src/Media/AttachmentMeta.php:323
 msgid "A file still contains location data after cleaning."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:334
+#: src/Media/AttachmentMeta.php:324
 msgid "The image or video has no files."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:335
+#: src/Media/AttachmentMeta.php:325
 msgid "The video records the location continuously in a metadata track (e.g. GPS of an action camera or drone). The plugin cannot remove it, so the original was kept."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:336
+#: src/Media/AttachmentMeta.php:326
 msgid "The video contains a metadata track of an unknown kind, which the plugin cannot check for location data."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:337
+#: src/Media/AttachmentMeta.php:327
 msgid "The photo contains a video (motion photo) that could not be read."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:338
+#: src/Media/AttachmentMeta.php:328
 msgid "The metadata of a file are too large or too deeply nested to be checked safely."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:339
+#: src/Media/AttachmentMeta.php:329
 msgid "A file contains XMP metadata in an encoding whose location data cannot be removed without changing its length."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:340
+#: src/Media/AttachmentMeta.php:330
 msgid "The video stores its metadata compressed, so the plugin cannot check it for location data. The original was kept."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:341
+#: src/Media/AttachmentMeta.php:331
 msgid "The metadata of a file contain coordinates that the plugin cannot remove safely, so the original was kept."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:342
+#: src/Media/AttachmentMeta.php:332
 msgid "An unexpected error occurred while checking or cleaning a file, so the original was kept."
 msgstr ""
 
-#: src/Media/AttachmentMeta.php:343
+#: src/Media/AttachmentMeta.php:333
 msgid "Unknown error."
 msgstr ""
 
@@ -750,65 +750,65 @@ msgid "Micro posts: %s"
 msgstr ""
 
 #. translators: %s: focal length in millimeters (35 mm equivalent).
-#: src/Output/CameraData.php:288
+#: src/Output/CameraData.php:286
 #, php-format
 msgid "%s mm (35 mm equiv.)"
 msgstr ""
 
 #. translators: %s: focal length in millimeters.
-#: src/Output/CameraData.php:292
+#: src/Output/CameraData.php:290
 #, php-format
 msgid "%s mm"
 msgstr ""
 
 #. translators: 1: focal length, e.g. "6.8 mm", 2: 35 mm equivalent focal length in millimeters.
-#: src/Output/CameraData.php:296
+#: src/Output/CameraData.php:294
 #, php-format
 msgid "%1$s (%2$s mm equiv.)"
 msgstr ""
 
 #. translators: %s: f-number, e.g. "2.8".
-#: src/Output/CameraData.php:318
+#: src/Output/CameraData.php:316
 #, php-format
 msgid "f/%s"
 msgstr ""
 
 #. translators: %s: denominator of the exposure time, e.g. "250" for 1/250 s.
-#: src/Output/CameraData.php:338
+#: src/Output/CameraData.php:336
 #, php-format
 msgid "1/%s s"
 msgstr ""
 
 #. translators: %s: exposure time in seconds.
-#: src/Output/CameraData.php:342
+#: src/Output/CameraData.php:340
 #, php-format
 msgid "%s s"
 msgstr ""
 
 #. translators: %s: ISO sensitivity, e.g. "400".
-#: src/Output/CameraData.php:361
+#: src/Output/CameraData.php:359
 #, php-format
 msgid "ISO %s"
 msgstr ""
 
-#: src/Output/GallerySlider.php:287
+#: src/Output/GallerySlider.php:285
 msgctxt "aria-roledescription of a slider image"
 msgid "slide"
 msgstr ""
 
 #. translators: 1: number of the image, 2: number of images.
-#: src/Output/GallerySlider.php:289
+#: src/Output/GallerySlider.php:287
 #, php-format
 msgid "%1$d of %2$d"
 msgstr ""
 
-#: src/Output/GallerySlider.php:330
+#: src/Output/GallerySlider.php:328
 msgctxt "aria-roledescription of the gallery slider"
 msgid "carousel"
 msgstr ""
 
 #. translators: %s: number of images.
-#: src/Output/GallerySlider.php:332
+#: src/Output/GallerySlider.php:330
 #, php-format
 msgid "Gallery, %s image"
 msgid_plural "Gallery, %s images"
@@ -816,37 +816,37 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of the image.
-#: src/Output/GallerySlider.php:363
+#: src/Output/GallerySlider.php:361
 #, php-format
 msgid "Show image %d"
 msgstr ""
 
 #. translators: 1: number of the current image, 2: number of images. Placeholders are filled in by the script.
-#: src/Output/GallerySlider.php:370
+#: src/Output/GallerySlider.php:368
 #, php-format
 msgid "Image %1$s of %2$s"
 msgstr ""
 
-#: src/Output/GallerySlider.php:373
+#: src/Output/GallerySlider.php:371
 msgid "Previous image"
 msgstr ""
 
-#: src/Output/GallerySlider.php:376
+#: src/Output/GallerySlider.php:374
 msgid "Next image"
 msgstr ""
 
 #. translators: 1: latitude, 2: longitude (decimal degrees).
-#: src/Output/PostData.php:378
+#: src/Output/PostData.php:376
 #, php-format
 msgid "%1$s, %2$s"
 msgstr ""
 
-#: src/Output/PostData.php:477
+#: src/Output/PostData.php:479
 msgid "Write a comment"
 msgstr ""
 
 #. translators: %s: number of comments.
-#: src/Output/PostData.php:480
+#: src/Output/PostData.php:482
 #, php-format
 msgid "%s comment"
 msgid_plural "%s comments"
@@ -865,116 +865,116 @@ msgstr ""
 msgid "Short posts without a title."
 msgstr ""
 
-#: src/PostType.php:209
+#: src/PostType.php:207
 msgctxt "post type general name"
 msgid "Micro posts"
 msgstr ""
 
-#: src/PostType.php:211
+#: src/PostType.php:209
 msgctxt "admin menu"
 msgid "Microblog"
 msgstr ""
 
-#: src/PostType.php:212
+#: src/PostType.php:210
 msgctxt "add new on admin bar"
 msgid "Micro post"
 msgstr ""
 
-#: src/PostType.php:213
+#: src/PostType.php:211
 msgctxt "post"
 msgid "Add new micro post"
 msgstr ""
 
-#: src/PostType.php:214
+#: src/PostType.php:212
 msgid "Add new micro post"
 msgstr ""
 
-#: src/PostType.php:215
+#: src/PostType.php:213
 msgid "Edit micro post"
 msgstr ""
 
-#: src/PostType.php:216
+#: src/PostType.php:214
 msgid "New micro post"
 msgstr ""
 
-#: src/PostType.php:217
+#: src/PostType.php:215
 msgid "View micro post"
 msgstr ""
 
-#: src/PostType.php:218
+#: src/PostType.php:216
 msgid "View micro posts"
 msgstr ""
 
-#: src/PostType.php:219
+#: src/PostType.php:217
 msgid "Search micro posts"
 msgstr ""
 
-#: src/PostType.php:220
-#: src/Templates/BlockTemplates.php:208
+#: src/PostType.php:218
+#: src/Templates/BlockTemplates.php:207
 msgid "No micro posts found."
 msgstr ""
 
-#: src/PostType.php:221
+#: src/PostType.php:219
 msgid "No micro posts found in Trash."
 msgstr ""
 
-#: src/PostType.php:222
+#: src/PostType.php:220
 msgid "All micro posts"
 msgstr ""
 
-#: src/PostType.php:223
+#: src/PostType.php:221
 msgid "Micro post archives"
 msgstr ""
 
-#: src/PostType.php:224
+#: src/PostType.php:222
 msgid "Micro post attributes"
 msgstr ""
 
-#: src/PostType.php:225
+#: src/PostType.php:223
 msgid "Insert into micro post"
 msgstr ""
 
-#: src/PostType.php:226
+#: src/PostType.php:224
 msgid "Uploaded to this micro post"
 msgstr ""
 
-#: src/PostType.php:227
+#: src/PostType.php:225
 msgid "Filter micro posts list"
 msgstr ""
 
-#: src/PostType.php:228
+#: src/PostType.php:226
 msgid "Micro posts list navigation"
 msgstr ""
 
-#: src/PostType.php:229
+#: src/PostType.php:227
 msgid "Micro posts list"
 msgstr ""
 
-#: src/PostType.php:230
+#: src/PostType.php:228
 msgid "Micro post published."
 msgstr ""
 
-#: src/PostType.php:231
+#: src/PostType.php:229
 msgid "Micro post published privately."
 msgstr ""
 
-#: src/PostType.php:232
+#: src/PostType.php:230
 msgid "Micro post reverted to draft."
 msgstr ""
 
-#: src/PostType.php:233
+#: src/PostType.php:231
 msgid "Micro post scheduled."
 msgstr ""
 
-#: src/PostType.php:234
+#: src/PostType.php:232
 msgid "Micro post updated."
 msgstr ""
 
-#: src/PostType.php:235
+#: src/PostType.php:233
 msgid "Micro post link"
 msgstr ""
 
-#: src/PostType.php:236
+#: src/PostType.php:234
 msgid "A link to a micro post."
 msgstr ""
 
@@ -1020,23 +1020,23 @@ msgstr ""
 msgid "Sorry, you are not allowed to edit this image."
 msgstr ""
 
-#: src/Seo/SeoPress.php:431
+#: src/Seo/SeoPress.php:436
 msgid "SEOPress sets the whole site to noindex (Titles & Metas → Advanced). This wins over the settings below."
 msgstr ""
 
-#: src/Seo/SeoPress.php:435
+#: src/Seo/SeoPress.php:440
 msgid "SEOPress sets micro posts to noindex (Titles & Metas → Post Types). HEJ Microblog replaces this setting with the defaults below."
 msgstr ""
 
-#: src/Seo/SeoPress.php:437
+#: src/Seo/SeoPress.php:442
 msgid "SEOPress allows micro posts to be indexed (Titles & Metas → Post Types), but every format below is set to noindex. HEJ Microblog replaces the SEOPress setting."
 msgstr ""
 
-#: src/Seo/SeoPress.php:441
+#: src/Seo/SeoPress.php:446
 msgid "SEOPress sets the archive of micro posts to noindex (Titles & Metas → Archives). HEJ Microblog replaces this setting with the setting below."
 msgstr ""
 
-#: src/Seo/SeoPress.php:445
+#: src/Seo/SeoPress.php:450
 msgid "Micro posts are not included in the SEOPress XML sitemap (XML / HTML Sitemap → Post Types), although some formats may be indexed."
 msgstr ""
 

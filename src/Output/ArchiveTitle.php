@@ -75,7 +75,6 @@ final class ArchiveTitle {
 		 * Filters the title of the microblog archive and its format archives.
 		 *
 		 * @since 0.4.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string $title  Plain text title.
 		 * @param string $format Format slug, '' for the whole microblog.

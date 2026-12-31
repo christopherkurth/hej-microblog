@@ -4,7 +4,7 @@
  *
  * Single source for the editor (format bar) and, in a later stage, the
  * frontend. Icons are SVG files (Tabler Icons, MIT, see
- * assets/icons/NOTICE.md), rendered inline and hidden from assistive
+ * assets/icons/NOTICE.txt), rendered inline and hidden from assistive
  * technology; the label is the accessible name.
  *
  * "standard" (posts without format) has a label and an icon too, for the
@@ -103,7 +103,6 @@ final class Formats {
 		 * Filters the labels of the post formats.
 		 *
 		 * @since 0.2.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param array<string, string> $labels Format slug => label.
 		 */
@@ -158,7 +157,6 @@ final class Formats {
 		 * so it should use currentColor.
 		 *
 		 * @since 0.2.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param array<string, string> $icons Format slug => absolute path of an SVG file.
 		 */

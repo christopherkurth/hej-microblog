@@ -62,7 +62,6 @@ final class AdminBar {
 		 * Filters the node of the "+ New" menu after which "Micro post" is shown.
 		 *
 		 * @since 0.2.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string $after Node ID, default "new-post".
 		 */

@@ -60,7 +60,6 @@ final class AltText {
 		 * syntax that PHP (PCRE) and JavaScript understand alike.
 		 *
 		 * @since 0.6.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string[] $patterns Regular expressions without delimiters.
 		 */

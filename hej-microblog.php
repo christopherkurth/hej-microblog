@@ -4,7 +4,7 @@
  * Plugin URI:        https://github.com/christopherkurth/hej-microblog
  * Description:       Microblog posts without titles: a post type with timestamp permalinks, post format archives and feeds.
  * Version:           1.0.0-beta.2
- * Requires at least: 6.7
+ * Requires at least: 6.8
  * Requires PHP:      8.3
  * Author:            Christopher Kurth
  * Author URI:        https://christopherkurth.com

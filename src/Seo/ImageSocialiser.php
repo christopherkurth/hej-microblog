@@ -223,7 +223,6 @@ final class ImageSocialiser {
 		 * Filters whether Image Socialiser provides social images of micro posts.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool $available Active, enabled for micro posts and connected to SEOPress.
 		 */
@@ -249,14 +248,26 @@ final class ImageSocialiser {
 	 * connected to SEOPress): with another SEO plugin or without one, HEJ
 	 * Microblog outputs no social image and leaves Image Socialiser alone.
 	 *
+	 * Always for a micro post with a password: a card may show its photo
+	 * (featured image) or, until it is generated again, its former text.
+	 *
 	 * @since 0.5.0
+	 * @since 1.0.0-rc.1 No image for posts with a password.
 	 *
 	 * @param mixed $image Image data of Image Socialiser or null.
 	 * @param mixed $post  Post.
 	 * @return mixed
 	 */
 	public static function filter_resolved_image( $image, $post = null ) {
-		if ( ! $post instanceof WP_Post || PostType::NAME !== $post->post_type || ! self::available() ) {
+		if ( ! $post instanceof WP_Post || PostType::NAME !== $post->post_type ) {
+			return $image;
+		}
+
+		if ( '' !== (string) $post->post_password ) {
+			return null;
+		}
+
+		if ( ! self::available() ) {
 			return $image;
 		}
 
@@ -297,7 +308,6 @@ final class ImageSocialiser {
 		 * Filters whether the fallback title is written to the card title field of Image Socialiser.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $sync Default: Image Socialiser is active and micro posts are enabled there.
 		 * @param WP_Post $post Micro post.
@@ -342,20 +352,29 @@ final class ImageSocialiser {
 	 * Writes the current fallback title to the card title field of Image Socialiser.
 	 *
 	 * Only if the field is empty or still holds the value HEJ Microblog wrote.
+	 * A title from the text is also replaced while the sync is switched off if
+	 * the post has a password: Image Socialiser shows the field in the REST API.
 	 *
 	 * @since 0.5.0
+	 * @since 1.0.0-rc.1 Replaces a stored title once the post has a password.
 	 *
 	 * @param WP_Post $post    Micro post.
 	 * @param bool    $dry_run Optional. Only report what would happen.
 	 * @return string One of the SYNC_* values.
 	 */
 	public static function sync_title( WP_Post $post, bool $dry_run = false ): string {
-		if ( PostType::NAME !== $post->post_type || 'auto-draft' === $post->post_status || ! self::sync_title_enabled( $post ) ) {
+		if ( PostType::NAME !== $post->post_type || 'auto-draft' === $post->post_status ) {
 			return self::SYNC_SKIPPED;
 		}
 
-		$current  = (string) get_post_meta( $post->ID, self::TITLE_META, true );
-		$ours     = (string) get_post_meta( $post->ID, self::OUR_TITLE_META, true );
+		$current = (string) get_post_meta( $post->ID, self::TITLE_META, true );
+		$ours    = (string) get_post_meta( $post->ID, self::OUR_TITLE_META, true );
+		$protect = '' !== $ours && '' !== (string) $post->post_password;
+
+		if ( ! $protect && ! self::sync_title_enabled( $post ) ) {
+			return self::SYNC_SKIPPED;
+		}
+
 		$previous = self::$previous[ $post->ID ] ?? null;
 
 		if ( '' !== trim( $current ) && $current !== $ours && $current !== $previous ) {

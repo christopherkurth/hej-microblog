@@ -64,7 +64,6 @@ final class FormatAttributes {
 		 * Filters whether Bricks elements get format-<slug> and data-micro-format.
 		 *
 		 * @since 0.4.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $enabled Default true.
 		 * @param WP_Post $post    Micro post rendered by the element.

@@ -157,7 +157,6 @@ final class Sitemaps {
 		 * Filters the query arguments of micro posts in the core and SEOPress sitemaps.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param array<string, mixed> $args Query arguments.
 		 * @param array<string, mixed> $plan Selection (SitemapQuery::plan()).

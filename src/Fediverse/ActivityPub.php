@@ -140,7 +140,6 @@ final class ActivityPub {
 		 * to federate micro posts regardless of that selection.
 		 *
 		 * @since 0.6.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool $support Default false.
 		 */
@@ -333,7 +332,6 @@ final class ActivityPub {
 		 * Filters the ActivityStreams Place of a micro post (only public locations).
 		 *
 		 * @since 0.6.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param array<string, mixed>|null $place Place with type, latitude, longitude and name; null for none.
 		 * @param WP_Post                   $post  Micro post.
@@ -342,9 +340,10 @@ final class ActivityPub {
 	}
 
 	/**
-	 * Drops the EXIF data of image attachments if the camera data of the micro post is hidden.
+	 * Drops the EXIF data of image attachments if the camera data of the micro post is hidden or the post has a password.
 	 *
 	 * @since 0.6.0
+	 * @since 1.0.0-rc.1 None for posts with a password.
 	 *
 	 * @param mixed $exif_data     PropertyValue objects.
 	 * @param mixed $image_meta    Image meta (unused).
@@ -356,7 +355,8 @@ final class ActivityPub {
 
 		$post = self::current_post();
 
-		return null !== $post && ! Display::show_exif( $post ) ? array() : $exif_data;
+		// The stored password, not the cookie: see location().
+		return null !== $post && ( '' !== (string) $post->post_password || ! Display::show_exif( $post ) ) ? array() : $exif_data;
 	}
 
 	/**

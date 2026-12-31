@@ -117,7 +117,6 @@ final class FormatTemplates {
 		 * (hejmicroblog_allowed_blocks) are removed.
 		 *
 		 * @since 0.2.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param array<string, array> $templates Templates by format.
 		 */

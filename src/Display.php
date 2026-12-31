@@ -111,7 +111,6 @@ final class Display {
 		 * Filters whether the camera data of a micro post is shown.
 		 *
 		 * @since 0.2.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $show Whether the camera data is shown.
 		 * @param WP_Post $post Post object.
@@ -135,7 +134,6 @@ final class Display {
 		 * if its content leaves the website.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string[] $contexts Default single, list, feed, federation.
 		 */
@@ -160,7 +158,6 @@ final class Display {
 		 * images, no slider, no camera data line, no location.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string[] $contexts Default feed, federation.
 		 */
@@ -207,7 +204,6 @@ final class Display {
 		 *
 		 * @since 0.4.0
 		 * @since 0.5.0 Also "feed" and the contexts of hejmicroblog_contexts.
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string  $context 'single', 'list' or 'feed' ("federation" is never filtered).
 		 * @param WP_Post $post    Post object.
@@ -251,7 +247,6 @@ final class Display {
 		 * Filters whether the details (camera data, location) of a micro post are shown.
 		 *
 		 * @since 0.4.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $show    Whether they are shown.
 		 * @param WP_Post $post    Post object.

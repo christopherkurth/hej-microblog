@@ -85,7 +85,6 @@ final class FeedContent {
 		 * use the fallback title.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string  $feed_title Default ''.
 		 * @param WP_Post $post       Micro post.

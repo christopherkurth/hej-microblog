@@ -156,7 +156,6 @@ final class Attachments {
 		 * removed from the federated content of a micro post.
 		 *
 		 * @since 0.6.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $dedupe Default true.
 		 * @param WP_Post $post   Micro post.

@@ -19,6 +19,7 @@ package-lock.json
 CLAUDE.md
 CLAUDE.local.md
 /readme.md
+CHANGELOG.md
 composer.json
 composer.lock
 phpcs.xml.dist

@@ -16,6 +16,9 @@
  * Without Image Socialiser (inactive, micro posts not enabled there, or not
  * connected to SEOPress) every setting behaves like first_image.
  *
+ * A post with a password never uses its images or a generated card (which may
+ * show its photo or text): only "own" or "seopress", see SeoPress::filter_image().
+ *
  * @package hej-microblog
  * @since   0.5.0
  */
@@ -112,7 +115,6 @@ final class SocialImage {
 		 * Filters the source of the social image of a micro post.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string  $source  "own", "first_image", "plugin" or "seopress".
 		 * @param WP_Post $post    Micro post.
@@ -158,6 +160,10 @@ final class SocialImage {
 	private static function resolve( WP_Post $post, string $network, string $setting ): string {
 		if ( self::has_own( $post, $network ) ) {
 			return self::OWN;
+		}
+
+		if ( '' !== (string) $post->post_password ) {
+			return self::SEOPRESS;
 		}
 
 		$plugin = ImageSocialiser::available();

@@ -6,6 +6,9 @@
  * - attachment details (modal and edit screen): field with status, reason
  *   and the button "Remove location data again" (assets/js/media.js, REST).
  *
+ * Both only for media the user may edit: "removed" tells that a photo contained
+ * a location.
+ *
  * @package hej-microblog
  * @since   0.3.0
  * @since   1.0.0-rc.1 Also videos.
@@ -98,6 +101,7 @@ final class MediaLibrary {
 	 * Renders the column.
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 A dash for media the user may not edit.
 	 *
 	 * @param mixed $column  Column key.
 	 * @param mixed $post_id Attachment ID.
@@ -110,7 +114,7 @@ final class MediaLibrary {
 
 		$post_id = (int) $post_id;
 
-		if ( ! AttachmentGps::is_supported( $post_id ) || ! AttachmentGps::in_scope( $post_id ) ) {
+		if ( ! current_user_can( 'edit_post', $post_id ) || ! AttachmentGps::is_supported( $post_id ) || ! AttachmentGps::in_scope( $post_id ) ) {
 			echo '<span aria-hidden="true">—</span>';
 			return;
 		}
@@ -122,13 +126,14 @@ final class MediaLibrary {
 	 * Adds the field to the attachment details.
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 Not for media the user may not edit.
 	 *
 	 * @param mixed $fields Fields.
 	 * @param mixed $post   Attachment.
 	 * @return mixed
 	 */
 	public static function add_field( $fields, $post ) {
-		if ( ! is_array( $fields ) || ! $post instanceof WP_Post || ! AttachmentGps::is_supported( $post->ID ) || ! AttachmentGps::in_scope( $post->ID ) ) {
+		if ( ! is_array( $fields ) || ! $post instanceof WP_Post || ! current_user_can( 'edit_post', $post->ID ) || ! AttachmentGps::is_supported( $post->ID ) || ! AttachmentGps::in_scope( $post->ID ) ) {
 			return $fields;
 		}
 

@@ -10,7 +10,8 @@
 #
 # Passes (one fresh site each, side by side, gone when the pass ends):
 #   core          HEJ Microblog alone, English, Twenty Twenty-Five (blueprint-core.json):
-#                 render-test.php and media-test.php (uploads of videos and motion photos)
+#                 render-test.php, media-test.php (uploads of videos and motion photos) and access-test.php
+#                 (roles, passwords, admin lists, notices)
 #   integrations  the same with SEOPress and ActivityPub from WordPress.org, German site language
 #                 (blueprint-integrations.json); needs a connection to download them
 #   hej-location  with the unchanged release ZIP of HEJ Location from GitHub, enabled for micro
@@ -60,7 +61,7 @@ expected_logs() {
 	case "$1" in
 		hej-location) echo "hej-location-enabled hej-location-disabled" ;;
 		migrate | migrate-network) echo "$1" ;;
-		*) echo "$1 $1-media" ;;
+		*) echo "$1 $1-media $1-access" ;;
 	esac
 }
 

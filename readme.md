@@ -30,7 +30,7 @@ Feedback on betas is welcome as GitHub issues.
 
 ## Requirements
 
-- WordPress 6.7 or later (also on multisite: every setting is stored per site)
+- WordPress 6.8 or later (also on multisite: every setting is stored per site)
 - PHP 8.3 or later
 - Writable uploads folder (location data is removed in place)
 
@@ -39,6 +39,7 @@ Optional, each detected at runtime (without it the part is simply not active):
 - [Bricks](https://bricksbuilder.io/) as theme: condition, dynamic tags and format attributes for templates built in Bricks (tested with 2.5). With a block theme the plugin brings its own templates.
 - [SEOPress](https://www.seopress.org/): indexing, titles, meta description, social images and sitemaps of micro posts (tested with 10.4). Without SEOPress the plugin uses the core robots tag and sitemaps.
 - [ActivityPub](https://wordpress.org/plugins/activitypub/): federation of micro posts (tested with 9.5), see "Fediverse".
+- [HEJ Location](https://github.com/christopherkurth/hej-location) (1.0.4 or later): manages the location of micro posts, see "Location".
 - [Image Socialiser](https://github.com/krafit/image-socialiser): generated social images (tested with 1.0.0-beta.3, with SEOPress as its SEO adapter).
 
 ## Installation
@@ -112,7 +113,7 @@ Versions with a suffix (`1.0.0-beta.2`, `1.0.0-rc.1`) are pre-releases and only 
 
 ## Translations
 
-English is the source language. A German translation (informal) is included. The plugin loads its translations, also those of its scripts, from its own `languages/` folder; a language pack in `wp-content/languages/plugins/` takes precedence.
+English is the source language. A German translation (informal) is included. WordPress loads the translations from the `languages/` folder of the plugin (header `Domain Path`, since WordPress 6.8; no `load_plugin_textdomain()`), those of the scripts through `wp_set_script_translations()`; a language pack in `wp-content/languages/plugins/` takes precedence.
 
 ## Development
 
@@ -150,11 +151,11 @@ Release build (the same script as in CI):
 ```sh
 composer release                       # bin/build-release.sh → dist/hej-microblog/ and dist/hej-microblog-<version>.zip
 bin/build-release.sh --dir-only        # only dist/hej-microblog/ (for Plugin Check)
-bin/check-version.sh 1.0.0-beta.2      # header, constant, readme.txt, package.json and lock agree
+bin/check-version.sh 1.0.0-beta.2      # header, constant, readme.txt, package.json and lock agree; also the oldest supported WordPress
 wp plugin check "$PWD/dist/hej-microblog" --slug=hej-microblog   # Plugin Check on the release files
 ```
 
-`.distignore` is the one rule for what ships (also what goes to SVN `trunk/`).
+`.distignore` is the one rule for what ships (also what goes to SVN `trunk/`). `CHANGELOG.md` does not ship; `readme.txt` has the short version and links to it.
 
 ### Tests
 
@@ -165,7 +166,7 @@ composer test:playground   # with WordPress, in a throwaway WordPress Playground
 
 The tests are plain PHP scripts that count their checks and exit with 1 on a failure; there is no test framework. `composer test` needs PHP with GD (exif and ImageMagick add checks if available) and runs in the `tests` job of `lint.yml`. The test images and videos (`tests/fixtures/`) are generated at runtime with invented camera data. Random values come from one seed, printed at the start and at the end; `HEJ_TESTS_SEED=<n>` repeats a run. Skipped checks are listed at the end. `video-test.php` also cleans a sparse 400 MB video in a child process with `memory_limit=32M` (also with an unknown brand, and two files that must fail without being loaded), and changes the metadata of test videos at random (400 rounds from the seed): no exception, the same file length, and no readable coordinates left in `udta` or `meta` without the status "failed".
 
-`composer test:playground` runs `tests/wordpress/render-test.php` and `media-test.php` (real uploads of videos and motion photos to micro posts) with WP-CLI in throwaway Playground sites (SQLite, plugin from the release folder): `core` (the plugin alone, English, Twenty Twenty-Five) and `integrations` (with SEOPress and ActivityPub from WordPress.org, German). Three more passes run at the same time: `hej-location` (`location-test.php`: HEJ Location 1.0.4 with micro posts enabled and not enabled; its release ZIP is downloaded once to `.cache/` and checked against a fixed SHA-256), `migrate` and `migrate-network` (`migrate-test.php`: `bin/migrate-prefix.php` with invented old data on a single site and on a network; dry run, run, second run, conflicts, and runs that a database error breaks off at many different writes). `HEJ_TESTS_ONLY=core` runs one pass, a list with commas several; logs go to `tests/output/wordpress/`. The render test refuses to run outside that Playground, so it never touches a site with real data. The checks for Bricks (commercial theme) and the real Image Socialiser (not on WordPress.org) are manual: a blueprint cannot install them, so the passes skip them.
+`composer test:playground` runs `tests/wordpress/render-test.php`, `media-test.php` (real uploads of videos and motion photos to micro posts) and `access-test.php` (administrator, authors and contributor with posts of others: private meta and XML-RPC, micro posts with a password, admin lists, notices, German texts) with WP-CLI in throwaway Playground sites (SQLite, plugin from the release folder): `core` (the plugin alone, English, Twenty Twenty-Five) and `integrations` (with SEOPress and ActivityPub from WordPress.org, German). Three more passes run at the same time: `hej-location` (`location-test.php`: HEJ Location 1.0.4 with micro posts enabled and not enabled; its release ZIP is downloaded once to `.cache/` and checked against a fixed SHA-256), `migrate` and `migrate-network` (`migrate-test.php`: `bin/migrate-prefix.php` with invented old data on a single site and on a network; dry run, run, second run, conflicts, and runs that a database error breaks off at many different writes). `HEJ_TESTS_ONLY=core` runs one pass, a list with commas several; logs go to `tests/output/wordpress/`. The render test refuses to run outside that Playground, so it never touches a site with real data. The checks for Bricks (commercial theme) and the real Image Socialiser (not on WordPress.org) are manual: a blueprint cannot install them, so the passes skip them.
 
 ### Screenshots
 
@@ -257,17 +258,19 @@ Before a cleaned file replaces the original, it is checked in memory (structure,
 2. All files exist (`wp_generate_attachment_metadata`, also after a resumed upload and after client-side media processing): every file is checked again and cleaned where needed.
 3. Saving a micro post (`save_post_hejmicroblog`, priority 5, before `wp_after_insert_post` where the ActivityPub plugin schedules federation): images that are not clean yet are processed.
 
-**Stored privately:** before removal the values are stored in the attachment meta `_hejmicroblog_gps` (not in the REST API, never output by the plugin; only **Use location from photo** copies them into the post, see "Location"): `latitude`, `longitude` (decimal degrees), `altitude` (meters), `direction` (degrees), `direction_ref` (`T` true north, `M` magnetic north), `timestamp` (GPS time, ISO 8601 UTC), `place` (`city`, `region`, `country`, `country_code`, `sublocation`), `sources` (`exif`, `xmp`, `iptc`), `read_at`.
+**Stored privately:** before removal the values are stored in the attachment meta `_hejmicroblog_gps` (not in the REST API, never shown on the site; only **Use location from photo** copies them into the post, see "Location"): `latitude`, `longitude` (decimal degrees), `altitude` (meters), `direction` (degrees), `direction_ref` (`T` true north, `M` magnetic north), `timestamp` (GPS time, ISO 8601 UTC), `place` (`city`, `region`, `country`, `country_code`, `sublocation`), `sources` (`exif`, `xmp`, `iptc`), `read_at`.
 
 **Camera data:** `image_meta` of the attachment gets the fields WordPress cannot read (all of them for HEIC) plus `make`, `lens_make`, `lens_model`, `exposure_bias` and `focal_length_35mm`. `image_meta` is public in the REST API, so it never contains location data.
 
 **Status** (meta `_hejmicroblog_gps_status`): `none` (no location data), `pending` (upload in progress), `removed`, `failed`. Meta `_hejmicroblog_gps_report` keeps the reason, the time and the files with problems.
 
+No user may read or change the three fields through custom field APIs such as XML-RPC (`auth_callback` is always `false`): the first one holds the coordinates, and a forged status `removed` would open the federation gate. WordPress makes one exception that a plugin cannot switch off there: super admins of a multisite network pass every capability check. The plugin itself writes with `update_post_meta()`.
+
 **Where you see it:**
 
 - Editor, sidebar panel "Microblog": the images of the post with their status; for "failed" a warning with the file names and **Remove location data again**.
 - Editor, check before publishing: a warning if an image failed (federation can start right after publishing), a note if images are still unchecked (they are cleaned when publishing).
-- Media library: column "Location data" in the list view and field "Location data" in the attachment details, both with **Remove location data again**.
+- Media library: column "Location data" in the list view and field "Location data" in the attachment details, both with **Remove location data again** and only for media the user may edit (otherwise a dash or no field): "removed" tells that a photo contained a location.
 
 **Not supported (status "failed"):** location data in extended XMP (spread over several APP1 segments) and compressed XMP; such files would have to be rewritten. XMP in UTF-16 or UTF-32 is read and cleaned like UTF-8 (spaces in the same encoding); if it cannot be decoded, the status is "failed" (`xmp_encoding`).
 
@@ -316,7 +319,7 @@ Whether micro posts are federated is decided **only in the ActivityPub settings*
 - **Note without title:** micro posts are always sent as `Note`, without `name` and `summary`, and without the title in the content template.
 - **Content:** rendered in the render context `federation`, a syndication context like feeds: no slider, no camera data line, no location in the text, no empty paragraphs. Wherever ActivityPub transforms a post (publishing in the editor via REST, the outbox cron, the JSON view), the context is `federation`, independent of the request.
 - **Images as attachments:** the images ActivityPub attaches (at most its maximum, default 4, Settings → ActivityPub; Mastodon shows up to 4) are removed from the text, their captions stay as paragraphs, so images do not appear twice. Images beyond the maximum stay in the text. The alternative text of the image block becomes the image description (`name`). Filter `hejmicroblog_activitypub_dedupe_images` (`$dedupe`, `$post`).
-- **Camera data:** sent as EXIF data of the attachments only if camera data is shown for the micro post.
+- **Camera data:** sent as EXIF data of the attachments only if camera data is shown for the micro post, never for a post with a password.
 - **Location:** sent as `Place` (latitude, longitude, name) only if the location is public; otherwise never, even though ActivityPub sends a location without `geo_public` by default. Filter `hejmicroblog_activitypub_location` (`$place`, `$post`).
 - **Held back while location data remains:** with **Settings → Microblog → Fediverse → Do not federate micro posts while location data could not be removed from an image** (option `hejmicroblog_hold_federation_on_gps_failure`, on by default) a micro post is not federated while an image has the status `failed`, `pending` or was not checked yet (filter `hejmicroblog_hold_federation`, function `hejmicroblog_is_federation_held()`). The editor sidebar and the check before publishing show a notice. Once the data is removed, the next save federates the micro post (as `Create`, if it is younger than a month).
 - **Editor notices** (sidebar and check before publishing): "Only the first N images are shown in the Fediverse." if a micro post has more images than ActivityPub sends, and the notice about held back federation. The warning for images whose alternative text is empty or looks like a file name (`IMG_3067`, `DSCF1234`, the file name or title of the image; filter `hejmicroblog_alt_filename_patterns`) appears always, also without ActivityPub (accessibility).
@@ -367,6 +370,8 @@ If camera data is shown for a micro post (setting **Display → Camera data**, p
 
 Parts: camera (make and model, company suffixes removed, the make not repeated), lens (left out if it names the camera, e.g. phones and fixed lenses), focal length (with the 35 mm equivalent in brackets for small sensors, e.g. "6,8 mm (24 mm equiv.)"), aperture, shutter speed, ISO. Missing parts are left out; numbers follow the site language. The line is plain text, so it is styled like a caption (variables `--hej-microblog-meta-font-size`, `--hej-microblog-meta-color`, `--hej-microblog-meta-margin`).
 
+While a micro post asks for its password, there is no camera data: not in the blocks, the Bricks tags or the public functions. `hejmicroblog_get_camera_data()` without a post is also empty for an image uploaded to such a post.
+
 #### Gallery slider
 
 Gallery blocks of micro posts become an accessible slider; swiping and scroll snap work without JavaScript, a small script (`assets/js/slider.js`, no dependencies) adds previous/next buttons, dots (up to 10 images), a counter, arrow keys, Home/End and an announcement "Image 2 of 5" for screen readers. No autoplay; with reduced motion the slider jumps instead of scrolling. The first image loads eagerly, the others lazily. Captions, camera data and the lightbox of Bricks stay. Script and styles load only on pages that need them.
@@ -410,7 +415,7 @@ Location: comes exclusively from the WordPress Geodata convention (`geo_latitude
 
 #### Block theme templates
 
-With a block theme the plugin registers two templates (WordPress 6.7+), which the theme (`templates/single-hejmicroblog.html`, `templates/archive-hejmicroblog.html`) or the Site Editor can override:
+With a block theme the plugin registers two templates, which the theme (`templates/single-hejmicroblog.html`, `templates/archive-hejmicroblog.html`) or the Site Editor can override:
 
 - **Single micro post** (`hej-microblog//single-hejmicroblog`): `article.h-entry` with format and date (`dt-published`, `u-url`), the content (`e-content`), the location, optionally the Fediverse reactions, the comments (see "Comments") and links to the previous and next micro post. Camera data comes with the images, so the template has no camera data block.
 - **Micro post archive** (`hej-microblog//archive-hejmicroblog`, also for the format archives): a group `h-feed` with the archive title (`p-name`), the format navigation, a Query Loop of `article.h-entry` items (format and date, content, location, comments link with icon), pagination and a "No micro posts found." message.
@@ -482,7 +487,7 @@ Output:
 Besides the robots tag, for single micro posts:
 
 - **Title:** if SEOPress would render an empty title or only the site name, it gets "<fallback title> <separator> <site name>" (the variables `%%post_title%%`/`%%title%%` hold the fallback title). A title set in the micro post wins.
-- **Meta description:** if the micro post has none of its own, the excerpt or the text of the micro post, without HTML, shortened to 160 characters at a word boundary.
+- **Meta description:** if the micro post has none of its own, the excerpt or the text of the micro post, without HTML, shortened to 160 characters at a word boundary. None for a post with a password, also if it has an excerpt.
 - **Open Graph / Twitter Card:** the social image follows the setting "Social image" (see below); the first image of the micro post comes with width, height and alt text (`og:image`), `twitter:image` with alt text. Titles and descriptions follow the SEO title and description.
 
 Without SEOPress the plugin only sets the document `<title>` (see "Display titles") and renders no Open Graph tags.
@@ -497,7 +502,9 @@ Optional: [Image Socialiser](https://github.com/krafit/image-socialiser) by Simo
 - **First image** (`first_image`): micro posts with an image use their first image; without an image the SEOPress value stays.
 - **Image Socialiser** (`plugin`): every micro post uses the image of Image Socialiser; the first image is not set.
 
-Order of precedence, per network (`og:image`, `twitter:image`):
+**With a password** the setting does not apply: no photo of the post and no generated card (it may show the photo or the former text). What stays is the value of SEOPress itself, i.e. an image set in the post or the default image. If that is one of the photos of the post (SEOPress uses the featured image also for posts with a password), there is no social image. The stored password counts, not the cookie of the visitor, because the tags end up in caches.
+
+Order of precedence without a password, per network (`og:image`, `twitter:image`):
 
 1. An image set in the micro post in SEOPress always wins.
 2. An image chosen in the micro post in Image Socialiser (its sidebar), if Image Socialiser is available.
@@ -516,6 +523,7 @@ How the result stays the same in any load order:
 - Only if Image Socialiser is active and micro posts are enabled there (filter `hejmicroblog_image_socialiser_sync_title`, `$sync`, `$post`).
 - Only if the field is empty or still holds the value HEJ Microblog wrote last (remembered in `_hejmicroblog_is_title`). A title you set in the Image Socialiser sidebar stays; empty the field to get the fallback title back.
 - It runs on `save_post_hejmicroblog` (after the location data removal) and again after the REST API wrote the meta of the request (the block editor may send the old value back), both before `wp_after_insert_post`. Image Socialiser therefore sees the new title, and an edited text regenerates the card.
+- If a micro post gets a password later, the date replaces the stored title from the text, also while the sync is switched off (Image Socialiser shows the field in the REST API). A title set by hand stays. Micro posts that already had a password: save them once or run the command below.
 - Existing micro posts: `wp hej-microblog image-socialiser sync-titles` (`--dry-run` to preview), then `wp image-socialiser regenerate <ids>` as the command suggests.
 - If the field stays empty (sync switched off, not synced yet), the filter `image_socialiser_binding_text` (source `title`) still puts the fallback title on the rendered card, but the hash does not notice text changes then.
 
@@ -533,6 +541,8 @@ The selection runs in the database (`tax_query`/`meta_query`, with mixed format 
 ### Display titles
 
 The stored title stays empty. Where a title is needed (admin list, document `<title>`), the plugin shows the first words of the content without HTML and shortcodes, otherwise "Micro post from {date}, {time}" in the date and time format of the site.
+
+A micro post with a password always gets the date, also after the password was entered: titles end up in `<title>`, SEO tags, caches and generated images. In the admin, users who may edit the post still see the text. For other posts the admin shows the text only to users who may read the post (`read_post`), otherwise the date, e.g. for drafts of others. The filters `hejmicroblog_fallback_title` and `hejmicroblog_fallback_title_words` are not asked for these date titles.
 
 ### URLs
 
@@ -560,7 +570,7 @@ The URL base `micro` can be changed under **Settings → Permalinks → Microblo
 - **Fediverse** (only with the ActivityPub plugin active): status of ActivityPub and **Do not federate micro posts while location data could not be removed from an image** (option `hejmicroblog_hold_federation_on_gps_failure`, on by default), see "Fediverse".
 - **Advanced**
   - **Uninstall → Delete content:** **Also remove all content when the plugin is deleted** (off by default).
-  - **System status:** what the removal of location data needs on the server: the built-in cleaner and a writable uploads folder (required; if missing, a notice appears on the micro post screens, the media library and this page, with a link to this tab), the PHP extension exif, Imagick with HEIC support (server-side HEIC conversion) and GD, each with what it means. The check also runs on activation (notice only, the activation never fails).
+  - **System status:** what the removal of location data needs on the server: the built-in cleaner and a writable uploads folder (required; if missing, a notice appears on the micro post screens and this page, with a link to this tab), the PHP extension exif, Imagick with HEIC support (server-side HEIC conversion) and GD, each with what it means.
 
 Tabs are addressed with the parameter `tab` (`options-general.php?page=hej-microblog&tab=search`); an unknown tab, or "Fediverse" without ActivityPub, opens "General". The plugin list has a "Settings" link to the page.
 
@@ -582,7 +592,7 @@ Deleting the plugin removes all `hejmicroblog_*` options on every site. Only on 
 | Filter `hejmicroblog_format_icons` | Icons of the post formats (`format => absolute path of an SVG file`, rendered inline, use `currentColor`) |
 | Filter `hejmicroblog_admin_bar_after` | Item of the "+ New" menu in the admin bar after which "Micro post" is shown (default `new-post`) |
 | Filter `hejmicroblog_editor_unloaded_blocks` | Blocks whose editor scripts are not loaded for micro posts (default `ollie/pattern-block`, the "Patterns" toolbar button of Ollie Pro) |
-| Filter `hejmicroblog_fallback_title` | Change the display title (`$title`, `$post`) |
+| Filter `hejmicroblog_fallback_title` | Change the display title (`$title`, `$post`); not asked for posts with a password |
 | Filter `hejmicroblog_fallback_title_words` | Number of words (default 8) |
 | Filter `hejmicroblog_post_formats` | Allowed post formats (core formats only) |
 | Filter `hejmicroblog_restrict_post_formats_to_micro` | `false` keeps the format selection on regular posts |
@@ -594,7 +604,7 @@ Deleting the plugin removes all `hejmicroblog_*` options on every site. Only on 
 | Filter `hejmicroblog_system_status` | Add or change checks of the system status |
 | `hejmicroblog_get_format( $post )` | Post format slug of a micro post (`standard` without format, `''` for other posts) |
 | `hejmicroblog_get_format_url( $format )` | URL of a format archive (`''` for `standard` and unknown formats) |
-| `hejmicroblog_get_camera_data( $attachment_id, $post )` | Camera data line of an image (plain text); with `$post` only if it is shown for that micro post |
+| `hejmicroblog_get_camera_data( $attachment_id, $post )` | Camera data line of an image (plain text); with `$post` only if it is shown for that micro post; empty while the password is required |
 | `hejmicroblog_get_location( $post )` | Public location (`address`, `latitude`, `longitude`, `text`) or `null` |
 | Filter `hejmicroblog_camera_data_parts` | Change or reorder the parts (`$parts` with the keys `body`, `lens`, `focal_length`, `aperture`, `shutter`, `iso`; `$attachment_id`, `$image_meta`) |
 | Filter `hejmicroblog_camera_data_separator` | Separator of the parts (default ` · `) |
@@ -697,10 +707,10 @@ The plugin itself uses the slot for the location, the list of images with their 
 
 Asset URLs come from `plugins_url()`. Script translations are JSON files in `languages/` (`wp i18n make-json`, see "Development").
 
-Prefixes: functions and hooks `hejmicroblog_`, options `hejmicroblog_`, post meta `_hejmicroblog_`, constants `HEJMICROBLOG_`, namespace `HejChris\HejMicroblog` (PSR-4 in `src/`). The names of stored data and interfaces (post type `hejmicroblog`, meta, options, blocks and REST routes `hej-microblog/…`, `wp hej-microblog`) kept the short prefix when the functions and hooks were renamed in 1.0.0-beta.2.
+Prefixes: functions, hooks and options `hejmicroblog_`, post type `hejmicroblog`, post meta `_hejmicroblog_`, constants `HEJMICROBLOG_`, namespace `HejChris\HejMicroblog` (PSR-4 in `src/`), blocks and REST routes `hej-microblog/…`, WP-CLI `wp hej-microblog`. Older names are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
 GPL-2.0-or-later, see [LICENSE](LICENSE).
 
-The format icons in `assets/icons/formats/` and the arrows of the gallery slider are from [Tabler Icons](https://tabler.io/icons) (MIT License), see [NOTICE.md](assets/icons/NOTICE.md). The admin menu icon is the plugin's own (GPL-2.0-or-later), drawn after the plugin icon.
+The format icons in `assets/icons/formats/` and the arrows of the gallery slider are from [Tabler Icons](https://tabler.io/icons) (MIT License), see [NOTICE.txt](assets/icons/NOTICE.txt). The admin menu icon is the plugin's own (GPL-2.0-or-later), drawn after the plugin icon.

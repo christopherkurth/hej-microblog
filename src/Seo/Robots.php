@@ -99,7 +99,6 @@ final class Robots {
 		 * hejmicroblog_sitemap_query_args to change them as well.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $indexable Whether the post may be indexed.
 		 * @param WP_Post $post      Micro post.
@@ -120,7 +119,6 @@ final class Robots {
 		 * Filters whether search engines may index the microblog archives.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool   $indexable Default: option hejmicroblog_robots_archive.
 		 * @param string $format    Format slug of a format archive, '' for the microblog archive.

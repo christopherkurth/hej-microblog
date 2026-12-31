@@ -63,7 +63,6 @@ final class BlockTypes {
 		 * Filters the block types available in the editor of micro posts.
 		 *
 		 * @since 0.2.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string[] $blocks Block names. Default paragraph, image, gallery, embed, quote, audio, video.
 		 */

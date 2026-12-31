@@ -6,6 +6,10 @@
  * For the admin list and the document <title>, the first words of the content
  * are shown, otherwise "Micro post from {date}, {time}".
  *
+ * A post with a password always gets the date: titles end up in <title>, SEO
+ * tags, page caches and generated images, where the cookie of one visitor must
+ * not decide. Only the admin shows the text to users who may edit the post.
+ *
  * @package hej-microblog
  * @since   0.1.0
  * @since   0.2.0 "Micro post from …" instead of "Micro from …".
@@ -50,12 +54,30 @@ final class FallbackTitle {
 	/**
 	 * Returns the fallback title of a micro post.
 	 *
+	 * Always the date for a post with a password, also after it was entered.
+	 *
 	 * @since 0.1.0
+	 * @since 1.0.0-rc.1 The date for posts with a password.
 	 *
 	 * @param WP_Post $post Post object.
 	 * @return string Plain text, not escaped.
 	 */
 	public static function get( WP_Post $post ): string {
+		// Before the filters: they could build the title from the content.
+		return '' !== (string) $post->post_password ? self::from_date( $post ) : self::with_text( $post );
+	}
+
+	/**
+	 * Returns the title from the text, also for a post with a password.
+	 *
+	 * Only for users who may read the text.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param WP_Post $post Post object.
+	 * @return string Plain text, not escaped.
+	 */
+	private static function with_text( WP_Post $post ): string {
 		$title = self::from_content( $post );
 
 		if ( '' === $title ) {
@@ -65,11 +87,11 @@ final class FallbackTitle {
 		/**
 		 * Filters the fallback title of a micro post.
 		 *
-		 * Used for the admin list and the document title; integrations
+		 * Not asked for the date title of posts with a password or without
+		 * permission. Used for the admin list and the document title; integrations
 		 * (e.g. SEO plugins) can use hejmicroblog_get_fallback_title().
 		 *
 		 * @since 0.1.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string  $title Plain text title.
 		 * @param WP_Post $post  Post object.
@@ -82,7 +104,12 @@ final class FallbackTitle {
 	/**
 	 * Shows the fallback title in the admin for micro posts without a title.
 	 *
+	 * The list also shows drafts, private and protected posts of other users:
+	 * the text only for users who may read the post (with a password: edit
+	 * it), the date for everyone else.
+	 *
 	 * @since 0.1.0
+	 * @since 1.0.0-rc.1 Checks read_post, with a password edit_post.
 	 *
 	 * @param mixed $title   Post title.
 	 * @param mixed $post_id Optional. Post ID.
@@ -99,7 +126,9 @@ final class FallbackTitle {
 			return $title;
 		}
 
-		return self::get( $post );
+		$capability = '' !== (string) $post->post_password ? 'edit_post' : 'read_post';
+
+		return current_user_can( $capability, $post->ID ) ? self::with_text( $post ) : self::from_date( $post );
 	}
 
 	/**
@@ -137,7 +166,6 @@ final class FallbackTitle {
 		 * Filters the number of words of the fallback title.
 		 *
 		 * @since 0.1.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param int     $words Number of words. Default 8.
 		 * @param WP_Post $post  Post object.
