@@ -601,6 +601,9 @@ final class FileProcessor {
 	 * @return string Reason code, '' on success.
 	 */
 	private function write_video( string $path, string $temp, array $patches, Report $before ): string {
+		// PHP caches file sizes: a file rewritten in the same request would be compared with its old size.
+		clearstatcache( true, $path );
+
 		$size = (int) filesize( $path );
 
 		// Plain PHP library, also used outside of WordPress (tests): no WP_Filesystem; failures become a reason code.
