@@ -1,6 +1,6 @@
 <?php
 /**
- * WP-CLI: wp hej-micro image-socialiser sync-titles.
+ * WP-CLI: wp hej-microblog image-socialiser sync-titles.
  *
  * @package hej-microblog
  * @since   0.5.0
@@ -8,10 +8,10 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Cli;
+namespace HejChris\HejMicroblog\Cli;
 
-use HejChris\Microblog\PostType;
-use HejChris\Microblog\Seo\ImageSocialiser;
+use HejChris\HejMicroblog\PostType;
+use HejChris\HejMicroblog\Seo\ImageSocialiser;
 use WP_CLI;
 use WP_Post;
 
@@ -33,7 +33,7 @@ final class ImageSocialiserCommand {
 	 */
 	public static function register(): void {
 		if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( 'WP_CLI' ) ) {
-			WP_CLI::add_command( 'hej-micro image-socialiser', self::class );
+			WP_CLI::add_command( 'hej-microblog image-socialiser', self::class );
 		}
 	}
 
@@ -51,8 +51,8 @@ final class ImageSocialiserCommand {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp hej-micro image-socialiser sync-titles --dry-run
-	 *     wp hej-micro image-socialiser sync-titles
+	 *     wp hej-microblog image-socialiser sync-titles --dry-run
+	 *     wp hej-microblog image-socialiser sync-titles
 	 *
 	 * @subcommand sync-titles
 	 * @since 0.5.0
@@ -66,7 +66,7 @@ final class ImageSocialiserCommand {
 		$dry_run = (bool) WP_CLI\Utils\get_flag_value( $assoc_args, 'dry-run', false );
 
 		if ( ! ImageSocialiser::enabled_for_micro() ) {
-			WP_CLI::warning( 'Image Socialiser is not active or micro posts are not enabled there; only posts allowed by the filter hej_microblog_image_socialiser_sync_title are synced.' );
+			WP_CLI::warning( 'Image Socialiser is not active or micro posts are not enabled there; only posts allowed by the filter hejmicroblog_image_socialiser_sync_title are synced.' );
 		}
 
 		$ids     = get_posts(

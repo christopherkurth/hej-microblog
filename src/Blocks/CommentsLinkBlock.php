@@ -1,8 +1,8 @@
 <?php
 /**
- * Block hej-micro/comments-link: link to the comments of the micro post.
+ * Block hej-microblog/comments-link: link to the comments of the micro post.
  *
- * Same data as the Bricks tags {micro_comments_label} and {micro_comments_url}
+ * Same data as the Bricks tags {hejmicroblog_comments_label} and {hejmicroblog_comments_url}
  * (PostData::comments_label(), PostData::comments_url()): "Write a comment"
  * links to #respond, "1 comment" / "3 comments" to #comments. Nothing is
  * rendered if comments are closed and there are none.
@@ -13,18 +13,18 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Blocks;
+namespace HejChris\HejMicroblog\Blocks;
 
-use HejChris\Microblog\Assets;
-use HejChris\Microblog\Formats;
-use HejChris\Microblog\Output\FrontendAssets;
-use HejChris\Microblog\Output\PostData;
-use HejChris\Microblog\Output\RenderContext;
+use HejChris\HejMicroblog\Assets;
+use HejChris\HejMicroblog\Formats;
+use HejChris\HejMicroblog\Output\FrontendAssets;
+use HejChris\HejMicroblog\Output\PostData;
+use HejChris\HejMicroblog\Output\RenderContext;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Render callback of hej-micro/comments-link.
+ * Render callback of hej-microblog/comments-link.
  *
  * @since 0.6.1
  */
@@ -80,7 +80,7 @@ final class CommentsLinkBlock {
 
 		return sprintf(
 			'<div %1$s>%2$s</div>',
-			get_block_wrapper_attributes( array( 'class' => 'hej-micro-comments-link hej-micro-comments-link--' . $state ) ),
+			get_block_wrapper_attributes( array( 'class' => 'hej-microblog-comments-link hej-microblog-comments-link--' . $state ) ),
 			self::markup( $url, $label, Blocks::flag( $attributes, 'showIcon', false ) )
 		);
 	}
@@ -97,11 +97,11 @@ final class CommentsLinkBlock {
 	 */
 	public static function markup( string $url, string $label, bool $show_icon ): string {
 		$icon  = $show_icon ? self::icon() : '';
-		$inner = '' === $icon ? '' : '<span class="hej-micro-comments-link__icon">' . $icon . '</span>';
+		$inner = '' === $icon ? '' : '<span class="hej-microblog-comments-link__icon">' . $icon . '</span>';
 
-		$inner .= '<span class="hej-micro-comments-link__label">' . esc_html( $label ) . '</span>';
+		$inner .= '<span class="hej-microblog-comments-link__label">' . esc_html( $label ) . '</span>';
 
-		return '<a class="hej-micro-comments-link__link" href="' . esc_url( $url ) . '">' . $inner . '</a>';
+		return '<a class="hej-microblog-comments-link__link" href="' . esc_url( $url ) . '">' . $inner . '</a>';
 	}
 
 	/**

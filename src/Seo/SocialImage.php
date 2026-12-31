@@ -7,7 +7,7 @@
  *
  * 1. An image set in the post in SEOPress (per network) always wins.
  * 2. An image chosen in the post in Image Socialiser, if available.
- * 3. Option hej_micro_social_image:
+ * 3. Option hejmicroblog_social_image:
  *    - first_image_then_plugin (default): first image of the post, otherwise
  *      Image Socialiser, otherwise the SEOPress value.
  *    - first_image: first image of the post, otherwise the SEOPress value.
@@ -22,9 +22,9 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Seo;
+namespace HejChris\HejMicroblog\Seo;
 
-use HejChris\Microblog\Options;
+use HejChris\HejMicroblog\Options;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -112,14 +112,14 @@ final class SocialImage {
 		 * Filters the source of the social image of a micro post.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string  $source  "own", "first_image", "plugin" or "seopress".
 		 * @param WP_Post $post    Micro post.
 		 * @param string  $network "og" or "twitter".
-		 * @param string  $setting Value of the option hej_micro_social_image.
+		 * @param string  $setting Value of the option hejmicroblog_social_image.
 		 */
-		$filtered = apply_filters( 'hej_microblog_social_image_source', $source, $post, $network, $setting );
+		$filtered = apply_filters( 'hejmicroblog_social_image_source', $source, $post, $network, $setting );
 
 		return in_array( $filtered, array( self::OWN, self::FIRST_IMAGE, self::PLUGIN, self::SEOPRESS ), true ) ? $filtered : $source;
 	}
@@ -152,7 +152,7 @@ final class SocialImage {
 	 *
 	 * @param WP_Post $post    Micro post.
 	 * @param string  $network Network.
-	 * @param string  $setting Option hej_micro_social_image.
+	 * @param string  $setting Option hejmicroblog_social_image.
 	 * @return string
 	 */
 	private static function resolve( WP_Post $post, string $network, string $setting ): string {

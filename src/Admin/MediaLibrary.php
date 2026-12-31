@@ -13,13 +13,13 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Admin;
+namespace HejChris\HejMicroblog\Admin;
 
-use HejChris\Microblog\Assets;
-use HejChris\Microblog\I18n;
-use HejChris\Microblog\Media\AttachmentGps;
-use HejChris\Microblog\Media\AttachmentMeta;
-use HejChris\Microblog\Rest\GpsController;
+use HejChris\HejMicroblog\Assets;
+use HejChris\HejMicroblog\I18n;
+use HejChris\HejMicroblog\Media\AttachmentGps;
+use HejChris\HejMicroblog\Media\AttachmentMeta;
+use HejChris\HejMicroblog\Rest\GpsController;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -37,7 +37,7 @@ final class MediaLibrary {
 	 * @since 0.3.0
 	 * @var string
 	 */
-	private const string COLUMN = 'hej_micro_gps';
+	private const string COLUMN = 'hejmicroblog_gps';
 
 	/**
 	 * Script handle.
@@ -45,7 +45,7 @@ final class MediaLibrary {
 	 * @since 0.3.0
 	 * @var string
 	 */
-	public const string SCRIPT = 'hej-micro-media';
+	public const string SCRIPT = 'hejmicroblog-media';
 
 	/**
 	 * Script file, relative to the plugin folder.
@@ -158,7 +158,7 @@ final class MediaLibrary {
 
 		if ( AttachmentMeta::STATUS_FAILED === $status || '' === $status || AttachmentMeta::STATUS_PENDING === $status ) {
 			$button = sprintf(
-				'<button type="button" class="button %1$s hej-micro-gps-strip" data-id="%2$d">%3$s</button>',
+				'<button type="button" class="button %1$s hej-microblog-gps-strip" data-id="%2$d">%3$s</button>',
 				$compact ? 'button-small' : '',
 				$attachment_id,
 				esc_html__( 'Remove location data again', 'hej-microblog' )
@@ -167,11 +167,11 @@ final class MediaLibrary {
 
 		$details = '';
 		if ( ! $compact && '' !== $reason ) {
-			$details = '<span class="hej-micro-gps__reason">' . esc_html( $reason ) . '</span>';
+			$details = '<span class="hej-microblog-gps__reason">' . esc_html( $reason ) . '</span>';
 		}
 
 		return sprintf(
-			'<div class="hej-micro-gps hej-micro-gps--%1$s" data-id="%2$d"><span class="hej-micro-gps__status" role="status">%3$s</span>%4$s%5$s</div>',
+			'<div class="hej-microblog-gps hej-microblog-gps--%1$s" data-id="%2$d"><span class="hej-microblog-gps__status" role="status">%3$s</span>%4$s%5$s</div>',
 			esc_attr( '' === $status ? 'unchecked' : $status ),
 			$attachment_id,
 			esc_html( AttachmentMeta::status_label( $status ) ),
@@ -213,8 +213,8 @@ final class MediaLibrary {
 		}
 
 		wp_enqueue_script( self::SCRIPT, Assets::url( self::SCRIPT_FILE ), array( 'wp-api-fetch', 'wp-i18n' ), Assets::version( self::SCRIPT_FILE ), array( 'in_footer' => true ) );
-		wp_add_inline_script( self::SCRIPT, 'window.hejMicroMediaConfig = ' . wp_json_encode( array( 'path' => GpsController::path() ), JSON_UNESCAPED_SLASHES ) . ';', 'before' );
-		wp_set_script_translations( self::SCRIPT, I18n::DOMAIN, HEJ_MICROBLOG_DIR . '/languages' );
+		wp_add_inline_script( self::SCRIPT, 'window.hejmicroblogMediaConfig = ' . wp_json_encode( array( 'path' => GpsController::path() ), JSON_UNESCAPED_SLASHES ) . ';', 'before' );
+		wp_set_script_translations( self::SCRIPT, I18n::DOMAIN, HEJMICROBLOG_DIR . '/languages' );
 		wp_enqueue_style( self::SCRIPT, Assets::url( self::STYLE_FILE ), array(), Assets::version( self::STYLE_FILE ) );
 	}
 }

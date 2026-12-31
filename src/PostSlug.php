@@ -5,7 +5,7 @@
  * The slug (post_name) is the UNIX timestamp of post_date_gmt:
  * - status future: set on every save from the scheduled time, so a new
  *   schedule also changes the slug,
- * - status publish: set once, then locked with the meta _hej_micro_slug_locked
+ * - status publish: set once, then locked with the meta _hejmicroblog_slug_locked
  *   and never changed automatically again,
  * - drafts keep whatever slug they have.
  *
@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog;
+namespace HejChris\HejMicroblog;
 
 use DateTimeImmutable;
 use DateTimeZone;
@@ -39,7 +39,7 @@ final class PostSlug {
 	 * @since 0.1.0
 	 * @var string
 	 */
-	public const string LOCK_META = '_hej_micro_slug_locked';
+	public const string LOCK_META = '_hejmicroblog_slug_locked';
 
 	/**
 	 * Registers the hooks.

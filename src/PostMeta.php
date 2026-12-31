@@ -2,21 +2,21 @@
 /**
  * Post meta of micro posts.
  *
- * _hej_micro_show_exif: whether the camera data (EXIF) of the images is shown,
- * '' = default of the site (option hej_micro_show_exif), 'show' or 'hide'.
- * _hej_micro_robots: indexing of the micro post, '' = default of its format
- * (option hej_micro_robots), 'index' or 'noindex'.
+ * _hejmicroblog_show_exif: whether the camera data (EXIF) of the images is shown,
+ * '' = default of the site (option hejmicroblog_show_exif), 'show' or 'hide'.
+ * _hejmicroblog_robots: indexing of the micro post, '' = default of its format
+ * (option hejmicroblog_robots), 'index' or 'noindex'.
  *
  * Edited in the editor sidebar "Microblog" via the REST API.
  *
  * @package hej-microblog
  * @since   0.2.0
- * @since   0.5.0 Added the meta _hej_micro_robots.
+ * @since   0.5.0 Added the meta _hejmicroblog_robots.
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog;
+namespace HejChris\HejMicroblog;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -33,7 +33,7 @@ final class PostMeta {
 	 * @since 0.2.0
 	 * @var string
 	 */
-	public const string SHOW_EXIF = '_hej_micro_show_exif';
+	public const string SHOW_EXIF = '_hejmicroblog_show_exif';
 
 	/**
 	 * Allowed values of SHOW_EXIF.
@@ -49,7 +49,7 @@ final class PostMeta {
 	 * @since 0.5.0
 	 * @var string
 	 */
-	public const string ROBOTS = '_hej_micro_robots';
+	public const string ROBOTS = '_hejmicroblog_robots';
 
 	/**
 	 * Allowed values of ROBOTS.
@@ -74,7 +74,7 @@ final class PostMeta {
 	 * Registers the meta keys for the post type.
 	 *
 	 * @since 0.2.0
-	 * @since 0.5.0 Added _hej_micro_robots.
+	 * @since 0.5.0 Added _hejmicroblog_robots.
 	 *
 	 * @return void
 	 */

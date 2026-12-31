@@ -2,11 +2,11 @@
 /**
  * Indexing of micro posts and the microblog archives.
  *
- * Central resolution: the post meta _hej_micro_robots ("index" or
+ * Central resolution: the post meta _hejmicroblog_robots ("index" or
  * "noindex") wins, otherwise the default of the post format (option
- * hej_micro_robots, "noindex" unless set to "index"). With SEOPress, its
+ * hejmicroblog_robots, "noindex" unless set to "index"). With SEOPress, its
  * checkbox "noindex" of the post applies in addition. Archives (/micro/ and
- * /micro/<format>/) follow the option hej_micro_robots_archive (default
+ * /micro/<format>/) follow the option hejmicroblog_robots_archive (default
  * "index").
  *
  * Output: noindex is always "noindex, follow". Without an SEO plugin via
@@ -20,12 +20,12 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Seo;
+namespace HejChris\HejMicroblog\Seo;
 
-use HejChris\Microblog\Options;
-use HejChris\Microblog\Output\PostData;
-use HejChris\Microblog\PostMeta;
-use HejChris\Microblog\PostType;
+use HejChris\HejMicroblog\Options;
+use HejChris\HejMicroblog\Output\PostData;
+use HejChris\HejMicroblog\PostMeta;
+use HejChris\HejMicroblog\PostType;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -94,17 +94,17 @@ final class Robots {
 		/**
 		 * Filters whether search engines may index a micro post.
 		 *
-		 * Applies to the robots tag and hej_microblog_is_indexable(). The sitemaps
+		 * Applies to the robots tag and hejmicroblog_is_indexable(). The sitemaps
 		 * select micro posts in the database with the stored settings; use
-		 * hej_microblog_sitemap_query_args to change them as well.
+		 * hejmicroblog_sitemap_query_args to change them as well.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $indexable Whether the post may be indexed.
 		 * @param WP_Post $post      Micro post.
 		 */
-		return (bool) apply_filters( 'hej_microblog_indexable', $indexable, $post );
+		return (bool) apply_filters( 'hejmicroblog_indexable', $indexable, $post );
 	}
 
 	/**
@@ -120,12 +120,12 @@ final class Robots {
 		 * Filters whether search engines may index the microblog archives.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
-		 * @param bool   $indexable Default: option hej_micro_robots_archive.
+		 * @param bool   $indexable Default: option hejmicroblog_robots_archive.
 		 * @param string $format    Format slug of a format archive, '' for the microblog archive.
 		 */
-		return (bool) apply_filters( 'hej_microblog_archive_indexable', Options::INDEX === Options::robots_archive(), $format );
+		return (bool) apply_filters( 'hejmicroblog_archive_indexable', Options::INDEX === Options::robots_archive(), $format );
 	}
 
 	/**

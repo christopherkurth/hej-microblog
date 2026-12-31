@@ -9,18 +9,18 @@
  *
  * Core's request filter _post_format_request() replaces the post type of a
  * post_format query with all object types of the taxonomy (post and
- * hej_micro). The format archives would then list regular posts as well and
+ * hejmicroblog). The format archives would then list regular posts as well and
  * would not be post type archives (template, is_post_type_archive()). The
- * request filters below restore post_type=hej_micro for these queries.
+ * request filters below restore post_type=hejmicroblog for these queries.
  *
  * @package hej-microblog
  * @since   0.1.0
- * @since   0.4.0 Format archives keep the post type hej_micro.
+ * @since   0.4.0 Format archives keep the post type hejmicroblog.
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog;
+namespace HejChris\HejMicroblog;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -70,7 +70,7 @@ final class Rewrite {
 	}
 
 	/**
-	 * Restores post_type=hej_micro on format archives (after core's _post_format_request()).
+	 * Restores post_type=hejmicroblog on format archives (after core's _post_format_request()).
 	 *
 	 * @since 0.4.0
 	 *
@@ -145,7 +145,7 @@ final class Rewrite {
 	 * @return string
 	 */
 	public static function state(): string {
-		return HEJ_MICROBLOG_VERSION . '|' . Options::get_slug();
+		return HEJMICROBLOG_VERSION . '|' . Options::get_slug();
 	}
 
 	/**

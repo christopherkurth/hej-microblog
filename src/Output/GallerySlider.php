@@ -4,7 +4,7 @@
  *
  * The rendered core/gallery keeps its outer <figure> (alignment, spacing and
  * classes of block supports and Bricks stay; the gallery and layout classes of
- * core are replaced by hej-micro-slider), becomes a labelled region with
+ * core are replaced by hej-microblog-slider), becomes a labelled region with
  * aria-roledescription "carousel" and gets a scroll-snap track with one
  * slide (group "2 of 5") per image. Captions of the images, the gallery
  * caption, srcset/sizes and lightbox links stay. Controls (previous/next,
@@ -13,7 +13,7 @@
  *
  * The aspect ratio comes from the first image (attachment metadata, then the
  * width/height attributes, fallback 4 / 3) as the inline custom property
- * --hej-micro-slider-aspect-ratio.
+ * --hej-microblog-slider-aspect-ratio.
  *
  * In syndication contexts (feeds) the gallery becomes a plain sequence of
  * images with their captions instead (FeedContent::gallery()).
@@ -29,11 +29,11 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Output;
+namespace HejChris\HejMicroblog\Output;
 
-use HejChris\Microblog\Display;
-use HejChris\Microblog\Fediverse\Attachments;
-use HejChris\Microblog\Feed\FeedContent;
+use HejChris\HejMicroblog\Display;
+use HejChris\HejMicroblog\Fediverse\Attachments;
+use HejChris\HejMicroblog\Feed\FeedContent;
 use WP_HTML_Tag_Processor;
 use WP_Post;
 
@@ -130,13 +130,13 @@ final class GallerySlider {
 		 * Filters whether a gallery of a micro post becomes a slider.
 		 *
 		 * @since 0.4.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool                 $slider Default true.
 		 * @param WP_Post              $post   Micro post.
 		 * @param array<string, mixed> $block  Parsed core/gallery block.
 		 */
-		if ( ! apply_filters( 'hej_microblog_gallery_slider', true, $post, $block ) ) {
+		if ( ! apply_filters( 'hejmicroblog_gallery_slider', true, $post, $block ) ) {
 			return $content;
 		}
 
@@ -191,7 +191,7 @@ final class GallerySlider {
 		}
 
 		return $opening
-			. '<div class="hej-micro-slider__track" tabindex="0">' . $slides . '</div>'
+			. '<div class="hej-microblog-slider__track" tabindex="0">' . $slides . '</div>'
 			. $caption
 			. self::controls( $count )
 			. '</figure>';
@@ -216,17 +216,17 @@ final class GallerySlider {
 		 * Filters the aspect ratio of a gallery slider.
 		 *
 		 * Default: the ratio of the first image, otherwise 4 / 3. Set as the
-		 * inline custom property --hej-micro-slider-aspect-ratio on the
+		 * inline custom property --hej-microblog-slider-aspect-ratio on the
 		 * slider; return '' to leave it to the stylesheet.
 		 *
 		 * @since 0.4.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string               $ratio CSS ratio, e.g. "3 / 2".
 		 * @param WP_Post              $post  Micro post.
 		 * @param array<string, mixed> $block Parsed core/gallery block.
 		 */
-		$ratio = apply_filters( 'hej_microblog_gallery_slider_aspect_ratio', $ratio, $post, $block );
+		$ratio = apply_filters( 'hejmicroblog_gallery_slider_aspect_ratio', $ratio, $post, $block );
 
 		if ( ! is_string( $ratio ) ) {
 			return self::FALLBACK_RATIO;
@@ -282,7 +282,7 @@ final class GallerySlider {
 			)
 		) ) {
 			++$index;
-			$processor->add_class( 'hej-micro-slider__slide' );
+			$processor->add_class( 'hej-microblog-slider__slide' );
 			$processor->set_attribute( 'role', 'group' );
 			$processor->set_attribute( 'aria-roledescription', _x( 'slide', 'aria-roledescription of a slider image', 'hej-microblog' ) );
 			/* translators: 1: number of the image, 2: number of images. */
@@ -324,18 +324,18 @@ final class GallerySlider {
 		$classes = preg_split( '/\s+/', (string) $processor->get_attribute( 'class' ), -1, PREG_SPLIT_NO_EMPTY );
 		$classes = array_filter( is_array( $classes ) ? $classes : array(), static fn( string $name ): bool => ! preg_match( self::GRID_CLASSES, $name ) );
 
-		$classes[] = 'hej-micro-slider';
+		$classes[] = 'hej-microblog-slider';
 		$processor->set_attribute( 'class', implode( ' ', array_unique( $classes ) ) );
 		$processor->set_attribute( 'role', 'region' );
 		$processor->set_attribute( 'aria-roledescription', _x( 'carousel', 'aria-roledescription of the gallery slider', 'hej-microblog' ) );
 		/* translators: %s: number of images. */
 		$processor->set_attribute( 'aria-label', sprintf( _n( 'Gallery, %s image', 'Gallery, %s images', $count, 'hej-microblog' ), number_format_i18n( $count ) ) );
-		$processor->set_attribute( 'data-hej-micro-slider', '' );
+		$processor->set_attribute( 'data-hej-microblog-slider', '' );
 		$processor->set_attribute( 'data-micro-format', $format );
 
 		if ( '' !== $ratio ) {
 			$style = trim( (string) $processor->get_attribute( 'style' ) );
-			$style = ( '' === $style ? '' : rtrim( $style, '; ' ) . ';' ) . '--hej-micro-slider-aspect-ratio:' . $ratio;
+			$style = ( '' === $style ? '' : rtrim( $style, '; ' ) . ';' ) . '--hej-microblog-slider-aspect-ratio:' . $ratio;
 			$processor->set_attribute( 'style', $style );
 		}
 
@@ -356,26 +356,26 @@ final class GallerySlider {
 		if ( $count <= self::MAX_DOTS ) {
 			for ( $i = 1; $i <= $count; $i++ ) {
 				$dots .= sprintf(
-					'<button type="button" class="hej-micro-slider__dot" data-hej-micro-slider-dot="%1$d"%2$s><span class="hej-micro-visually-hidden">%3$s</span></button>',
+					'<button type="button" class="hej-microblog-slider__dot" data-hej-microblog-slider-dot="%1$d"%2$s><span class="hej-microblog-visually-hidden">%3$s</span></button>',
 					$i - 1,
 					1 === $i ? ' aria-current="true"' : '',
 					/* translators: %d: number of the image. */
 					esc_html( sprintf( __( 'Show image %d', 'hej-microblog' ), $i ) )
 				);
 			}
-			$dots = '<div class="hej-micro-slider__dots">' . $dots . '</div>';
+			$dots = '<div class="hej-microblog-slider__dots">' . $dots . '</div>';
 		}
 
 		/* translators: 1: number of the current image, 2: number of images. Placeholders are filled in by the script. */
 		$status = __( 'Image %1$s of %2$s', 'hej-microblog' );
 
-		return '<div class="hej-micro-slider__controls" hidden>'
+		return '<div class="hej-microblog-slider__controls" hidden>'
 			. self::button( 'prev', __( 'Previous image', 'hej-microblog' ), self::ICON_PREV )
 			. $dots
-			. '<span class="hej-micro-slider__counter" aria-hidden="true">1 / ' . esc_html( (string) $count ) . '</span>'
+			. '<span class="hej-microblog-slider__counter" aria-hidden="true">1 / ' . esc_html( (string) $count ) . '</span>'
 			. self::button( 'next', __( 'Next image', 'hej-microblog' ), self::ICON_NEXT )
 			. '</div>'
-			. '<span class="hej-micro-slider__status hej-micro-visually-hidden" aria-live="polite" aria-atomic="true" data-template="' . esc_attr( $status ) . '"></span>';
+			. '<span class="hej-microblog-slider__status hej-microblog-visually-hidden" aria-live="polite" aria-atomic="true" data-template="' . esc_attr( $status ) . '"></span>';
 	}
 
 	/**
@@ -390,7 +390,7 @@ final class GallerySlider {
 	 */
 	private static function button( string $direction, string $label, string $icon ): string {
 		return sprintf(
-			'<button type="button" class="hej-micro-slider__button hej-micro-slider__button--%1$s" data-hej-micro-slider-%1$s>%2$s<span class="hej-micro-visually-hidden">%3$s</span></button>',
+			'<button type="button" class="hej-microblog-slider__button hej-microblog-slider__button--%1$s" data-hej-microblog-slider-%1$s>%2$s<span class="hej-microblog-visually-hidden">%3$s</span></button>',
 			esc_attr( $direction ),
 			$icon,
 			esc_html( $label )

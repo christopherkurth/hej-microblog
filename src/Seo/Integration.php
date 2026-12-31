@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Seo;
+namespace HejChris\HejMicroblog\Seo;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -88,11 +88,11 @@ final class Integration {
 		 * Filters which plugin renders the robots tag of micro posts.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string $mode 'seopress', 'other' or 'core'.
 		 */
-		$filtered = apply_filters( 'hej_microblog_seo_mode', $mode );
+		$filtered = apply_filters( 'hejmicroblog_seo_mode', $mode );
 
 		return in_array( $filtered, array( self::SEOPRESS, self::OTHER, self::CORE ), true ) ? $filtered : $mode;
 	}

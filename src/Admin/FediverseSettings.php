@@ -6,7 +6,7 @@
  * section does not exist. Shows whether ActivityPub federates micro posts
  * (decided by the post types selected in the ActivityPub settings) and the
  * option to hold back the federation while images still contain location
- * data. Hooks into hej_microblog_settings_sections.
+ * data. Hooks into hejmicroblog_settings_sections.
  *
  * @package hej-microblog
  * @since   0.6.0
@@ -15,11 +15,11 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Admin;
+namespace HejChris\HejMicroblog\Admin;
 
-use HejChris\Microblog\Fediverse\ActivityPub;
-use HejChris\Microblog\Options;
-use HejChris\Microblog\PostType;
+use HejChris\HejMicroblog\Fediverse\ActivityPub;
+use HejChris\HejMicroblog\Options;
+use HejChris\HejMicroblog\PostType;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -36,7 +36,7 @@ final class FediverseSettings {
 	 * @since 0.6.0
 	 * @var string
 	 */
-	private const string SECTION = 'hej_micro_fediverse';
+	private const string SECTION = 'hejmicroblog_fediverse';
 
 	/**
 	 * ID of the checkbox.
@@ -44,7 +44,7 @@ final class FediverseSettings {
 	 * @since 0.6.0
 	 * @var string
 	 */
-	private const string FIELD_ID = 'hej-micro-hold-federation';
+	private const string FIELD_ID = 'hej-microblog-hold-federation';
 
 	/**
 	 * Registers the hooks.
@@ -54,7 +54,7 @@ final class FediverseSettings {
 	 * @return void
 	 */
 	public static function register(): void {
-		add_action( 'hej_microblog_settings_sections', array( self::class, 'add_section' ), 10, 3 );
+		add_action( 'hejmicroblog_settings_sections', array( self::class, 'add_section' ), 10, 3 );
 	}
 
 	/**
@@ -89,7 +89,7 @@ final class FediverseSettings {
 		// No heading: the tab already says it.
 		add_settings_section( self::SECTION, '', array( self::class, 'render_intro' ), (string) $page );
 		add_settings_field(
-			'hej_micro_activitypub_status',
+			'hejmicroblog_activitypub_status',
 			__( 'ActivityPub', 'hej-microblog' ),
 			array( self::class, 'render_status' ),
 			(string) $page,

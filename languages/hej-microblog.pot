@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T20:49:51+00:00\n"
+"POT-Creation-Date: 2026-12-31T13:46:16+00:00\n"
 "Project-Id-Version: HEJ Microblog 1.0.0-beta.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hej-microblog\n"
 "X-Domain: hej-microblog\n"
@@ -136,7 +136,7 @@ msgid "Category, tag and author feeds stay unchanged. The microblog always has i
 msgstr ""
 
 #: src/Admin/MediaLibrary.php:164
-#: assets/js/editor.js:939
+#: assets/js/editor.js:940
 msgid "Remove location data again"
 msgstr ""
 
@@ -267,17 +267,17 @@ msgid "Image Socialiser does not output its images through SEOPress. HEJ Microbl
 msgstr ""
 
 #: src/Admin/SeoSettings.php:442
-#: assets/js/editor.js:440
+#: assets/js/editor.js:441
 msgid "Index"
 msgstr ""
 
 #: src/Admin/SeoSettings.php:445
-#: assets/js/editor.js:444
+#: assets/js/editor.js:445
 msgid "Noindex"
 msgstr ""
 
 #: src/Admin/SettingsPage.php:252
-#: assets/js/editor.js:394
+#: assets/js/editor.js:395
 msgid "Microblog"
 msgstr ""
 
@@ -304,8 +304,8 @@ msgid "Search engines"
 msgstr ""
 
 #: src/Admin/SettingsPage.php:402
-#: assets/js/editor.js:1448
-#: assets/js/editor.js:1559
+#: assets/js/editor.js:1467
+#: assets/js/editor.js:1581
 msgid "Fediverse"
 msgstr ""
 
@@ -449,7 +449,7 @@ msgid "Microblog"
 msgstr ""
 
 #: src/Bricks/Conditions.php:82
-#: assets/js/editor.js:588
+#: assets/js/editor.js:589
 msgid "Post format"
 msgstr ""
 
@@ -505,7 +505,7 @@ msgid "Exposure (focal length, aperture, shutter speed, ISO)"
 msgstr ""
 
 #: src/Bricks/DynamicTags.php:76
-#: assets/js/editor.js:1299
+#: assets/js/editor.js:1307
 msgid "Location"
 msgstr ""
 
@@ -517,7 +517,7 @@ msgstr ""
 msgid "Comments label (\"Write a comment\", \"3 comments\")"
 msgstr ""
 
-#: src/Editor/Editor.php:136
+#: src/Editor/Editor.php:137
 #: src/Editor/FormatTemplates.php:160
 msgid "What’s happening?"
 msgstr ""
@@ -591,36 +591,40 @@ msgctxt "post format"
 msgid "Chat"
 msgstr ""
 
-#: src/Location/FromImage.php:162
+#: src/Location/FromImage.php:163
 msgid "This is not a micro post."
 msgstr ""
 
-#: src/Location/FromImage.php:169
+#: src/Location/FromImage.php:170
 msgid "The location of micro posts is managed by another plugin on this site. Use its location panel to take the location from a photo."
 msgstr ""
 
-#: src/Location/FromImage.php:175
+#: src/Location/FromImage.php:182
 msgid "The image or video is not used in this micro post. Save the micro post first."
 msgstr ""
 
-#: src/Location/FromImage.php:182
+#: src/Location/FromImage.php:189
 msgid "The image or video has no stored location."
 msgstr ""
 
-#: src/Location/GeoMeta.php:181
+#: src/Location/GeoMeta.php:187
 msgid "Latitude of the location (decimal degrees)."
 msgstr ""
 
-#: src/Location/GeoMeta.php:182
+#: src/Location/GeoMeta.php:188
 msgid "Longitude of the location (decimal degrees)."
 msgstr ""
 
-#: src/Location/GeoMeta.php:183
+#: src/Location/GeoMeta.php:189
 msgid "Address or name of the location."
 msgstr ""
 
-#: src/Location/GeoMeta.php:184
+#: src/Location/GeoMeta.php:190
 msgid "Whether the location is shown publicly (1) or not (0)."
+msgstr ""
+
+#: src/Location/HejLocation.php:108
+msgid "The location of this micro post was set with HEJ Location. To take it from a photo, enable micro posts in the settings of HEJ Location. You can still show, hide or remove the location here."
 msgstr ""
 
 #: src/Media/AttachmentMeta.php:126
@@ -832,17 +836,17 @@ msgid "Next image"
 msgstr ""
 
 #. translators: 1: latitude, 2: longitude (decimal degrees).
-#: src/Output/PostData.php:341
+#: src/Output/PostData.php:378
 #, php-format
 msgid "%1$s, %2$s"
 msgstr ""
 
-#: src/Output/PostData.php:440
+#: src/Output/PostData.php:477
 msgid "Write a comment"
 msgstr ""
 
 #. translators: %s: number of comments.
-#: src/Output/PostData.php:443
+#: src/Output/PostData.php:480
 #, php-format
 msgid "%s comment"
 msgid_plural "%s comments"
@@ -1121,175 +1125,175 @@ msgid "Your content was kept. You can add the blocks of the new format."
 msgstr ""
 
 #: assets/js/editor.js:247
-#: assets/js/editor.js:471
+#: assets/js/editor.js:472
 msgid "Insert template"
 msgstr ""
 
-#: assets/js/editor.js:341
+#: assets/js/editor.js:342
 msgid "Default (index)"
 msgstr ""
 
-#: assets/js/editor.js:342
+#: assets/js/editor.js:343
 msgid "Default (noindex)"
 msgstr ""
 
 #. translators: %s: post format, e.g. Image.
-#: assets/js/editor.js:348
+#: assets/js/editor.js:349
 #, js-format
 msgid "Default (%s: index)"
 msgstr ""
 
 #. translators: %s: post format, e.g. Image.
-#: assets/js/editor.js:353
+#: assets/js/editor.js:354
 #, js-format
 msgid "Default (%s: noindex)"
 msgstr ""
 
-#: assets/js/editor.js:398
+#: assets/js/editor.js:399
 msgid "Show camera data"
 msgstr ""
 
-#: assets/js/editor.js:399
+#: assets/js/editor.js:400
 msgid "Camera, lens and exposure of the images in this micro post."
 msgstr ""
 
-#: assets/js/editor.js:408
+#: assets/js/editor.js:409
 msgid "Default (show)"
 msgstr ""
 
-#: assets/js/editor.js:409
+#: assets/js/editor.js:410
 msgid "Default (hide)"
 msgstr ""
 
-#: assets/js/editor.js:411
+#: assets/js/editor.js:412
 msgid "Show"
 msgstr ""
 
-#: assets/js/editor.js:412
+#: assets/js/editor.js:413
 msgid "Hide"
 msgstr ""
 
-#: assets/js/editor.js:422
+#: assets/js/editor.js:423
 msgid "Indexing"
 msgstr ""
 
-#: assets/js/editor.js:424
+#: assets/js/editor.js:425
 msgid "Passed to SEOPress. Its option “noindex” of this post also applies."
 msgstr ""
 
-#: assets/js/editor.js:428
+#: assets/js/editor.js:429
 msgid "Whether search engines may index this micro post."
 msgstr ""
 
-#: assets/js/editor.js:928
-#: assets/js/editor.js:1265
-#: assets/js/media.js:82
+#: assets/js/editor.js:929
+#: assets/js/editor.js:1273
+#: assets/js/media.js:83
 msgid "The request failed."
 msgstr ""
 
-#: assets/js/editor.js:1018
+#: assets/js/editor.js:1023
 msgid "This micro post is not federated until the location data is removed from all images and videos. Remove it and save again."
 msgstr ""
 
 #. translators: %s: comma-separated file names
-#: assets/js/editor.js:1041
+#: assets/js/editor.js:1046
 #, js-format
 msgid "HEJ Microblog cannot check videos in this format for location data: %s"
 msgstr ""
 
 #. translators: %s: comma-separated file names
-#: assets/js/editor.js:1140
+#: assets/js/editor.js:1145
 #, js-format
 msgid "Alternative text missing or looks like a file name: %s"
 msgstr ""
 
-#: assets/js/editor.js:1151
+#: assets/js/editor.js:1156
 msgid "Describe what the image shows (image block → Alternative text). Screen readers read it, and the Fediverse shows it as image description."
 msgstr ""
 
-#: assets/js/editor.js:1155
+#: assets/js/editor.js:1160
 msgid "Describe what the image shows (image block → Alternative text). Screen readers read it to people who cannot see the image."
 msgstr ""
 
-#: assets/js/editor.js:1180
+#: assets/js/editor.js:1185
 msgid "No images are shown in the Fediverse."
 msgstr ""
 
 #. translators: %d: maximum number of images.
-#: assets/js/editor.js:1183
+#: assets/js/editor.js:1188
 #, js-format
 msgid "Only the first %d image is shown in the Fediverse."
 msgid_plural "Only the first %d images are shown in the Fediverse."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/editor.js:1256
+#: assets/js/editor.js:1264
 msgid "The location is private until you show it publicly."
 msgstr ""
 
 #. translators: 1: file name, 2: place name, e.g. "Jena, Thüringen, Deutschland".
-#: assets/js/editor.js:1277
+#: assets/js/editor.js:1285
 #, js-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: assets/js/editor.js:1288
+#: assets/js/editor.js:1296
 msgid "Coordinates set"
 msgstr ""
 
-#: assets/js/editor.js:1290
+#: assets/js/editor.js:1298
 msgid "No location"
 msgstr ""
 
-#: assets/js/editor.js:1304
+#: assets/js/editor.js:1316
 msgid "Show location publicly"
 msgstr ""
 
-#: assets/js/editor.js:1315
+#: assets/js/editor.js:1327
 msgid "Photo or video"
 msgstr ""
 
-#: assets/js/editor.js:1347
+#: assets/js/editor.js:1359
 msgid "Use location from photo or video"
 msgstr ""
 
-#: assets/js/editor.js:1371
+#: assets/js/editor.js:1390
 msgid "Remove location"
 msgstr ""
 
-#: assets/js/editor.js:1406
-#: assets/js/editor.js:1523
+#: assets/js/editor.js:1425
+#: assets/js/editor.js:1545
 msgid "Location data in images and videos"
 msgstr ""
 
 #. translators: %s: comma-separated file names
-#: assets/js/editor.js:1414
+#: assets/js/editor.js:1433
 #, js-format
 msgid "Location data could not be removed from: %s"
 msgstr ""
 
-#: assets/js/editor.js:1460
-#: assets/js/editor.js:1570
+#: assets/js/editor.js:1482
+#: assets/js/editor.js:1592
 msgid "Alternative text"
 msgstr ""
 
-#: assets/js/editor.js:1489
+#: assets/js/editor.js:1511
 msgid "Location data could not be removed from some images or videos. ActivityPub can federate the post right after publishing: other servers would receive the location."
 msgstr ""
 
-#: assets/js/editor.js:1493
+#: assets/js/editor.js:1515
 msgid "Location data could not be removed from some images or videos. Anyone who downloads the published files can read the location."
 msgstr ""
 
-#: assets/js/editor.js:1502
+#: assets/js/editor.js:1524
 msgid "Some images or videos were not checked yet. Their location data is removed when the post is published."
 msgstr ""
 
-#: assets/js/editor.js:1511
+#: assets/js/editor.js:1533
 msgid "The images and videos contain no location data."
 msgstr ""
 
-#: assets/js/media.js:70
+#: assets/js/media.js:71
 msgid "Removing…"
 msgstr ""
 

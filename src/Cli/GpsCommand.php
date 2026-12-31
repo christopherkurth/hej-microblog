@@ -1,6 +1,6 @@
 <?php
 /**
- * WP-CLI: wp hej-micro gps status|strip|inspect.
+ * WP-CLI: wp hej-microblog gps status|strip|inspect.
  *
  * @package hej-microblog
  * @since   0.3.0
@@ -9,14 +9,14 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Cli;
+namespace HejChris\HejMicroblog\Cli;
 
-use HejChris\Microblog\Gps\FileProcessor;
-use HejChris\Microblog\Gps\Report;
-use HejChris\Microblog\Media\AttachmentGps;
-use HejChris\Microblog\Media\AttachmentMeta;
-use HejChris\Microblog\Media\PostImages;
-use HejChris\Microblog\PostType;
+use HejChris\HejMicroblog\Gps\FileProcessor;
+use HejChris\HejMicroblog\Gps\Report;
+use HejChris\HejMicroblog\Media\AttachmentGps;
+use HejChris\HejMicroblog\Media\AttachmentMeta;
+use HejChris\HejMicroblog\Media\PostImages;
+use HejChris\HejMicroblog\PostType;
 use WP_CLI;
 
 defined( 'ABSPATH' ) || exit;
@@ -37,7 +37,7 @@ final class GpsCommand {
 	 */
 	public static function register(): void {
 		if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( 'WP_CLI' ) ) {
-			WP_CLI::add_command( 'hej-micro gps', self::class );
+			WP_CLI::add_command( 'hej-microblog gps', self::class );
 		}
 	}
 
@@ -54,8 +54,8 @@ final class GpsCommand {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp hej-micro gps status 123
-	 *     wp hej-micro gps status 123 --show-coordinates
+	 *     wp hej-microblog gps status 123
+	 *     wp hej-microblog gps status 123 --show-coordinates
 	 *
 	 * @since 0.3.0
 	 *
@@ -103,8 +103,8 @@ final class GpsCommand {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp hej-micro gps strip 123 124
-	 *     wp hej-micro gps strip --all-micro
+	 *     wp hej-microblog gps strip 123 124
+	 *     wp hej-microblog gps strip --all-micro
 	 *
 	 * @since 0.3.0
 	 *
@@ -158,7 +158,7 @@ final class GpsCommand {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp hej-micro gps inspect wp-content/uploads/sites/2/2026/12/IMG_0001.jpeg --show-coordinates
+	 *     wp hej-microblog gps inspect wp-content/uploads/sites/2/2026/12/IMG_0001.jpeg --show-coordinates
 	 *
 	 * @since 0.3.0
 	 *

@@ -21,15 +21,15 @@
  * - Card title: Image Socialiser reads its field _image_socialiser_title,
  *   then get_the_title() (empty for micro posts). Its content hash and its
  *   editor preview read the same, unfiltered. When a micro post is saved
- *   (save_post_hej_micro priority 10, after the location data removal at 5,
- *   and again on rest_after_insert_hej_micro, because the block editor
+ *   (save_post_hejmicroblog priority 10, after the location data removal at 5,
+ *   and again on rest_after_insert_hejmicroblog, because the block editor
  *   writes meta after save_post), the field gets the current fallback title,
- *   remembered in _hej_micro_is_title. A value set by the user (different
+ *   remembered in _hejmicroblog_is_title. A value set by the user (different
  *   from the remembered one) is never changed. Both run before
  *   wp_after_insert_post, where Image Socialiser may render synchronously;
  *   its queue on save_post 20 already sees the new title. Filter
- *   hej_microblog_image_socialiser_sync_title, WP-CLI
- *   "wp hej-micro image-socialiser sync-titles" for existing posts.
+ *   hejmicroblog_image_socialiser_sync_title, WP-CLI
+ *   "wp hej-microblog image-socialiser sync-titles" for existing posts.
  * - image_socialiser_binding_text: stays as a fallback for an empty field
  *   (posts not synced yet, sync switched off); then only the rendered text
  *   is right, not the hash.
@@ -42,10 +42,10 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Seo;
+namespace HejChris\HejMicroblog\Seo;
 
-use HejChris\Microblog\FallbackTitle;
-use HejChris\Microblog\PostType;
+use HejChris\HejMicroblog\FallbackTitle;
+use HejChris\HejMicroblog\PostType;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -95,7 +95,7 @@ final class ImageSocialiser {
 	 * @since 0.5.0
 	 * @var string
 	 */
-	public const string OUR_TITLE_META = '_hej_micro_is_title';
+	public const string OUR_TITLE_META = '_hejmicroblog_is_title';
 
 	/**
 	 * Result of sync_title(): the field was (or would be) written.
@@ -223,11 +223,11 @@ final class ImageSocialiser {
 		 * Filters whether Image Socialiser provides social images of micro posts.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool $available Active, enabled for micro posts and connected to SEOPress.
 		 */
-		return (bool) apply_filters( 'hej_microblog_image_socialiser_available', $available );
+		return (bool) apply_filters( 'hejmicroblog_image_socialiser_available', $available );
 	}
 
 	/**
@@ -297,12 +297,12 @@ final class ImageSocialiser {
 		 * Filters whether the fallback title is written to the card title field of Image Socialiser.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $sync Default: Image Socialiser is active and micro posts are enabled there.
 		 * @param WP_Post $post Micro post.
 		 */
-		return (bool) apply_filters( 'hej_microblog_image_socialiser_sync_title', self::enabled_for_micro(), $post );
+		return (bool) apply_filters( 'hejmicroblog_image_socialiser_sync_title', self::enabled_for_micro(), $post );
 	}
 
 	/**

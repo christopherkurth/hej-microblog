@@ -1,6 +1,6 @@
 <?php
 /**
- * Post type hej_micro and its post formats.
+ * Post type hejmicroblog and its post formats.
  *
  * @package hej-microblog
  * @since   0.1.0
@@ -10,12 +10,12 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog;
+namespace HejChris\HejMicroblog;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Registers the post type hej_micro (no title, timestamp permalinks).
+ * Registers the post type hejmicroblog (no title, timestamp permalinks).
  *
  * @since 0.1.0
  */
@@ -27,7 +27,7 @@ final class PostType {
 	 * @since 0.1.0
 	 * @var string
 	 */
-	public const string NAME = 'hej_micro';
+	public const string NAME = 'hejmicroblog';
 
 	/**
 	 * Menu icon: the plugin icon (circle and two lines) on a 20 × 20 grid,
@@ -119,11 +119,11 @@ final class PostType {
 		 * this plugin adds it) and to the format archives.
 		 *
 		 * @since 0.1.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string[] $formats Format slugs without "standard".
 		 */
-		$formats = apply_filters( 'hej_microblog_post_formats', $core );
+		$formats = apply_filters( 'hejmicroblog_post_formats', $core );
 
 		if ( ! is_array( $formats ) ) {
 			return $core;
@@ -175,11 +175,11 @@ final class PostType {
 		 * Only applies if the theme does not declare post format support itself.
 		 *
 		 * @since 0.1.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool $restrict Default true: regular posts get no format selection.
 		 */
-		if ( apply_filters( 'hej_microblog_restrict_post_formats_to_micro', true ) ) {
+		if ( apply_filters( 'hejmicroblog_restrict_post_formats_to_micro', true ) ) {
 			remove_post_type_support( 'post', 'post-formats' );
 		}
 	}

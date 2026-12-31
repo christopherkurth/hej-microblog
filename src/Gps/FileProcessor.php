@@ -34,16 +34,16 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Gps;
+namespace HejChris\HejMicroblog\Gps;
 
-use HejChris\Microblog\Gps\Formats\Boxes;
-use HejChris\Microblog\Gps\Formats\Container;
-use HejChris\Microblog\Gps\Formats\Isobmff;
-use HejChris\Microblog\Gps\Formats\Jpeg;
-use HejChris\Microblog\Gps\Formats\MotionPhoto;
-use HejChris\Microblog\Gps\Formats\Movie;
-use HejChris\Microblog\Gps\Formats\Png;
-use HejChris\Microblog\Gps\Formats\Webp;
+use HejChris\HejMicroblog\Gps\Formats\Boxes;
+use HejChris\HejMicroblog\Gps\Formats\Container;
+use HejChris\HejMicroblog\Gps\Formats\Isobmff;
+use HejChris\HejMicroblog\Gps\Formats\Jpeg;
+use HejChris\HejMicroblog\Gps\Formats\MotionPhoto;
+use HejChris\HejMicroblog\Gps\Formats\Movie;
+use HejChris\HejMicroblog\Gps\Formats\Png;
+use HejChris\HejMicroblog\Gps\Formats\Webp;
 use RuntimeException;
 use Throwable;
 
@@ -750,7 +750,7 @@ final class FileProcessor {
 	 * @return string
 	 */
 	private static function temp_path( string $path ): string {
-		return dirname( $path ) . '/.' . basename( $path ) . '.hej-micro-' . bin2hex( random_bytes( 4 ) ) . '.tmp';
+		return dirname( $path ) . '/.' . basename( $path ) . '.hej-microblog-' . bin2hex( random_bytes( 4 ) ) . '.tmp';
 	}
 
 	/**

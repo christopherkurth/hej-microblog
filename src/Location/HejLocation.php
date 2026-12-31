@@ -1,21 +1,30 @@
 <?php
 /**
- * GPS data of photos for HEJ Location.
+ * HEJ Location: who manages the location of micro posts, and GPS data of photos.
+ *
+ * HEJ Location manages the location of a post type once it is enabled in its
+ * settings; it then registers its own meta fields for the type on init
+ * (priority 25). is_responsible() reads that registration, so everything
+ * here follows one decision without reading the settings of HEJ Location.
  *
  * HEJ Microblog removes the location data from the image files of micro
  * posts, so HEJ Location cannot read it from the file any more. It asks the
- * filter hej_location_attachment_gps first; this class answers it with the
- * data the plugin stored before the removal (_hej_micro_gps).
+ * filter hejlocation_attachment_gps first; this class answers it with the
+ * data the plugin stored before the removal (_hejmicroblog_gps).
  *
- * Without HEJ Location the filter is never applied, so nothing happens.
+ * Without HEJ Location the filter is never applied and the field is never
+ * registered, so nothing happens.
  *
  * @package hej-microblog
  * @since   1.0.0-beta.2
+ * @since   1.0.0-rc.1 Added is_responsible() and has_location().
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Location;
+namespace HejChris\HejMicroblog\Location;
+
+use HejChris\HejMicroblog\PostType;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,12 +36,24 @@ defined( 'ABSPATH' ) || exit;
 final class HejLocation {
 
 	/**
+	 * Meta field of HEJ Location with the exact coordinates.
+	 *
+	 * Registered for a post type: HEJ Location manages its locations.
+	 * Stored for a post: HEJ Location set the location of that post.
+	 *
+	 * @since 1.0.0-rc.1
+	 * @var string
+	 */
+	public const string EXACT_META = '_hejlocation_exact';
+
+	/**
 	 * Filter of HEJ Location asked before it reads an image file.
 	 *
 	 * @since 1.0.0-beta.2
+	 * @since 1.0.0-rc.1 The name of HEJ Location 1.0.4.
 	 * @var string
 	 */
-	public const string GPS_FILTER = 'hej_location_attachment_gps';
+	public const string GPS_FILTER = 'hejlocation_attachment_gps';
 
 	/**
 	 * Registers the hooks.
@@ -46,7 +67,50 @@ final class HejLocation {
 	}
 
 	/**
-	 * Answers hej_location_attachment_gps in the format of HEJ Location.
+	 * Whether HEJ Location manages the location of micro posts on this site.
+	 *
+	 * Reliable after init priority 25, where HEJ Location registers its fields.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @return bool
+	 */
+	public static function is_responsible(): bool {
+		return registered_meta_key_exists( 'post', self::EXACT_META, PostType::NAME );
+	}
+
+	/**
+	 * Whether the location of a post was set with HEJ Location.
+	 *
+	 * Also true while HEJ Location is not active or not enabled for micro
+	 * posts. Its geo_* fields are then rounded to the output precision the
+	 * author chose; exact coordinates of a photo would undo that.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param int $post_id Post ID.
+	 * @return bool
+	 */
+	public static function has_location( int $post_id ): bool {
+		return metadata_exists( 'post', $post_id, self::EXACT_META );
+	}
+
+	/**
+	 * Why "Location from photo" must not write to a post although the panel is shown.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param int $post_id Post ID.
+	 * @return string Message for the editor, '' if it may write.
+	 */
+	public static function photo_refusal( int $post_id ): string {
+		return self::has_location( $post_id )
+			? __( 'The location of this micro post was set with HEJ Location. To take it from a photo, enable micro posts in the settings of HEJ Location. You can still show, hide or remove the location here.', 'hej-microblog' )
+			: '';
+	}
+
+	/**
+	 * Answers hejlocation_attachment_gps in the format of HEJ Location.
 	 *
 	 * An answer of an earlier callback is kept. Not typed: filter callback.
 	 *
@@ -66,7 +130,7 @@ final class HejLocation {
 			return null;
 		}
 
-		return self::to_hej_location( (int) $attachment_id, hej_microblog_get_attachment_gps( (int) $attachment_id ) );
+		return self::to_hej_location( (int) $attachment_id, hejmicroblog_get_attachment_gps( (int) $attachment_id ) );
 	}
 
 	/**
@@ -75,7 +139,7 @@ final class HejLocation {
 	 * @since 1.0.0-beta.2
 	 *
 	 * @param int                       $attachment_id Attachment ID.
-	 * @param array<string, mixed>|null $data          Location data of hej_microblog_get_attachment_gps().
+	 * @param array<string, mixed>|null $data          Location data of hejmicroblog_get_attachment_gps().
 	 * @return array{lat: float, lng: float, captured_at: int|null}|null
 	 */
 	public static function to_hej_location( int $attachment_id, ?array $data ): ?array {

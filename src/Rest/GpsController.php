@@ -2,9 +2,9 @@
 /**
  * REST endpoints for the location data status of images and videos.
  *
- * - GET  hej-micro/v1/images?ids=1,2,3   status of several attachments
- * - GET  hej-micro/v1/images/<id>        status of one attachment
- * - POST hej-micro/v1/images/<id>/strip  remove the location data again
+ * - GET  hej-microblog/v1/images?ids=1,2,3   status of several attachments
+ * - GET  hej-microblog/v1/images/<id>        status of one attachment
+ * - POST hej-microblog/v1/images/<id>/strip  remove the location data again
  *
  * The route keeps its name "images"; since 1.0.0-rc.1 it serves videos as
  * well. Every attachment needs edit_post. Cookie authentication
@@ -21,11 +21,11 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Rest;
+namespace HejChris\HejMicroblog\Rest;
 
-use HejChris\Microblog\Location\FromImage;
-use HejChris\Microblog\Media\AttachmentGps;
-use HejChris\Microblog\Media\AttachmentMeta;
+use HejChris\HejMicroblog\Location\FromImage;
+use HejChris\HejMicroblog\Media\AttachmentGps;
+use HejChris\HejMicroblog\Media\AttachmentMeta;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -46,7 +46,7 @@ final class GpsController {
 	 * @since 0.3.0
 	 * @var string
 	 */
-	public const string NAMESPACE = 'hej-micro/v1';
+	public const string NAMESPACE = 'hej-microblog/v1';
 
 	/**
 	 * Base of the routes.
@@ -76,7 +76,7 @@ final class GpsController {
 	}
 
 	/**
-	 * Path of the routes for scripts, e.g. "/hej-micro/v1/images".
+	 * Path of the routes for scripts, e.g. "/hej-microblog/v1/images".
 	 *
 	 * @since 0.3.0
 	 *
@@ -227,7 +227,7 @@ final class GpsController {
 		$id = (int) $request['id'];
 
 		if ( ! AttachmentGps::is_supported( $id ) ) {
-			return new WP_Error( 'hej_micro_unsupported', __( 'This file type cannot contain location data that the plugin removes.', 'hej-microblog' ), array( 'status' => 400 ) );
+			return new WP_Error( 'hejmicroblog_unsupported', __( 'This file type cannot contain location data that the plugin removes.', 'hej-microblog' ), array( 'status' => 400 ) );
 		}
 
 		AttachmentGps::process_attachment( $id );

@@ -15,46 +15,46 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog;
+namespace HejChris\HejMicroblog;
 
 defined( 'ABSPATH' ) || exit;
 
-use HejChris\Microblog\Admin\DisplaySettings;
-use HejChris\Microblog\Admin\FediverseSettings;
-use HejChris\Microblog\Admin\FeedSettings;
-use HejChris\Microblog\Admin\MediaLibrary;
-use HejChris\Microblog\Admin\PermalinkSettings;
-use HejChris\Microblog\Admin\PostList;
-use HejChris\Microblog\Admin\SeoSettings;
-use HejChris\Microblog\Admin\SettingsPage;
-use HejChris\Microblog\Admin\SystemStatus;
-use HejChris\Microblog\Blocks\Blocks;
-use HejChris\Microblog\Bricks\Integration as BricksIntegration;
-use HejChris\Microblog\Cli\GpsCommand;
-use HejChris\Microblog\Cli\ImageSocialiserCommand;
-use HejChris\Microblog\Editor\BlockTypes;
-use HejChris\Microblog\Editor\Editor;
-use HejChris\Microblog\Editor\FormatTemplates;
-use HejChris\Microblog\Fediverse\ActivityPub;
-use HejChris\Microblog\Fediverse\Attachments;
-use HejChris\Microblog\Fediverse\FederationGate;
-use HejChris\Microblog\Feed\FeedContent;
-use HejChris\Microblog\Location\GeoMeta;
-use HejChris\Microblog\Location\HejLocation;
-use HejChris\Microblog\Feed\MainFeed;
-use HejChris\Microblog\Media\AttachmentGps;
-use HejChris\Microblog\Media\AttachmentMeta;
-use HejChris\Microblog\Output\ArchiveTitle;
-use HejChris\Microblog\Output\ContentFilters;
-use HejChris\Microblog\Output\FrontendAssets;
-use HejChris\Microblog\Output\GallerySlider;
-use HejChris\Microblog\Rest\GpsController;
-use HejChris\Microblog\Rest\LocationController;
-use HejChris\Microblog\Seo\ImageSocialiser;
-use HejChris\Microblog\Seo\Robots;
-use HejChris\Microblog\Seo\SeoPress;
-use HejChris\Microblog\Seo\Sitemaps;
-use HejChris\Microblog\Templates\BlockTemplates;
+use HejChris\HejMicroblog\Admin\DisplaySettings;
+use HejChris\HejMicroblog\Admin\FediverseSettings;
+use HejChris\HejMicroblog\Admin\FeedSettings;
+use HejChris\HejMicroblog\Admin\MediaLibrary;
+use HejChris\HejMicroblog\Admin\PermalinkSettings;
+use HejChris\HejMicroblog\Admin\PostList;
+use HejChris\HejMicroblog\Admin\SeoSettings;
+use HejChris\HejMicroblog\Admin\SettingsPage;
+use HejChris\HejMicroblog\Admin\SystemStatus;
+use HejChris\HejMicroblog\Blocks\Blocks;
+use HejChris\HejMicroblog\Bricks\Integration as BricksIntegration;
+use HejChris\HejMicroblog\Cli\GpsCommand;
+use HejChris\HejMicroblog\Cli\ImageSocialiserCommand;
+use HejChris\HejMicroblog\Editor\BlockTypes;
+use HejChris\HejMicroblog\Editor\Editor;
+use HejChris\HejMicroblog\Editor\FormatTemplates;
+use HejChris\HejMicroblog\Fediverse\ActivityPub;
+use HejChris\HejMicroblog\Fediverse\Attachments;
+use HejChris\HejMicroblog\Fediverse\FederationGate;
+use HejChris\HejMicroblog\Feed\FeedContent;
+use HejChris\HejMicroblog\Location\GeoMeta;
+use HejChris\HejMicroblog\Location\HejLocation;
+use HejChris\HejMicroblog\Feed\MainFeed;
+use HejChris\HejMicroblog\Media\AttachmentGps;
+use HejChris\HejMicroblog\Media\AttachmentMeta;
+use HejChris\HejMicroblog\Output\ArchiveTitle;
+use HejChris\HejMicroblog\Output\ContentFilters;
+use HejChris\HejMicroblog\Output\FrontendAssets;
+use HejChris\HejMicroblog\Output\GallerySlider;
+use HejChris\HejMicroblog\Rest\GpsController;
+use HejChris\HejMicroblog\Rest\LocationController;
+use HejChris\HejMicroblog\Seo\ImageSocialiser;
+use HejChris\HejMicroblog\Seo\Robots;
+use HejChris\HejMicroblog\Seo\SeoPress;
+use HejChris\HejMicroblog\Seo\Sitemaps;
+use HejChris\HejMicroblog\Templates\BlockTemplates;
 
 /**
  * Wires up all components. Later stages add their components here.

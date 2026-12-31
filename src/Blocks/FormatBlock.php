@@ -1,6 +1,6 @@
 <?php
 /**
- * Block hej-micro/format: post format with icon and label.
+ * Block hej-microblog/format: post format with icon and label.
  *
  * @package hej-microblog
  * @since   0.4.0
@@ -8,16 +8,16 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Blocks;
+namespace HejChris\HejMicroblog\Blocks;
 
-use HejChris\Microblog\Output\FrontendAssets;
-use HejChris\Microblog\Output\PostData;
-use HejChris\Microblog\Output\RenderContext;
+use HejChris\HejMicroblog\Output\FrontendAssets;
+use HejChris\HejMicroblog\Output\PostData;
+use HejChris\HejMicroblog\Output\RenderContext;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Render callback of hej-micro/format.
+ * Render callback of hej-microblog/format.
  *
  * @since 0.4.0
  */
@@ -57,7 +57,7 @@ final class FormatBlock {
 
 		return sprintf(
 			'<div %1$s>%2$s</div>',
-			get_block_wrapper_attributes( array( 'class' => 'hej-micro-format hej-micro-format--' . sanitize_html_class( $format ) ) ),
+			get_block_wrapper_attributes( array( 'class' => 'hej-microblog-format hej-microblog-format--' . sanitize_html_class( $format ) ) ),
 			self::markup( $format, $label, $display, $url )
 		);
 	}
@@ -75,15 +75,15 @@ final class FormatBlock {
 	 */
 	public static function markup( string $format, string $label, string $display, string $url ): string {
 		$icon  = 'label' === $display ? '' : PostData::format_icon( $format );
-		$inner = '' === $icon ? '' : '<span class="hej-micro-format__icon">' . $icon . '</span>';
+		$inner = '' === $icon ? '' : '<span class="hej-microblog-format__icon">' . $icon . '</span>';
 
-		$label_class = 'icon' === $display && '' !== $icon ? 'hej-micro-format__label hej-micro-visually-hidden' : 'hej-micro-format__label';
+		$label_class = 'icon' === $display && '' !== $icon ? 'hej-microblog-format__label hej-microblog-visually-hidden' : 'hej-microblog-format__label';
 		$inner      .= '<span class="' . esc_attr( $label_class ) . '">' . esc_html( $label ) . '</span>';
 
 		if ( '' === $url ) {
 			return $inner;
 		}
 
-		return '<a class="hej-micro-format__link" href="' . esc_url( $url ) . '">' . $inner . '</a>';
+		return '<a class="hej-microblog-format__link" href="' . esc_url( $url ) . '">' . $inner . '</a>';
 	}
 }

@@ -2,13 +2,13 @@
 /**
  * Upload tests of HEJ Microblog with WordPress: location data of videos and
  * motion photos uploaded to micro posts, with the real hooks (add_attachment,
- * wp_generate_attachment_metadata, save_post_hej_micro), the stored
+ * wp_generate_attachment_metadata, save_post_hejmicroblog), the stored
  * coordinates, the federation gate, REST and the parts that must not change
  * (social image, camera data).
  *
  * Runs only in the throwaway WordPress Playground of tests/wordpress/run.sh
  * (composer test:playground), never on a site with real data: without the
- * constant HEJ_MICROBLOG_TESTS_PLAYGROUND and the SQLite database of the
+ * constant HEJMICROBLOG_TESTS_PLAYGROUND and the SQLite database of the
  * Playground it refuses to start. Unlike render-test.php it writes real
  * files into the uploads folder of that site; everything is deleted again.
  *
@@ -23,18 +23,18 @@
 
 // phpcs:disable -- Test script, never shipped (.distignore).
 
-use HejChris\Microblog\Fediverse\FederationGate;
-use HejChris\Microblog\Gps\FileProcessor;
-use HejChris\Microblog\Media\AttachmentGps;
-use HejChris\Microblog\Media\AttachmentMeta;
-use HejChris\Microblog\Media\PostImages;
+use HejChris\HejMicroblog\Fediverse\FederationGate;
+use HejChris\HejMicroblog\Gps\FileProcessor;
+use HejChris\HejMicroblog\Media\AttachmentGps;
+use HejChris\HejMicroblog\Media\AttachmentMeta;
+use HejChris\HejMicroblog\Media\PostImages;
 
-if ( ! defined( 'WP_CLI' ) || ! defined( 'HEJ_MICROBLOG_VERSION' ) ) {
+if ( ! defined( 'WP_CLI' ) || ! defined( 'HEJMICROBLOG_VERSION' ) ) {
 	fwrite( STDERR, "Run with WP-CLI (wp eval-file) with HEJ Microblog active.\n" );
 	exit( 1 );
 }
 
-if ( ! defined( 'HEJ_MICROBLOG_TESTS_PLAYGROUND' ) || ! ( defined( 'SQLITE_DB_DROPIN_VERSION' ) || ( defined( 'DB_ENGINE' ) && 'sqlite' === DB_ENGINE ) ) ) {
+if ( ! defined( 'HEJMICROBLOG_TESTS_PLAYGROUND' ) || ! ( defined( 'SQLITE_DB_DROPIN_VERSION' ) || ( defined( 'DB_ENGINE' ) && 'sqlite' === DB_ENGINE ) ) ) {
 	fwrite( STDERR, "The upload tests run only in the WordPress Playground of tests/wordpress/run.sh (composer test:playground).\n" );
 	exit( 1 );
 }
@@ -97,7 +97,7 @@ wp_set_current_user( 1 );
 function hmm_post( string $content, string $status = 'publish' ): WP_Post {
 	$id = wp_insert_post(
 		array(
-			'post_type'    => 'hej_micro',
+			'post_type'    => 'hejmicroblog',
 			'post_status'  => $status,
 			'post_content' => $content,
 		)
@@ -159,7 +159,7 @@ hmm_check( ! ( new FileProcessor() )->inspect( $file )->has_location(), 'file wi
 hmm_check( ! str_contains( (string) file_get_contents( $file ), $iso ), 'value gone from the file' );
 hmm_check( is_array( $meta ) && ! isset( $meta['image_meta'] ), 'no image_meta added to the video', wp_json_encode( $meta ) );
 hmm_check( ! preg_match( '/latitude|longitude|gps|iso6709/i', (string) wp_json_encode( $meta ) ), 'no location in the attachment metadata', wp_json_encode( $meta ) );
-hmm_same( (float) $lat, (float) ( \HejChris\Microblog\Location\HejLocation::attachment_gps( null, $video )['lat'] ?? 0 ), 'HEJ Location answer for the video' );
+hmm_same( (float) $lat, (float) ( \HejChris\HejMicroblog\Location\HejLocation::attachment_gps( null, $video )['lat'] ?? 0 ), 'HEJ Location answer for the video' );
 
 hmm_section( 'Video in the micro post: REST, location from the video' );
 $micro_content = hmm_video_block( $video );
@@ -173,7 +173,7 @@ wp_update_post(
 $micro = get_post( $micro->ID );
 hmm_check( in_array( $video, PostImages::media_ids( $micro ), true ), 'media_ids() lists the video block' );
 hmm_check( ! in_array( $video, PostImages::ids( $micro ), true ), 'ids() (images) leaves the video out' );
-$request = new WP_REST_Request( 'GET', '/hej-micro/v1/images' );
+$request = new WP_REST_Request( 'GET', '/hej-microblog/v1/images' );
 $request->set_param( 'ids', (string) $video );
 $items = (array) rest_do_request( $request )->get_data();
 $item  = (array) ( $items[0] ?? array() );
@@ -181,7 +181,7 @@ hmm_same( true, $item['supported'] ?? null, 'REST: video supported' );
 hmm_same( 'removed', $item['status'] ?? null, 'REST: status removed' );
 hmm_same( true, $item['has_coordinates'] ?? null, 'REST: video has coordinates' );
 hmm_check( ! str_contains( (string) wp_json_encode( $items ), substr( (string) abs( $lat ), 0, 5 ) ) || 0 === (int) abs( $lat ), 'REST: no coordinates in the response' );
-$request = new WP_REST_Request( 'POST', '/hej-micro/v1/posts/' . $micro->ID . '/location-from-image' );
+$request = new WP_REST_Request( 'POST', '/hej-microblog/v1/posts/' . $micro->ID . '/location-from-image' );
 $request->set_param( 'attachment_id', $video );
 $response = rest_do_request( $request );
 hmm_same( 200, $response->get_status(), 'Location from video: 200' );
@@ -196,7 +196,7 @@ hmm_same( AttachmentMeta::STATUS_FAILED, AttachmentMeta::get_status( $track ), '
 hmm_same( 'location_track', AttachmentMeta::get_report( $track )['reason'], 'reason location_track' );
 hmm_check( '' !== AttachmentMeta::reason_message( 'location_track' ) && 'Unknown error.' !== AttachmentMeta::reason_message( 'location_track' ), 'reason message' );
 hmm_check( str_contains( (string) file_get_contents( $track_file ), $iso ), 'original kept unchanged' );
-$request = new WP_REST_Request( 'POST', '/hej-micro/v1/images/' . $track . '/strip' );
+$request = new WP_REST_Request( 'POST', '/hej-microblog/v1/images/' . $track . '/strip' );
 $data    = (array) rest_do_request( $request )->get_data();
 hmm_same( 'failed', $data['status'] ?? null, 'REST strip: still failed' );
 hmm_same( $before, md5_file( $track_file ), 'REST strip: file untouched' );
@@ -228,21 +228,21 @@ $GLOBALS['hmm_cleanup'][] = $webm;
 $webm_post = hmm_post( hmm_video_block( $webm ) );
 hmm_check( ! AttachmentGps::is_supported( $webm ), 'WebM not supported' );
 hmm_same( array(), FederationGate::unclean_images( $webm_post ), 'WebM does not hold back federation' );
-$request = new WP_REST_Request( 'GET', '/hej-micro/v1/images' );
+$request = new WP_REST_Request( 'GET', '/hej-microblog/v1/images' );
 $request->set_param( 'ids', (string) $webm );
 $items = (array) rest_do_request( $request )->get_data();
 hmm_same( false, ( (array) ( $items[0] ?? array() ) )['supported'] ?? null, 'REST: WebM unsupported (editor shows a note)' );
-if ( \HejChris\Microblog\Fediverse\ActivityPub::is_active() ) {
-	$had = post_type_supports( 'hej_micro', 'activitypub' );
-	add_post_type_support( 'hej_micro', 'activitypub' );
+if ( \HejChris\HejMicroblog\Fediverse\ActivityPub::is_active() ) {
+	$had = post_type_supports( 'hejmicroblog', 'activitypub' );
+	add_post_type_support( 'hejmicroblog', 'activitypub' );
 	hmm_same( true, (bool) apply_filters( 'activitypub_is_post_disabled', false, $held_post ), 'ActivityPub: post with a failed video is held back' );
 	hmm_same( false, (bool) apply_filters( 'activitypub_is_post_disabled', false, $webm_post ), 'ActivityPub: post with a WebM video federates' );
 	hmm_same( false, (bool) apply_filters( 'activitypub_is_post_disabled', false, $micro ), 'ActivityPub: post with a clean video federates' );
 	if ( ! $had ) {
-		remove_post_type_support( 'hej_micro', 'activitypub' );
+		remove_post_type_support( 'hejmicroblog', 'activitypub' );
 	}
 } else {
-	hmm_same( false, hej_microblog_is_federation_held( $held_post ), 'Without ActivityPub nothing is held back' );
+	hmm_same( false, hejmicroblog_is_federation_held( $held_post ), 'Without ActivityPub nothing is held back' );
 	WP_CLI::log( '  (ActivityPub not active: the filter checks run in the pass integrations)' );
 }
 
@@ -251,7 +251,7 @@ $loose = hmm_upload( 'hej-test-loose.mp4', mov_movie( mov_box( 'udta', mov_qt_te
 hmm_same( '', AttachmentMeta::get_status( $loose ), 'upload outside a micro post is not touched' );
 hmm_check( str_contains( (string) file_get_contents( (string) get_attached_file( $loose ) ), $iso ), 'its file still has the location' );
 $saved = hmm_post( hmm_video_block( $loose ) );
-hmm_same( AttachmentMeta::STATUS_REMOVED, AttachmentMeta::get_status( $loose ), 'save_post_hej_micro cleans it' );
+hmm_same( AttachmentMeta::STATUS_REMOVED, AttachmentMeta::get_status( $loose ), 'save_post_hejmicroblog cleans it' );
 hmm_check( ! str_contains( (string) file_get_contents( (string) get_attached_file( $loose ) ), $iso ), 'value gone after save' );
 
 hmm_section( 'Motion photo (JPEG with appended MP4)' );
@@ -275,16 +275,16 @@ $photo = wp_insert_attachment(
 );
 $GLOBALS['hmm_cleanup'][] = $photo;
 wp_update_attachment_metadata( $photo, array( 'width' => 1200, 'height' => 800, 'image_meta' => array( 'make' => 'NORTHLIGHT', 'camera' => 'NL-X200', 'focal_length' => '23', 'aperture' => '2.8', 'iso' => '400' ) ) );
-update_post_meta( $photo, '_hej_micro_gps_status', 'none' );
+update_post_meta( $photo, '_hejmicroblog_gps_status', 'none' );
 $only_photo = hmm_post( hmm_image_block( $photo ) );
 $with_video = hmm_post( hmm_video_block( $video ) . hmm_image_block( $photo ) );
-update_post_meta( $only_photo->ID, '_hej_micro_show_exif', 'show' );
-update_post_meta( $with_video->ID, '_hej_micro_show_exif', 'show' );
+update_post_meta( $only_photo->ID, '_hejmicroblog_show_exif', 'show' );
+update_post_meta( $with_video->ID, '_hejmicroblog_show_exif', 'show' );
 hmm_same( PostImages::ids( $only_photo ), PostImages::ids( $with_video ), 'image list (SEO, social image) without the video' );
-hmm_same( \HejChris\Microblog\Seo\SocialImage::source( $only_photo ), \HejChris\Microblog\Seo\SocialImage::source( $with_video ), 'social image source unchanged' );
-hmm_same( \HejChris\Microblog\Output\PostData::camera_attachment( $only_photo ), \HejChris\Microblog\Output\PostData::camera_attachment( $with_video ), 'camera data from the same image' );
-hmm_same( \HejChris\Microblog\Output\PostData::camera( $only_photo ), \HejChris\Microblog\Output\PostData::camera( $with_video ), 'camera line unchanged' );
-hmm_same( array(), \HejChris\Microblog\Output\CameraData::parts( $video ), 'the video has no camera line' );
+hmm_same( \HejChris\HejMicroblog\Seo\SocialImage::source( $only_photo ), \HejChris\HejMicroblog\Seo\SocialImage::source( $with_video ), 'social image source unchanged' );
+hmm_same( \HejChris\HejMicroblog\Output\PostData::camera_attachment( $only_photo ), \HejChris\HejMicroblog\Output\PostData::camera_attachment( $with_video ), 'camera data from the same image' );
+hmm_same( \HejChris\HejMicroblog\Output\PostData::camera( $only_photo ), \HejChris\HejMicroblog\Output\PostData::camera( $with_video ), 'camera line unchanged' );
+hmm_same( array(), \HejChris\HejMicroblog\Output\CameraData::parts( $video ), 'the video has no camera line' );
 
 $failures = (int) $GLOBALS['hmm_failures'];
 $passes   = (int) $GLOBALS['hmm_passes'];

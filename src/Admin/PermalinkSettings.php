@@ -13,9 +13,9 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Admin;
+namespace HejChris\HejMicroblog\Admin;
 
-use HejChris\Microblog\Options;
+use HejChris\HejMicroblog\Options;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -32,7 +32,7 @@ final class PermalinkSettings {
 	 * @since 0.1.0
 	 * @var string
 	 */
-	private const string FIELD_ID = 'hej-micro-slug';
+	private const string FIELD_ID = 'hej-microblog-slug';
 
 	/**
 	 * Registers the hooks.

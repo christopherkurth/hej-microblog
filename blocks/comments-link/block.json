@@ -1,9 +1,9 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "hej-micro/comments-link",
+	"name": "hej-microblog/comments-link",
 	"title": "Micro post comments link",
-	"category": "hej-micro",
+	"category": "hej-microblog",
 	"description": "Links to the comments of the micro post (\"Write a comment\", \"3 comments\"). Hidden if comments are closed and there are none.",
 	"keywords": [ "microblog", "comments" ],
 	"textdomain": "hej-microblog",
@@ -30,6 +30,6 @@
 			"padding": true
 		}
 	},
-	"editorScript": "hej-micro-blocks",
-	"style": "hej-micro-frontend"
+	"editorScript": "hejmicroblog-blocks",
+	"style": "hejmicroblog-frontend"
 }

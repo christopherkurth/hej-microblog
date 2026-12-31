@@ -1,7 +1,7 @@
 /**
- * HEJ Microblog – editor side of the blocks hej-micro/format,
- * hej-micro/camera-data, hej-micro/location, hej-micro/format-nav and
- * hej-micro/comments-link.
+ * HEJ Microblog – editor side of the blocks hej-microblog/format,
+ * hej-microblog/camera-data, hej-microblog/location, hej-microblog/format-nav and
+ * hej-microblog/comments-link.
  *
  * Plain JavaScript with the WordPress globals, no build step. The blocks are
  * rendered on the server (src/Blocks/); the editor shows them with
@@ -34,7 +34,7 @@
 			skipBlockSupportAttributes: true,
 			urlQueryArgs: postId ? { post_id: postId } : {},
 			EmptyResponsePlaceholder: () =>
-				el( 'span', { className: 'hej-micro-block-hint' }, hint ),
+				el( 'span', { className: 'hej-microblog-block-hint' }, hint ),
 		} );
 	}
 
@@ -65,9 +65,9 @@
 		};
 	}
 
-	registerBlockType( 'hej-micro/format', {
+	registerBlockType( 'hej-microblog/format', {
 		edit: edit(
-			'hej-micro/format',
+			'hej-microblog/format',
 			__( 'Post format of the micro post.', 'hej-microblog' ),
 			( { attributes, setAttributes } ) =>
 				el(
@@ -108,9 +108,9 @@
 		save: () => null,
 	} );
 
-	registerBlockType( 'hej-micro/camera-data', {
+	registerBlockType( 'hej-microblog/camera-data', {
 		edit: edit(
-			'hej-micro/camera-data',
+			'hej-microblog/camera-data',
 			__(
 				'Camera data of the micro post. Shown if the post has an image with camera data and showing camera data is turned on.',
 				'hej-microblog'
@@ -119,9 +119,9 @@
 		save: () => null,
 	} );
 
-	registerBlockType( 'hej-micro/location', {
+	registerBlockType( 'hej-microblog/location', {
 		edit: edit(
-			'hej-micro/location',
+			'hej-microblog/location',
 			__(
 				'Location of the micro post. Shown only if the location is public.',
 				'hej-microblog'
@@ -155,9 +155,9 @@
 		save: () => null,
 	} );
 
-	registerBlockType( 'hej-micro/format-nav', {
+	registerBlockType( 'hej-microblog/format-nav', {
 		edit: edit(
-			'hej-micro/format-nav',
+			'hej-microblog/format-nav',
 			__( 'No post formats with micro posts yet.', 'hej-microblog' ),
 			( { attributes, setAttributes } ) =>
 				el(
@@ -191,9 +191,9 @@
 		save: () => null,
 	} );
 
-	registerBlockType( 'hej-micro/comments-link', {
+	registerBlockType( 'hej-microblog/comments-link', {
 		edit: edit(
-			'hej-micro/comments-link',
+			'hej-microblog/comments-link',
 			__(
 				'Link to the comments of the micro post. Hidden if comments are closed and there are none.',
 				'hej-microblog'

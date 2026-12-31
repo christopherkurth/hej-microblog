@@ -23,10 +23,10 @@ require __DIR__ . '/bootstrap.php';
 require dirname( __DIR__ ) . '/fixtures/images.php';
 require dirname( __DIR__ ) . '/fixtures/movie.php';
 
-use HejChris\Microblog\Gps\FileProcessor;
-use HejChris\Microblog\Gps\FileReader;
-use HejChris\Microblog\Gps\Formats\Movie;
-use HejChris\Microblog\Gps\StringReader;
+use HejChris\HejMicroblog\Gps\FileProcessor;
+use HejChris\HejMicroblog\Gps\FileReader;
+use HejChris\HejMicroblog\Gps\Formats\Movie;
+use HejChris\HejMicroblog\Gps\StringReader;
 
 test_start( 'Location data of videos' );
 
@@ -35,7 +35,7 @@ list( $GLOBALS['embedded_lat'], $GLOBALS['embedded_lng'] ) = random_coordinates(
 $lat = $GLOBALS['lat'];
 $lng = $GLOBALS['lng'];
 
-$dir = sys_get_temp_dir() . '/hej-micro-video-test-' . bin2hex( random_bytes( 4 ) );
+$dir = sys_get_temp_dir() . '/hej-microblog-video-test-' . bin2hex( random_bytes( 4 ) );
 mkdir( $dir );
 $processor = new FileProcessor();
 $exiftool  = trim( (string) shell_exec( 'command -v exiftool 2>/dev/null' ) );

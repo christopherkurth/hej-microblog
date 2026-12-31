@@ -6,14 +6,14 @@
  *
  * Details (camera data and location) are shown on the page of the micro post
  * itself ("single") and in lists ("list": archives, query loops, a micro
- * post inside another page) only if the option hej_micro_details_in_lists
+ * post inside another page) only if the option hejmicroblog_details_in_lists
  * is on.
  *
  * Feeds ("feed") and the Fediverse ("federation": the ActivityPub plugin
  * builds the content of a micro post) are syndication contexts: the content
  * leaves the website, so it gets plain markup (no slider, no camera data
  * line, no location). Further contexts join with the filters
- * hej_microblog_contexts and hej_microblog_syndication_contexts.
+ * hejmicroblog_contexts and hejmicroblog_syndication_contexts.
  *
  * @package hej-microblog
  * @since   0.2.0
@@ -24,9 +24,9 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog;
+namespace HejChris\HejMicroblog;
 
-use HejChris\Microblog\Fediverse\ActivityPub;
+use HejChris\HejMicroblog\Fediverse\ActivityPub;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -92,8 +92,8 @@ final class Display {
 	/**
 	 * Whether the camera data (EXIF) of a micro post is shown.
 	 *
-	 * Meta _hej_micro_show_exif "show" or "hide" wins, otherwise the option
-	 * hej_micro_show_exif decides.
+	 * Meta _hejmicroblog_show_exif "show" or "hide" wins, otherwise the option
+	 * hejmicroblog_show_exif decides.
 	 *
 	 * @since 0.2.0
 	 *
@@ -111,12 +111,12 @@ final class Display {
 		 * Filters whether the camera data of a micro post is shown.
 		 *
 		 * @since 0.2.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $show Whether the camera data is shown.
 		 * @param WP_Post $post Post object.
 		 */
-		return (bool) apply_filters( 'hej_microblog_show_exif', $show, $post );
+		return (bool) apply_filters( 'hejmicroblog_show_exif', $show, $post );
 	}
 
 	/**
@@ -131,15 +131,15 @@ final class Display {
 		 * Filters the known render contexts of micro posts.
 		 *
 		 * Add a context (e.g. "federation") here and return it from
-		 * hej_microblog_details_context; add it to hej_microblog_syndication_contexts
+		 * hejmicroblog_details_context; add it to hejmicroblog_syndication_contexts
 		 * if its content leaves the website.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string[] $contexts Default single, list, feed, federation.
 		 */
-		$contexts = apply_filters( 'hej_microblog_contexts', self::CONTEXTS );
+		$contexts = apply_filters( 'hejmicroblog_contexts', self::CONTEXTS );
 
 		return is_array( $contexts ) ? array_values( array_unique( array_merge( self::CONTEXTS, array_filter( $contexts, 'is_string' ) ) ) ) : self::CONTEXTS;
 	}
@@ -160,11 +160,11 @@ final class Display {
 		 * images, no slider, no camera data line, no location.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string[] $contexts Default feed, federation.
 		 */
-		$contexts = apply_filters( 'hej_microblog_syndication_contexts', self::SYNDICATION_CONTEXTS );
+		$contexts = apply_filters( 'hejmicroblog_syndication_contexts', self::SYNDICATION_CONTEXTS );
 
 		return is_array( $contexts ) && in_array( $context, $contexts, true );
 	}
@@ -180,10 +180,10 @@ final class Display {
 	 * query is the page of this micro post (is_singular() and the queried
 	 * object). Other REST requests count as single, so the editor previews
 	 * (ServerSideRender) show the details. Everything else is a list. Bricks
-	 * corrects its builder preview with the filter hej_microblog_details_context.
+	 * corrects its builder preview with the filter hejmicroblog_details_context.
 	 *
 	 * @since 0.4.0
-	 * @since 0.5.0 Returns "feed" in feeds; accepts the contexts of hej_microblog_contexts.
+	 * @since 0.5.0 Returns "feed" in feeds; accepts the contexts of hejmicroblog_contexts.
 	 * @since 0.6.0 Returns "federation" while ActivityPub transforms a post.
 	 *
 	 * @param WP_Post $post Post object.
@@ -206,13 +206,13 @@ final class Display {
 		 * Filters the render context of a micro post.
 		 *
 		 * @since 0.4.0
-		 * @since 0.5.0 Also "feed" and the contexts of hej_microblog_contexts.
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 0.5.0 Also "feed" and the contexts of hejmicroblog_contexts.
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string  $context 'single', 'list' or 'feed' ("federation" is never filtered).
 		 * @param WP_Post $post    Post object.
 		 */
-		$filtered = apply_filters( 'hej_microblog_details_context', $context, $post );
+		$filtered = apply_filters( 'hejmicroblog_details_context', $context, $post );
 
 		if ( is_string( $filtered ) && in_array( $filtered, self::contexts(), true ) ) {
 			return $filtered;
@@ -225,7 +225,7 @@ final class Display {
 	 * Whether the details (camera data, location) of a micro post are shown here.
 	 *
 	 * Always in the single context, in lists only with the option
-	 * hej_micro_details_in_lists, never in syndication contexts (feeds,
+	 * hejmicroblog_details_in_lists, never in syndication contexts (feeds,
 	 * federation). Camera data additionally needs show_exif(), the location
 	 * geo_public.
 	 *
@@ -251,12 +251,12 @@ final class Display {
 		 * Filters whether the details (camera data, location) of a micro post are shown.
 		 *
 		 * @since 0.4.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $show    Whether they are shown.
 		 * @param WP_Post $post    Post object.
 		 * @param string  $context 'single', 'list', 'feed' or 'federation'.
 		 */
-		return (bool) apply_filters( 'hej_microblog_show_details', $show, $post, $context );
+		return (bool) apply_filters( 'hejmicroblog_show_details', $show, $post, $context );
 	}
 }

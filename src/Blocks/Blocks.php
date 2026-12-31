@@ -9,15 +9,15 @@
  *
  * @package hej-microblog
  * @since   0.4.0
- * @since   0.6.1 Added hej-micro/comments-link.
+ * @since   0.6.1 Added hej-microblog/comments-link.
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Blocks;
+namespace HejChris\HejMicroblog\Blocks;
 
-use HejChris\Microblog\Assets;
-use HejChris\Microblog\I18n;
+use HejChris\HejMicroblog\Assets;
+use HejChris\HejMicroblog\I18n;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -34,7 +34,7 @@ final class Blocks {
 	 * @since 0.4.0
 	 * @var string
 	 */
-	public const string CATEGORY = 'hej-micro';
+	public const string CATEGORY = 'hej-microblog';
 
 	/**
 	 * Handle of the editor script.
@@ -42,7 +42,7 @@ final class Blocks {
 	 * @since 0.4.0
 	 * @var string
 	 */
-	public const string EDITOR_SCRIPT = 'hej-micro-blocks';
+	public const string EDITOR_SCRIPT = 'hejmicroblog-blocks';
 
 	/**
 	 * Editor script, relative to the plugin folder.
@@ -94,7 +94,7 @@ final class Blocks {
 			Assets::version( self::EDITOR_SCRIPT_FILE ),
 			array( 'in_footer' => true )
 		);
-		wp_set_script_translations( self::EDITOR_SCRIPT, I18n::DOMAIN, HEJ_MICROBLOG_DIR . '/languages' );
+		wp_set_script_translations( self::EDITOR_SCRIPT, I18n::DOMAIN, HEJMICROBLOG_DIR . '/languages' );
 
 		foreach ( self::BLOCKS as $folder => $class ) {
 			register_block_type(

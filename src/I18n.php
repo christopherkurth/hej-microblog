@@ -14,7 +14,7 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog;
+namespace HejChris\HejMicroblog;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -54,6 +54,6 @@ final class I18n {
 	 * @return void
 	 */
 	public static function load(): void {
-		load_plugin_textdomain( self::DOMAIN, false, dirname( plugin_basename( HEJ_MICROBLOG_FILE ) ) . '/languages' );
+		load_plugin_textdomain( self::DOMAIN, false, dirname( plugin_basename( HEJMICROBLOG_FILE ) ) . '/languages' );
 	}
 }

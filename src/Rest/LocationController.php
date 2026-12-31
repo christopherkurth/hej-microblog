@@ -2,7 +2,7 @@
 /**
  * REST endpoint "Location from photo".
  *
- * - POST hej-micro/v1/posts/<id>/location-from-image  (attachment_id)
+ * - POST hej-microblog/v1/posts/<id>/location-from-image  (attachment_id)
  *
  * Needs edit_post for the micro post and for the attachment, and the
  * attachment must belong to the post. Writes geo_latitude, geo_longitude,
@@ -15,10 +15,10 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Rest;
+namespace HejChris\HejMicroblog\Rest;
 
-use HejChris\Microblog\Location\FromImage;
-use HejChris\Microblog\PostType;
+use HejChris\HejMicroblog\Location\FromImage;
+use HejChris\HejMicroblog\PostType;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -53,7 +53,7 @@ final class LocationController {
 	}
 
 	/**
-	 * Path of the posts routes for scripts, e.g. "/hej-micro/v1/posts".
+	 * Path of the posts routes for scripts, e.g. "/hej-microblog/v1/posts".
 	 *
 	 * @since 0.6.0
 	 *

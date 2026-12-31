@@ -21,7 +21,7 @@ The plugin renders them inline with `aria-hidden="true"` and `currentColor`.
 
 ## Comments link
 
-The block `hej-micro/comments-link` uses `comments.svg`, the icon `message` from [Tabler Icons](https://tabler.io/icons) 3.57.0 (outline style, MIT License, see [formats/LICENSE](formats/LICENSE)). The file is unchanged, only renamed. The plugin renders it inline with `aria-hidden="true"` and `currentColor`.
+The block `hej-microblog/comments-link` uses `comments.svg`, the icon `message` from [Tabler Icons](https://tabler.io/icons) 3.57.0 (outline style, MIT License, see [formats/LICENSE](formats/LICENSE)). The file is unchanged, only renamed. The plugin renders it inline with `aria-hidden="true"` and `currentColor`.
 
 ## Slider arrows
 

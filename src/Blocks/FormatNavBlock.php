@@ -1,6 +1,6 @@
 <?php
 /**
- * Block hej-micro/format-nav: navigation over the format archives.
+ * Block hej-microblog/format-nav: navigation over the format archives.
  *
  * On a format archive the format is marked with aria-current="page", on the
  * microblog archive the item "All"; on a single micro post its format gets
@@ -12,17 +12,17 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Blocks;
+namespace HejChris\HejMicroblog\Blocks;
 
-use HejChris\Microblog\Formats;
-use HejChris\Microblog\Output\FrontendAssets;
-use HejChris\Microblog\Output\PostData;
-use HejChris\Microblog\PostType;
+use HejChris\HejMicroblog\Formats;
+use HejChris\HejMicroblog\Output\FrontendAssets;
+use HejChris\HejMicroblog\Output\PostData;
+use HejChris\HejMicroblog\PostType;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Render callback of hej-micro/format-nav.
+ * Render callback of hej-microblog/format-nav.
  *
  * @since 0.4.0
  */
@@ -69,10 +69,10 @@ final class FormatNavBlock {
 		FrontendAssets::enqueue_style();
 
 		return sprintf(
-			'<nav %1$s><ul class="hej-micro-format-nav__list">%2$s</ul></nav>',
+			'<nav %1$s><ul class="hej-microblog-format-nav__list">%2$s</ul></nav>',
 			get_block_wrapper_attributes(
 				array(
-					'class'      => 'hej-micro-format-nav',
+					'class'      => 'hej-microblog-format-nav',
 					'aria-label' => __( 'Post formats', 'hej-microblog' ),
 				)
 			),
@@ -115,12 +115,12 @@ final class FormatNavBlock {
 	 * @return string
 	 */
 	private static function item( string $url, string $label, string $icon, string $slug, bool $active, bool $is_page ): string {
-		$classes = 'hej-micro-format-nav__item hej-micro-format-nav__item--' . sanitize_html_class( $slug ) . ( $active ? ' is-active' : '' );
+		$classes = 'hej-microblog-format-nav__item hej-microblog-format-nav__item--' . sanitize_html_class( $slug ) . ( $active ? ' is-active' : '' );
 		$current = $active && $is_page ? ' aria-current="page"' : '';
-		$icon    = '' === $icon ? '' : '<span class="hej-micro-format-nav__icon">' . $icon . '</span>';
+		$icon    = '' === $icon ? '' : '<span class="hej-microblog-format-nav__icon">' . $icon . '</span>';
 
 		return sprintf(
-			'<li class="%1$s"><a class="hej-micro-format-nav__link" href="%2$s"%3$s>%4$s<span class="hej-micro-format-nav__label">%5$s</span></a></li>',
+			'<li class="%1$s"><a class="hej-microblog-format-nav__link" href="%2$s"%3$s>%4$s<span class="hej-microblog-format-nav__label">%5$s</span></a></li>',
 			esc_attr( $classes ),
 			esc_url( $url ),
 			$current,

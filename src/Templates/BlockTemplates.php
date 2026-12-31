@@ -5,7 +5,7 @@
  * Registered with register_block_template() only if the active theme is a
  * block theme. Core resolves /<slug>/ and /<slug>/<format>/ as post type
  * archive (is_post_type_archive comes before is_tax in the template
- * loader), so archive-hej_micro also serves the format archives. A theme
+ * loader), so archive-hejmicroblog also serves the format archives. A theme
  * template of the same slug (file or Site Editor) wins.
  *
  * Content: templates/<slug>.html, core blocks plus the blocks of this
@@ -22,11 +22,11 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Templates;
+namespace HejChris\HejMicroblog\Templates;
 
-use HejChris\Microblog\Assets;
-use HejChris\Microblog\Fediverse\ActivityPub;
-use HejChris\Microblog\PostType;
+use HejChris\HejMicroblog\Assets;
+use HejChris\HejMicroblog\Fediverse\ActivityPub;
+use HejChris\HejMicroblog\PostType;
 use WP_Block_Template;
 use WP_Block_Type_Registry;
 
@@ -169,13 +169,13 @@ final class BlockTemplates {
 		 * (block activitypub/reactions) above the comments.
 		 *
 		 * @since 0.6.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool $show Default true, if the block is registered and ActivityPub federates micro posts.
 		 */
 		$show = ActivityPub::supports_micro()
 			&& WP_Block_Type_Registry::get_instance()->is_registered( self::REACTIONS_BLOCK )
-			&& apply_filters( 'hej_microblog_template_reactions', true );
+			&& apply_filters( 'hejmicroblog_template_reactions', true );
 
 		return $show ? "\n\t\t<!-- wp:" . self::REACTIONS_BLOCK . " /-->\n" : '';
 	}

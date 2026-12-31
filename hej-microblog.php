@@ -25,14 +25,14 @@ declare(strict_types=1);
 // Refuse direct requests to this file; it only makes sense inside WordPress.
 defined( 'ABSPATH' ) || exit;
 
-define( 'HEJ_MICROBLOG_VERSION', '1.0.0-beta.2' );
-define( 'HEJ_MICROBLOG_FILE', __FILE__ );
-define( 'HEJ_MICROBLOG_DIR', __DIR__ );
+define( 'HEJMICROBLOG_VERSION', '1.0.0-beta.2' );
+define( 'HEJMICROBLOG_FILE', __FILE__ );
+define( 'HEJMICROBLOG_DIR', __DIR__ );
 
-require_once HEJ_MICROBLOG_DIR . '/includes/autoload.php';
-require_once HEJ_MICROBLOG_DIR . '/includes/functions.php';
+require_once HEJMICROBLOG_DIR . '/includes/autoload.php';
+require_once HEJMICROBLOG_DIR . '/includes/functions.php';
 
-register_activation_hook( __FILE__, array( \HejChris\Microblog\Lifecycle::class, 'activate' ) );
-register_deactivation_hook( __FILE__, array( \HejChris\Microblog\Lifecycle::class, 'deactivate' ) );
+register_activation_hook( __FILE__, array( \HejChris\HejMicroblog\Lifecycle::class, 'activate' ) );
+register_deactivation_hook( __FILE__, array( \HejChris\HejMicroblog\Lifecycle::class, 'deactivate' ) );
 
-\HejChris\Microblog\Plugin::boot();
+\HejChris\HejMicroblog\Plugin::boot();

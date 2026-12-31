@@ -21,7 +21,7 @@ declare(strict_types=1);
 require __DIR__ . '/bootstrap.php';
 require dirname( __DIR__ ) . '/fixtures/movie.php';
 
-use HejChris\Microblog\Gps\FileProcessor;
+use HejChris\HejMicroblog\Gps\FileProcessor;
 
 $dir    = (string) ( $argv[1] ?? '' );
 $layout = (string) ( $argv[2] ?? 'moov-last' );

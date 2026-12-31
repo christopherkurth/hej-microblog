@@ -8,6 +8,11 @@
  * posts only if no other plugin (e.g. a location plugin) registered them
  * already, for micro posts or for all post types.
  *
+ * HEJ Location registers them without REST access (init, priority 25) and
+ * must come first: the block editor sends all meta fields it knows with every
+ * change of one of them, and would write an outdated geo_public = 1 back
+ * after HEJ Location made the location private.
+ *
  * In the REST API they exist only in the "edit" context: editors see and
  * change them, public responses never contain them. The output of the
  * location (blocks, Bricks, ActivityPub) depends on geo_public.
@@ -18,10 +23,10 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Location;
+namespace HejChris\HejMicroblog\Location;
 
-use HejChris\Microblog\PostMeta;
-use HejChris\Microblog\PostType;
+use HejChris\HejMicroblog\PostMeta;
+use HejChris\HejMicroblog\PostType;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -84,12 +89,13 @@ final class GeoMeta {
 	 * Registers the hooks.
 	 *
 	 * @since 0.6.0
+	 * @since 1.0.0-rc.1 Priority 30 instead of 20, after HEJ Location (25).
 	 *
 	 * @return void
 	 */
 	public static function register(): void {
-		// After the default priority, so plugins that register the fields on init win.
-		add_action( 'init', array( self::class, 'register_meta' ), 20 );
+		// After HEJ Location (25) and everyone who registers the fields earlier on init.
+		add_action( 'init', array( self::class, 'register_meta' ), 30 );
 	}
 
 	/**

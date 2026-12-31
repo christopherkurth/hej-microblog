@@ -2,15 +2,15 @@
 /**
  * Takes the location of a micro post from one of its images or videos.
  *
- * The image or video keeps its location data privately in _hej_micro_gps
+ * The image or video keeps its location data privately in _hejmicroblog_gps
  * (read before it was removed from the files). This class copies coordinates and
  * place name into the Geodata fields of the post. The location starts
  * private (geo_public = 0); the author decides whether it is shown.
  *
  * A location plugin can take over with the filter
- * hej_microblog_location_from_image (return false) or react to the action
- * hej_microblog_location_from_image_saved. While the location panel is
- * hidden (hej_microblog_location_ui), nothing is written at all.
+ * hejmicroblog_location_from_image (return false) or react to the action
+ * hejmicroblog_location_from_image_saved. While the location panel is
+ * hidden (hejmicroblog_location_ui), nothing is written at all.
  *
  * @package hej-microblog
  * @since   0.6.0
@@ -18,10 +18,10 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Location;
+namespace HejChris\HejMicroblog\Location;
 
-use HejChris\Microblog\Media\PostImages;
-use HejChris\Microblog\PostType;
+use HejChris\HejMicroblog\Media\PostImages;
+use HejChris\HejMicroblog\PostType;
 use WP_Error;
 use WP_Post;
 
@@ -49,7 +49,7 @@ final class FromImage {
 	 *
 	 * @since 0.6.0
 	 *
-	 * @param array<string, mixed> $place Place of _hej_micro_gps (city, region, country …).
+	 * @param array<string, mixed> $place Place of _hejmicroblog_gps (city, region, country …).
 	 * @return string Plain text, '' if the place has no name.
 	 */
 	public static function place_text( array $place ): string {
@@ -83,14 +83,14 @@ final class FromImage {
 		 * Filters the address that "Location from photo" writes to geo_address.
 		 *
 		 * @since 0.6.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string               $address       Default "City, Region, Country" without missing parts.
 		 * @param array<string, mixed> $place         Place of the image (city, region, country, country_code, sublocation).
 		 * @param WP_Post              $post          Micro post.
 		 * @param int                  $attachment_id Attachment ID.
 		 */
-		$filtered = apply_filters( 'hej_microblog_location_address', $address, $place, $post, $attachment_id );
+		$filtered = apply_filters( 'hejmicroblog_location_address', $address, $place, $post, $attachment_id );
 
 		return is_string( $filtered ) ? GeoMeta::sanitize_address( $filtered ) : $address;
 	}
@@ -104,7 +104,7 @@ final class FromImage {
 	 * @return string Plain text, '' if the image has no place name.
 	 */
 	public static function place_label( int $attachment_id ): string {
-		$gps = hej_microblog_get_attachment_gps( $attachment_id );
+		$gps = hejmicroblog_get_attachment_gps( $attachment_id );
 
 		return null !== $gps && isset( $gps['place'] ) && is_array( $gps['place'] ) ? self::place_text( $gps['place'] ) : '';
 	}
@@ -118,7 +118,7 @@ final class FromImage {
 	 * @return bool
 	 */
 	public static function has_coordinates( int $attachment_id ): bool {
-		return null !== self::coordinates( hej_microblog_get_attachment_gps( $attachment_id ) );
+		return null !== self::coordinates( hejmicroblog_get_attachment_gps( $attachment_id ) );
 	}
 
 	/**
@@ -150,7 +150,8 @@ final class FromImage {
 	 * Callers check the permissions (edit_post for post and attachment).
 	 *
 	 * @since 0.6.0
-	 * @since 1.0.0-beta.2 Refuses while the location panel is hidden (hej_microblog_location_ui).
+	 * @since 1.0.0-beta.2 Refuses while the location panel is hidden (hejmicroblog_location_ui).
+	 * @since 1.0.0-rc.1 Refuses while HEJ Location manages micro posts or set the location of the post.
 	 *
 	 * @param WP_Post $post          Micro post.
 	 * @param int     $attachment_id Attachment ID.
@@ -159,27 +160,33 @@ final class FromImage {
 	 */
 	public static function apply( WP_Post $post, int $attachment_id ) {
 		if ( PostType::NAME !== $post->post_type ) {
-			return new WP_Error( 'hej_micro_invalid_post', __( 'This is not a micro post.', 'hej-microblog' ), array( 'status' => 400 ) );
+			return new WP_Error( 'hejmicroblog_invalid_post', __( 'This is not a micro post.', 'hej-microblog' ), array( 'status' => 400 ) );
 		}
 
 		// A location plugin that hides the panel owns geo_*: exact coordinates from here would bypass it.
 		if ( ! LocationUi::enabled( $post ) ) {
 			return new WP_Error(
-				'hej_micro_location_managed_elsewhere',
+				'hejmicroblog_location_managed_elsewhere',
 				__( 'The location of micro posts is managed by another plugin on this site. Use its location panel to take the location from a photo.', 'hej-microblog' ),
 				array( 'status' => 409 )
 			);
 		}
 
-		if ( ! self::in_post( $post, $attachment_id ) ) {
-			return new WP_Error( 'hej_micro_image_not_in_post', __( 'The image or video is not used in this micro post. Save the micro post first.', 'hej-microblog' ), array( 'status' => 400 ) );
+		$refusal = HejLocation::photo_refusal( (int) $post->ID );
+
+		if ( '' !== $refusal ) {
+			return new WP_Error( 'hejmicroblog_location_set_by_hej_location', $refusal, array( 'status' => 409 ) );
 		}
 
-		$gps         = hej_microblog_get_attachment_gps( $attachment_id );
+		if ( ! self::in_post( $post, $attachment_id ) ) {
+			return new WP_Error( 'hejmicroblog_image_not_in_post', __( 'The image or video is not used in this micro post. Save the micro post first.', 'hej-microblog' ), array( 'status' => 400 ) );
+		}
+
+		$gps         = hejmicroblog_get_attachment_gps( $attachment_id );
 		$coordinates = self::coordinates( $gps );
 
 		if ( null === $gps || null === $coordinates ) {
-			return new WP_Error( 'hej_micro_no_location', __( 'The image or video has no stored location.', 'hej-microblog' ), array( 'status' => 400 ) );
+			return new WP_Error( 'hejmicroblog_no_location', __( 'The image or video has no stored location.', 'hej-microblog' ), array( 'status' => 400 ) );
 		}
 
 		$place  = isset( $gps['place'] ) && is_array( $gps['place'] ) ? $gps['place'] : array();
@@ -198,7 +205,7 @@ final class FromImage {
 		 * cancel with a message. The location starts private (public 0).
 		 *
 		 * @since 0.6.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param array{latitude: string, longitude: string, address: string, public: int}|false|WP_Error $values
 		 *        Values for geo_latitude, geo_longitude, geo_address and geo_public.
@@ -206,7 +213,7 @@ final class FromImage {
 		 * @param int                  $attachment_id Attachment ID.
 		 * @param array<string, mixed> $gps           Stored location data of the image (private).
 		 */
-		$filtered = apply_filters( 'hej_microblog_location_from_image', $values, $post, $attachment_id, $gps );
+		$filtered = apply_filters( 'hejmicroblog_location_from_image', $values, $post, $attachment_id, $gps );
 
 		if ( $filtered instanceof WP_Error ) {
 			return $filtered;
@@ -239,13 +246,13 @@ final class FromImage {
 		 * Fires after "Location from photo" wrote the location of a micro post.
 		 *
 		 * @since 0.6.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param WP_Post              $post          Micro post.
 		 * @param int                  $attachment_id Attachment ID.
 		 * @param array<string, mixed> $values        Written values (latitude, longitude, address, public).
 		 */
-		do_action( 'hej_microblog_location_from_image_saved', $post, $attachment_id, $values );
+		do_action( 'hejmicroblog_location_from_image_saved', $post, $attachment_id, $values );
 
 		return self::current( $post->ID );
 	}

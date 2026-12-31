@@ -10,7 +10,7 @@
  *   sidebar "Microblog" with its extension slot, format bar above the canvas,
  * - editor stylesheet (assets/css/editor.css) for the format bar.
  *
- * Only applies to hej_micro; other post types are not touched.
+ * Only applies to hejmicroblog; other post types are not touched.
  *
  * @package hej-microblog
  * @since   0.2.0
@@ -21,21 +21,22 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Editor;
+namespace HejChris\HejMicroblog\Editor;
 
-use HejChris\Microblog\Assets;
-use HejChris\Microblog\Fediverse\ActivityPub;
-use HejChris\Microblog\Formats;
-use HejChris\Microblog\I18n;
-use HejChris\Microblog\Location\GeoMeta;
-use HejChris\Microblog\Location\LocationUi;
-use HejChris\Microblog\Media\AltText;
-use HejChris\Microblog\Options;
-use HejChris\Microblog\PostMeta;
-use HejChris\Microblog\PostType;
-use HejChris\Microblog\Rest\GpsController;
-use HejChris\Microblog\Rest\LocationController;
-use HejChris\Microblog\Seo\Integration;
+use HejChris\HejMicroblog\Assets;
+use HejChris\HejMicroblog\Fediverse\ActivityPub;
+use HejChris\HejMicroblog\Formats;
+use HejChris\HejMicroblog\I18n;
+use HejChris\HejMicroblog\Location\GeoMeta;
+use HejChris\HejMicroblog\Location\HejLocation;
+use HejChris\HejMicroblog\Location\LocationUi;
+use HejChris\HejMicroblog\Media\AltText;
+use HejChris\HejMicroblog\Options;
+use HejChris\HejMicroblog\PostMeta;
+use HejChris\HejMicroblog\PostType;
+use HejChris\HejMicroblog\Rest\GpsController;
+use HejChris\HejMicroblog\Rest\LocationController;
+use HejChris\HejMicroblog\Seo\Integration;
 use WP_Block_Editor_Context;
 use WP_Post;
 
@@ -54,7 +55,7 @@ final class Editor {
 	 * @since 0.2.0
 	 * @var string
 	 */
-	public const string SCRIPT = 'hej-micro-editor';
+	public const string SCRIPT = 'hejmicroblog-editor';
 
 	/**
 	 * Path of the editor script, relative to the plugin folder.
@@ -70,7 +71,7 @@ final class Editor {
 	 * @since 0.2.0
 	 * @var string
 	 */
-	public const string STYLE = 'hej-micro-editor';
+	public const string STYLE = 'hejmicroblog-editor';
 
 	/**
 	 * Path of the editor stylesheet, relative to the plugin folder.
@@ -173,11 +174,11 @@ final class Editor {
 		 * Filters the blocks whose editor scripts are not loaded for micro posts.
 		 *
 		 * @since 0.2.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string[] $blocks Block names, default array( 'ollie/pattern-block' ).
 		 */
-		$blocks = apply_filters( 'hej_microblog_editor_unloaded_blocks', array( 'ollie/pattern-block' ) );
+		$blocks = apply_filters( 'hejmicroblog_editor_unloaded_blocks', array( 'ollie/pattern-block' ) );
 
 		if ( ! is_array( $blocks ) ) {
 			return;
@@ -225,12 +226,12 @@ final class Editor {
 
 		$config = self::script_config();
 
-		wp_add_inline_script( self::SCRIPT, 'window.hejMicroEditorConfig = ' . wp_json_encode( $config, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . ';', 'before' );
-		wp_set_script_translations( self::SCRIPT, I18n::DOMAIN, HEJ_MICROBLOG_DIR . '/languages' );
+		wp_add_inline_script( self::SCRIPT, 'window.hejmicroblogEditorConfig = ' . wp_json_encode( $config, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . ';', 'before' );
+		wp_set_script_translations( self::SCRIPT, I18n::DOMAIN, HEJMICROBLOG_DIR . '/languages' );
 	}
 
 	/**
-	 * Returns the configuration of the editor script (window.hejMicroEditorConfig).
+	 * Returns the configuration of the editor script (window.hejmicroblogEditorConfig).
 	 *
 	 * The key "activitypub" exists only if the ActivityPub plugin is active
 	 * and federates micro posts; without it the script shows no Fediverse
@@ -269,8 +270,9 @@ final class Editor {
 	 *
 	 * @since 0.6.0
 	 * @since 1.0.0-beta.2 The switch comes from LocationUi::enabled().
+	 * @since 1.0.0-rc.1 Added photoRefusal.
 	 *
-	 * @return array{ui: bool, meta: bool, path: string, keys: array<string, string>}
+	 * @return array{ui: bool, meta: bool, photoRefusal: string, path: string, keys: array<string, string>}
 	 */
 	private static function location_config(): array {
 		$post = get_post();
@@ -278,10 +280,11 @@ final class Editor {
 		$ui = LocationUi::enabled( $post instanceof WP_Post ? $post : null );
 
 		return array(
-			'ui'   => $ui,
-			'meta' => GeoMeta::rest_available(),
-			'path' => LocationController::path(),
-			'keys' => array(
+			'ui'           => $ui,
+			'meta'         => GeoMeta::rest_available(),
+			'photoRefusal' => $post instanceof WP_Post ? HejLocation::photo_refusal( (int) $post->ID ) : '',
+			'path'         => LocationController::path(),
+			'keys'         => array(
 				'latitude'  => GeoMeta::LATITUDE,
 				'longitude' => GeoMeta::LONGITUDE,
 				'address'   => GeoMeta::ADDRESS,

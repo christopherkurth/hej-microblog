@@ -2,7 +2,7 @@
 /**
  * Section "Feeds" on Settings → Microblog, tab "General".
  *
- * Hooks into hej_microblog_settings_sections of the settings page.
+ * Hooks into hejmicroblog_settings_sections of the settings page.
  *
  * @package hej-microblog
  * @since   0.5.0
@@ -11,10 +11,10 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Admin;
+namespace HejChris\HejMicroblog\Admin;
 
-use HejChris\Microblog\Options;
-use HejChris\Microblog\Output\PostData;
+use HejChris\HejMicroblog\Options;
+use HejChris\HejMicroblog\Output\PostData;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -31,7 +31,7 @@ final class FeedSettings {
 	 * @since 0.5.0
 	 * @var string
 	 */
-	private const string SECTION = 'hej_micro_feeds';
+	private const string SECTION = 'hejmicroblog_feeds';
 
 	/**
 	 * ID of the checkbox.
@@ -39,7 +39,7 @@ final class FeedSettings {
 	 * @since 0.5.0
 	 * @var string
 	 */
-	private const string FIELD_ID = 'hej-micro-in-main-feed';
+	private const string FIELD_ID = 'hej-microblog-in-main-feed';
 
 	/**
 	 * Registers the hooks.
@@ -49,7 +49,7 @@ final class FeedSettings {
 	 * @return void
 	 */
 	public static function register(): void {
-		add_action( 'hej_microblog_settings_sections', array( self::class, 'add_section' ), 20, 3 );
+		add_action( 'hejmicroblog_settings_sections', array( self::class, 'add_section' ), 20, 3 );
 	}
 
 	/**

@@ -10,7 +10,7 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Gps;
+namespace HejChris\HejMicroblog\Gps;
 
 use RuntimeException;
 

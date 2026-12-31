@@ -9,6 +9,8 @@
 	<!-- Release output of bin/build-release.sh: a copy of the sources. -->
 	<exclude-pattern>/dist/*</exclude-pattern>
 	<exclude-pattern>/tests/phpstan/*</exclude-pattern>
+	<!-- Written by the test runs, e.g. the unpacked HEJ Location. -->
+	<exclude-pattern>/tests/output/*</exclude-pattern>
 
 	<!-- How to run -->
 	<arg name="extensions" value="php"/>
@@ -34,14 +36,14 @@
 		</properties>
 	</rule>
 
-	<!-- Everything global must be prefixed: functions, hooks, globals hej_microblog_,
-	     constants HEJ_MICROBLOG_. Stored data (options hej_micro_…, meta _hej_micro_…)
-	     keeps its names and is not checked by this sniff. -->
+	<!-- Everything global must be prefixed: functions, hooks and globals hejmicroblog_,
+	     constants HEJMICROBLOG_. Stored data has the same prefix (options hejmicroblog_…,
+	     meta _hejmicroblog_…) but is not checked by this sniff. -->
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
 			<property name="prefixes" type="array">
-				<element value="hej_microblog"/>
-				<element value="HejChris\Microblog"/>
+				<element value="hejmicroblog"/>
+				<element value="HejChris\HejMicroblog"/>
 			</property>
 		</properties>
 	</rule>
@@ -49,5 +51,9 @@
 	<!-- PSR-4: class files in src/ are named like their class (SettingsPage.php) -->
 	<rule ref="WordPress.Files.FileName">
 		<exclude-pattern>/src/*</exclude-pattern>
+	</rule>
+	<!-- A script for wp eval-file, named after what it does, with its class inside. -->
+	<rule ref="WordPress.Files.FileName.InvalidClassFileName">
+		<exclude-pattern>/bin/migrate-prefix.php</exclude-pattern>
 	</rule>
 </ruleset>

@@ -3,7 +3,7 @@
  * Removes location data from the images and videos of micro posts.
  *
  * Scope: images and videos uploaded to a micro post (post_parent is a
- * hej_micro) and those used in a micro post when it is saved. Other uploads
+ * hejmicroblog) and those used in a micro post when it is saved. Other uploads
  * are not touched. Videos: MP4, MOV, M4V, 3GP/3G2 (Gps\Formats\Movie); the
  * video of a motion photo is cleaned with the photo.
  *
@@ -18,7 +18,7 @@
  *    via sideload/finalize): every file of the attachment is checked
  *    (file, "-scaled", sizes, original_image) and cleaned where location
  *    data is found, then read again. Camera fields are added to image_meta.
- * 3. save_post_hej_micro (priority 5, before wp_after_insert_post): images
+ * 3. save_post_hejmicroblog (priority 5, before wp_after_insert_post): images
  *    and videos used in the content (PostImages::media_ids()) that were
  *    never checked, are pending or failed, are processed completely.
  *
@@ -39,11 +39,11 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Media;
+namespace HejChris\HejMicroblog\Media;
 
-use HejChris\Microblog\Gps\FileProcessor;
-use HejChris\Microblog\Gps\Report;
-use HejChris\Microblog\PostType;
+use HejChris\HejMicroblog\Gps\FileProcessor;
+use HejChris\HejMicroblog\Gps\Report;
+use HejChris\HejMicroblog\PostType;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -348,16 +348,16 @@ final class AttachmentGps {
 			/**
 			 * Fires once the location data of an image or video was removed from all its files.
 			 *
-			 * The stored data stays available via hej_microblog_get_attachment_gps().
+			 * The stored data stays available via hejmicroblog_get_attachment_gps().
 			 *
 			 * @since 0.3.0
-			 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+			 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 			 * @since 1.0.0-rc.1 Also for videos.
 			 *
 			 * @param int                  $attachment_id Attachment ID.
 			 * @param array<string, mixed> $location      Stored location data (private, never output it unasked).
 			 */
-			do_action( 'hej_microblog_gps_removed', $attachment_id, AttachmentMeta::get_location( $attachment_id ) );
+			do_action( 'hejmicroblog_gps_removed', $attachment_id, AttachmentMeta::get_location( $attachment_id ) );
 		}
 
 		return array(

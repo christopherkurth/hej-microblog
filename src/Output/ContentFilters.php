@@ -3,13 +3,13 @@
  * Adds camera data and microformats to rendered blocks of micro posts.
  *
  * - core/image (also inside galleries): a camera data line
- *   <p class="hej-micro-camera"> at the end of the figure, separate from the
+ *   <p class="hej-microblog-camera"> at the end of the figure, separate from the
  *   caption; class u-photo on the image.
  * - core/post-date: dt-published (dt-updated for the modified date) on
  *   <time> and u-url on the link.
  * - core/paragraph: empty paragraphs (only whitespace, &nbsp; or <br>) are
  *   not rendered; the stored content stays unchanged.
- * - core/group with the class hej-micro-entry: format-<slug> and
+ * - core/group with the class hej-microblog-entry: format-<slug> and
  *   data-micro-format="<slug>" as selectors.
  * - core/comment-date: dt-published on <time> and u-url on the link
  *   (comments of micro posts).
@@ -27,10 +27,10 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Output;
+namespace HejChris\HejMicroblog\Output;
 
-use HejChris\Microblog\Display;
-use HejChris\Microblog\Fediverse\Attachments;
+use HejChris\HejMicroblog\Display;
+use HejChris\HejMicroblog\Fediverse\Attachments;
 use WP_HTML_Tag_Processor;
 use WP_Post;
 
@@ -246,7 +246,7 @@ final class ContentFilters {
 	/**
 	 * Adds format-<slug> and data-micro-format to the entry group of templates.
 	 *
-	 * Only groups with the class hej-micro-entry (templates of the plugin),
+	 * Only groups with the class hej-microblog-entry (templates of the plugin),
 	 * so the format is available as selector on the single page too, where
 	 * no post_class() is rendered.
 	 *
@@ -260,7 +260,7 @@ final class ContentFilters {
 	public static function filter_group( $content, $block, $instance = null ) {
 		unset( $block );
 
-		if ( ! is_string( $content ) || ! str_contains( $content, 'hej-micro-entry' ) ) {
+		if ( ! is_string( $content ) || ! str_contains( $content, 'hej-microblog-entry' ) ) {
 			return $content;
 		}
 
@@ -272,7 +272,7 @@ final class ContentFilters {
 
 		$processor = new WP_HTML_Tag_Processor( $content );
 
-		if ( ! $processor->next_tag() || ! $processor->has_class( 'hej-micro-entry' ) ) {
+		if ( ! $processor->next_tag() || ! $processor->has_class( 'hej-microblog-entry' ) ) {
 			return $content;
 		}
 
@@ -293,7 +293,7 @@ final class ContentFilters {
 	 * @return string
 	 */
 	public static function camera_markup( string $line ): string {
-		return '<p class="hej-micro-camera">' . esc_html( $line ) . '</p>';
+		return '<p class="hej-microblog-camera">' . esc_html( $line ) . '</p>';
 	}
 
 	/**
@@ -310,17 +310,17 @@ final class ContentFilters {
 		 * Filters whether images of micro posts get a camera data line automatically.
 		 *
 		 * Return false if the template places the camera data itself (block
-		 * "Camera data", Bricks tag {micro_camera}). The line is only shown
-		 * if the camera data of the post is shown (hej_microblog_show_exif()).
+		 * "Camera data", Bricks tag {hejmicroblog_camera}). The line is only shown
+		 * if the camera data of the post is shown (hejmicroblog_show_exif()).
 		 *
 		 * @since 0.4.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $auto          Default true.
 		 * @param WP_Post $post          Micro post.
 		 * @param int     $attachment_id Attachment ID.
 		 */
-		return (bool) apply_filters( 'hej_microblog_auto_camera_data', true, $post, $attachment_id );
+		return (bool) apply_filters( 'hejmicroblog_auto_camera_data', true, $post, $attachment_id );
 	}
 
 	/**
