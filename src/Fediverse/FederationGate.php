@@ -121,7 +121,6 @@ final class FederationGate {
 		 * Filters whether the federation of a micro post is held back.
 		 *
 		 * @since 0.6.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $held Default: ActivityPub federates micro posts, the option is on and an image or video still has location data or was not checked.
 		 * @param WP_Post $post Micro post.

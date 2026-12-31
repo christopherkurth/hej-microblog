@@ -57,7 +57,6 @@ final class MainFeed {
 		 * Filters the post types of the main feed when micro posts are included.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string[] $post_types Default post and hejmicroblog.
 		 * @param WP_Query $query      Main feed query.

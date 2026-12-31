@@ -6,6 +6,7 @@
 # Compared: the plugin header, HEJMICROBLOG_VERSION, "Stable tag" in
 # readme.txt, package.json and both fields of package-lock.json. The release
 # workflow stops on any difference, so a tag never ships a mixed version.
+# The oldest supported WordPress must agree too: plugin header, readme.txt, phpcs.xml.dist.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -42,5 +43,16 @@ for pair in \
 		status=1
 	fi
 done
+
+wp_header=$(sed -n 's/^ \* Requires at least: *\([^ ]*\).*/\1/p' hej-microblog.php | head -n 1)
+wp_readme=$(sed -n 's/^Requires at least: *\([^ ]*\).*/\1/p' readme.txt | head -n 1 | tr -d '\r')
+wp_phpcs=$(sed -n 's/.*name="minimum_wp_version" value="\([^"]*\)".*/\1/p' phpcs.xml.dist | head -n 1)
+
+if [[ -n "$wp_header" && "$wp_header" == "$wp_readme" && "$wp_header" == "$wp_phpcs" ]]; then
+	echo "ok    Requires at least: $wp_header"
+else
+	echo "error Requires at least: header '$wp_header', readme.txt '$wp_readme', phpcs.xml.dist '$wp_phpcs'" >&2
+	status=1
+fi
 
 exit "$status"

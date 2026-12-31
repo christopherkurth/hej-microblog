@@ -318,8 +318,7 @@ final class SettingsPage {
 			 * group are saved by that tab's form only.
 			 *
 			 * @since 0.1.0
-			 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
-			 *                     Fires once per tab; new first parameter $tab, $page and $group are per tab.
+			 * @since 1.0.0-beta.2 Fires once per tab; new first parameter $tab, $page and $group are per tab.
 			 *
 			 * @param string $tab   Tab: general, search, fediverse or advanced.
 			 * @param string $page  Page slug of the tab for add_settings_section() and add_settings_field().

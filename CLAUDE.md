@@ -19,14 +19,16 @@ Git Updater integration.
 - Data model (stable, see "Stability" in readme.md): post type `hejmicroblog` (`PostType::NAME`),
   timestamp slugs locked after publishing (`PostSlug`, meta `_hejmicroblog_slug_locked`), post meta
   `_hejmicroblog_*` (`PostMeta`), Geodata `geo_*` (`Location\GeoMeta`, registered only if nobody else
-  did), attachment meta `_hejmicroblog_gps*`, options `hejmicroblog_*` (`Options`, per site).
+  did), attachment meta `_hejmicroblog_gps*` (`auth_callback` always false: only the plugin itself
+  writes them, with `update_post_meta()`; every other `auth_callback` checks the given user), options `hejmicroblog_*` (`Options`, per site).
 - URLs: base `Options::get_slug()` (default `micro`); `Rewrite` adds `/<base>/<format>/` with feeds
   and pagination and restores `post_type=hejmicroblog` after core's `_post_format_request()`.
   `Rewrite::maybe_flush()` (init 99) regenerates the rules once whenever `<version>|<slug>` changes
   (option `hejmicroblog_rewrite_state`). Keep it: updates run no activation hook.
 - Assets: `Assets::path()` / `Assets::url()` (`plugins_url()`) / `Assets::version()` (mtime).
   `assets/js/` is plain JavaScript with the WordPress globals, no build step.
-- I18n: `I18n::load()` calls `load_plugin_textdomain()` on `after_setup_theme`; scripts get
+- I18n: WordPress loads the bundled de_DE through the header `Domain Path` (6.8+), no
+  `load_plugin_textdomain()`; `I18n::DOMAIN` is the text domain; scripts get
   `wp_set_script_translations( …, HEJMICROBLOG_DIR . '/languages' )`.
 - Location data of photos and videos (`Gps\*`, `Media\AttachmentGps`): removed in place without
   re-encoding, on `add_attachment`, `wp_generate_attachment_metadata` and `save_post_hejmicroblog` (priority 5,
@@ -56,12 +58,20 @@ Git Updater integration.
 - A location goes out only through `Output\PostData::location()`: nothing while the password is
   required (before any filter), and every `geo_public` row must be `1`. ActivityPub gets none for a
   post with a password.
+- Password: before it is entered, nothing of the content gets out. Direct output (camera data,
+  location) checks `post_password_required()` before any filter. Everything that ends up in `<title>`,
+  SEO tags, caches, generated images or the Fediverse checks the stored `post_password`, never the
+  cookie: `FallbackTitle::get()` is the date, `Description::for_post()` empty, no photo of the post
+  and no generated card as social image (`SeoPress::filter_image()`), the stored card title is replaced.
+- Admin lists show nothing about content of others: location status only with `edit_post`, the title
+  from the text only with `read_post` (with a password `edit_post`). Notices of `SystemStatus` only on
+  the settings page and the screens of micro posts, nothing on activation.
 - Output: `Output\RenderContext` (`single`, `list`, `feed`, `federation`; syndication contexts get
   plain markup), `Output\PostData` is the one API for blocks (`blocks/`, `Blocks\*`), Bricks
   (`Bricks\*`, loaded from `includes/bricks.php` on `after_setup_theme` only if Bricks is active)
   and themes. Block templates in `templates/` only for block themes.
 - Menu icon `PostType::MENU_ICON_SVG`: the plugin icon on a 20 × 20 grid, one path with one `fill`
-  and no stroke (the admin's `svg-painter.js` only recolors `fill`), see `assets/icons/NOTICE.md`.
+  and no stroke (the admin's `svg-painter.js` only recolors `fill`), see `assets/icons/NOTICE.txt`.
 - Integrations, each detected at runtime and optional: SEOPress (`Seo\*`, constant
   `SEOPRESS_VERSION`), ActivityPub (`Fediverse\*`, constant `ACTIVITYPUB_PLUGIN_VERSION`; federation
   is chosen only in the ActivityPub settings), Image Socialiser (`Seo\ImageSocialiser`), Bricks.
@@ -76,7 +86,7 @@ Git Updater integration.
 - No functional changes unless asked: post type, meta keys, options, public functions, REST routes
   and URLs stay as they are.
 - Names since 1.0.0-rc.1, no aliases for older ones (table in CHANGELOG.md):
-  - `hejmicroblog_…` for functions, hooks, options, transients, settings groups, columns, error codes;
+  - `hejmicroblog_…` for functions, hooks, options, settings groups, columns, error codes;
     `_hejmicroblog_…` for meta; `hejmicroblog` for the post type (so `save_post_hejmicroblog`) and the
     Bricks group; `{hejmicroblog_…}` for Bricks tags, `hejmicroblog_post_format` for the condition.
   - `HEJMICROBLOG_…` for constants, `HejChris\HejMicroblog\` as namespace, `hejmicroblog…` for JS
@@ -88,7 +98,7 @@ Git Updater integration.
     function): never search and replace blindly.
 - Old names appear only in CHANGELOG.md, the older entries of readme.txt, `bin/migrate-prefix.php`
   and its test. Whoever renames stored data again extends the script and its test.
-- PHP 8.3+, WordPress 6.7+. `declare(strict_types=1);` in every PHP file.
+- PHP 8.3+, WordPress 6.8+. `declare(strict_types=1);` in every PHP file.
 - PSR-4 class files in `src/` are named like the class (`SettingsPage.php`).
 - Slug and text domain `hej-microblog`. Display name "HEJ Microblog".
 - WPCS 3: tabs, Yoda conditions, long `array()`, full docblocks with `@since`. New or changed
@@ -121,7 +131,8 @@ The exact WP-CLI command (PHP binary, `--url`) and which sites hold real data ar
   Test data is invented (coordinates drawn at runtime); keep it that way. Test files are built in PHP
   at runtime (`tests/fixtures/`, no binary files in the repository); random values come from one
   seed (printed, `HEJ_TESTS_SEED=<n>` repeats it), skipped checks are listed at the end.
-  `media-test.php` uploads videos and motion photos in the Playground with the real hooks.
+  `media-test.php` uploads videos and motion photos in the Playground with the real hooks;
+  `access-test.php` checks roles, XML-RPC, passwords, admin lists, notices and the German texts.
   Real sample files in `.cache/location-samples/` (gitignored) are checked only as copies outside
   the repository; never print or commit their coordinates, places or file names. Run both after
   changes to `src/`; Bricks and Image Socialiser checks only run where those plugins are active.
@@ -155,9 +166,11 @@ After every change to PHP files run `composer lint` and `composer analyse`, afte
 ## Release rules
 
 - `.distignore` is the one rule for what ships (`bin/build-release.sh` locally and in CI, and so
-  SVN `trunk/`). New dev-only files go there.
+  SVN `trunk/`). New dev-only files go there. `CHANGELOG.md` does not ship: never refer to it in
+  shipped files, except as a link to GitHub in `readme.txt`.
 - Versions: plugin header, `HEJMICROBLOG_VERSION`, `readme.txt` Stable tag, `package.json` and both
-  fields of `package-lock.json`; `bin/check-version.sh` must pass, and `CHANGELOG.md` needs the
+  fields of `package-lock.json`; `bin/check-version.sh` must pass (it also compares "Requires at
+  least" in header, `readme.txt` and `phpcs.xml.dist`), and `CHANGELOG.md` needs the
   section (it is the release text). `readme.txt` gets a shortened changelog entry and an upgrade notice.
 - Tags are annotated, without `v`, pushed by the user. `release.yml` makes a GitHub release: a version
   with a suffix (`1.0.0-beta.2`) as pre-release, one without as normal release. No workflow deploys

@@ -37,13 +37,26 @@ Every name of the plugin now has the prefix `hejmicroblog_`, also the stored dat
 
 ### Security
 
+- The stored location of photos and videos (`_hejmicroblog_gps`), its status and its report could be read, changed and deleted through XML-RPC by everyone who may edit the file. So coordinates could be read, and a status set to `removed` opened the federation of a photo that still had its location. Now no user has access to these fields (`auth_callback` is always `false`; only super admins of a multisite network still pass, WordPress makes that exception itself).
+- The permission check of the other registered fields (`_hejmicroblog_show_exif`, `_hejmicroblog_robots`, `geo_*`) uses the user it is asked about, not the current one.
+- Micro posts with a password no longer reveal anything of their content before the password is entered: no camera data (blocks, Bricks tags, functions, ActivityPub), the display title is always the date, no automatic description (also not from the excerpt), no photo of the post and no generated card as `og:image` or `twitter:image` (also not the featured image that SEOPress sets itself). A card title stored for Image Socialiser is replaced when a password is set later. Micro posts that already have a password: save them once, or run `wp hej-microblog image-socialiser sync-titles`.
+- Media library: column and field "Location data" only for media the user may edit. "Location data removed" told others that a photo contained a location.
+- List of micro posts: the first words of the text only for users who may read the post (with a password: edit it), otherwise the date. Before, contributors and authors saw the beginning of drafts and private posts of others.
 - With HEJ Location 1.0.4, saving a micro post in the editor could make a private location public again and store its coordinates more precisely than chosen in HEJ Location, because both plugins registered `geo_*`. HEJ Location is now the only one that manages the location of micro posts once they are enabled there.
 - A post that still has a location of HEJ Location while micro posts are not enabled there no longer takes over the exact coordinates of a photo (REST error `hejmicroblog_location_set_by_hej_location`, 409).
 - The location of a micro post with a password is no longer shown before the password is entered, and never sent to the Fediverse.
 - With several `geo_public` rows, one that is not `1` keeps the location private.
 
+### Changed
+
+- WordPress 6.8 or later is required. WordPress loads the bundled translations itself (`Domain Path`); `load_plugin_textdomain()` is gone.
+- The notice about missing requirements appears only on the settings page and the screens of micro posts, no longer after activation on any page or in the media library. The transient `hejmicroblog_activation_check` is gone.
+- `CHANGELOG.md` is no longer in the release ZIP; `readme.txt` links to it. `assets/icons/NOTICE.md` is now `NOTICE.txt`.
+- `bin/check-version.sh` also checks that the oldest supported WordPress is the same everywhere.
+
 ### Added
 
+- `tests/wordpress/access-test.php` in the passes `core` and `integrations`: XML-RPC, roles, micro posts with a password, admin lists, notices, German texts
 - `bin/migrate-prefix.php` (not in the release ZIP): moves the data of existing sites to the new names, with a dry run by default, a comparison of the figures and a final search; stops at the first database error and goes on from there when it is run again
 - Test passes `hej-location`, `migrate` and `migrate-network` in `composer test:playground`; all passes run at the same time
 - Test suite, taken over from the former theme module and adapted to the plugin: `composer test` (no WordPress: removal of location data from JPEG, PNG, WebP, HEIC and AVIF; indexing rules; also the new `tests` job in `lint.yml`) and `composer test:playground` (render tests with WP-CLI in throwaway WordPress Playground sites, with and without SEOPress and ActivityPub). All test data is invented; the tests are not part of the release

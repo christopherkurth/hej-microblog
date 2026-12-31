@@ -314,7 +314,6 @@ final class ContentFilters {
 		 * if the camera data of the post is shown (hejmicroblog_show_exif()).
 		 *
 		 * @since 0.4.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $auto          Default true.
 		 * @param WP_Post $post          Micro post.

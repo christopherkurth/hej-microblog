@@ -90,7 +90,6 @@ final class CameraData {
 		 * to hide a part; values are plain text and are escaped on output.
 		 *
 		 * @since 0.4.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param array<string, string> $parts         Formatted parts.
 		 * @param int                   $attachment_id Attachment ID.
@@ -123,7 +122,6 @@ final class CameraData {
 		 * Filters the separator between the parts of the camera data.
 		 *
 		 * @since 0.4.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string $separator Default " · ".
 		 */

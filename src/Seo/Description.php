@@ -38,11 +38,17 @@ final class Description {
 	 * Returns the meta description of a micro post.
 	 *
 	 * @since 0.5.0
+	 * @since 1.0.0-rc.1 Empty for posts with a password.
 	 *
 	 * @param WP_Post $post Micro post.
-	 * @return string Plain text, not escaped; '' if the post has no text.
+	 * @return string Plain text, not escaped; '' if the post has no text or a password.
 	 */
 	public static function for_post( WP_Post $post ): string {
+		// The stored password, not the cookie: the description ends up in caches. Before the filters.
+		if ( '' !== (string) $post->post_password ) {
+			return '';
+		}
+
 		$excerpt = trim( (string) preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( (string) $post->post_excerpt, true ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
 		$text    = '' !== $excerpt ? $excerpt : FallbackTitle::plain_text( $post );
 
@@ -50,7 +56,6 @@ final class Description {
 		 * Filters the maximum length of the meta description of a micro post.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param int     $length Characters. Default 160.
 		 * @param WP_Post $post   Micro post.
@@ -63,7 +68,6 @@ final class Description {
 		 * Filters the meta description of a micro post.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string  $description Plain text.
 		 * @param WP_Post $post        Micro post.

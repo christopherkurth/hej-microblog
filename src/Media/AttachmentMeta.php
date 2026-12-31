@@ -107,7 +107,13 @@ final class AttachmentMeta {
 	/**
 	 * Registers the meta keys for attachments, all without REST access.
 	 *
+	 * Nobody may read or change them through custom field APIs (XML-RPC, custom
+	 * fields box): the first one holds the coordinates, and a forged status
+	 * "removed" would open the federation gate. The plugin writes them itself
+	 * with update_post_meta(), which asks for no capability.
+	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 No access for any user.
 	 *
 	 * @return void
 	 */
@@ -115,7 +121,7 @@ final class AttachmentMeta {
 		$common = array(
 			'single'        => true,
 			'show_in_rest'  => false,
-			'auth_callback' => array( self::class, 'can_edit' ),
+			'auth_callback' => '__return_false',
 		);
 
 		register_post_meta(
@@ -143,22 +149,6 @@ final class AttachmentMeta {
 				'description' => __( 'Details of the last check for location data.', 'hej-microblog' ),
 			)
 		);
-	}
-
-	/**
-	 * Whether the current user may edit the meta of an attachment.
-	 *
-	 * @since 0.3.0
-	 *
-	 * @param mixed  $allowed  Unused.
-	 * @param string $meta_key Unused.
-	 * @param int    $post_id  Attachment ID.
-	 * @return bool
-	 */
-	public static function can_edit( $allowed, $meta_key, $post_id ): bool {
-		unset( $allowed, $meta_key );
-
-		return current_user_can( 'edit_post', (int) $post_id );
 	}
 
 	/**

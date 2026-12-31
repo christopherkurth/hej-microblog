@@ -91,7 +91,6 @@ final class Plugin {
 		}
 		self::$booted = true;
 
-		I18n::register();
 		PostType::register();
 		PostSlug::register();
 		FallbackTitle::register();

@@ -19,7 +19,7 @@
  * images with their captions instead (FeedContent::gallery()).
  *
  * Icons: chevron-left and chevron-right from Tabler Icons (MIT), see
- * assets/icons/NOTICE.md.
+ * assets/icons/NOTICE.txt.
  *
  * @package hej-microblog
  * @since   0.4.0
@@ -130,7 +130,6 @@ final class GallerySlider {
 		 * Filters whether a gallery of a micro post becomes a slider.
 		 *
 		 * @since 0.4.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool                 $slider Default true.
 		 * @param WP_Post              $post   Micro post.
@@ -220,7 +219,6 @@ final class GallerySlider {
 		 * slider; return '' to leave it to the stylesheet.
 		 *
 		 * @since 0.4.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string               $ratio CSS ratio, e.g. "3 / 2".
 		 * @param WP_Post              $post  Micro post.

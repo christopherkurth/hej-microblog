@@ -21,7 +21,7 @@
 
 	<!-- Targets -->
 	<config name="testVersion" value="8.3-"/>
-	<config name="minimum_wp_version" value="6.7"/>
+	<config name="minimum_wp_version" value="6.8"/>
 
 	<!-- Standards -->
 	<rule ref="WordPress"/>

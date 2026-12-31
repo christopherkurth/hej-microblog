@@ -174,7 +174,6 @@ final class Editor {
 		 * Filters the blocks whose editor scripts are not loaded for micro posts.
 		 *
 		 * @since 0.2.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string[] $blocks Block names, default array( 'ollie/pattern-block' ).
 		 */

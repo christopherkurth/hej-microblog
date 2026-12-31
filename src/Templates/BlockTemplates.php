@@ -117,7 +117,7 @@ final class BlockTemplates {
 	 * @return void
 	 */
 	public static function register_templates(): void {
-		if ( ! function_exists( 'register_block_template' ) || ! wp_is_block_theme() ) {
+		if ( ! wp_is_block_theme() ) {
 			return;
 		}
 
@@ -169,7 +169,6 @@ final class BlockTemplates {
 		 * (block activitypub/reactions) above the comments.
 		 *
 		 * @since 0.6.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool $show Default true, if the block is registered and ActivityPub federates micro posts.
 		 */

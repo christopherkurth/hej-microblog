@@ -351,7 +351,6 @@ final class AttachmentGps {
 			 * The stored data stays available via hejmicroblog_get_attachment_gps().
 			 *
 			 * @since 0.3.0
-			 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 			 * @since 1.0.0-rc.1 Also for videos.
 			 *
 			 * @param int                  $attachment_id Attachment ID.

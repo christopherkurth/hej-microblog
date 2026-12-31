@@ -53,7 +53,6 @@ final class LocationUi {
 		 *
 		 * @since 0.6.0
 		 * @since 1.0.0-beta.2 Also stops the REST route.
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool         $ui   Default true.
 		 * @param WP_Post|null $post Micro post.

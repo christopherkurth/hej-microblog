@@ -335,11 +335,16 @@ final class SeoPress {
 	 * Returns the image used for social networks: the first image of the micro post.
 	 *
 	 * @since 0.5.0
+	 * @since 1.0.0-rc.1 Null for posts with a password.
 	 *
 	 * @param WP_Post $post Micro post.
 	 * @return array{id: int, url: string, width: int, height: int, alt: string}|null
 	 */
 	public static function social_image( WP_Post $post ): ?array {
+		if ( '' !== (string) $post->post_password ) {
+			return null;
+		}
+
 		foreach ( PostImages::ids( $post ) as $attachment_id ) {
 			if ( ! wp_attachment_is_image( $attachment_id ) ) {
 				continue;
@@ -486,7 +491,13 @@ final class SeoPress {
 	/**
 	 * Sets the social image of a micro post according to SocialImage::source().
 	 *
+	 * With a password only the value of SEOPress itself counts: cards generated
+	 * by other plugins may show the photo or the text of the post. SEOPress uses
+	 * the featured image also for posts with a password, so its value is dropped
+	 * if it is an image of the post.
+	 *
 	 * @since 0.5.0
+	 * @since 1.0.0-rc.1 No image of the post if it has a password.
 	 *
 	 * @param mixed  $value   Meta tags or URL after all other filters.
 	 * @param string $network SocialImage::OG or SocialImage::TWITTER.
@@ -502,6 +513,11 @@ final class SeoPress {
 			return $value;
 		}
 
+		// The stored password, not the cookie: the tags end up in caches and on social networks.
+		if ( '' !== (string) $post->post_password ) {
+			return is_string( $original ) && self::shows_image_of( $post, $original ) ? '' : $original;
+		}
+
 		switch ( SocialImage::source( $post, $network ) ) {
 			case SocialImage::OWN:
 				// The image set in the post in SEOPress always wins.
@@ -514,6 +530,44 @@ final class SeoPress {
 			default:
 				return $value;
 		}
+	}
+
+	/**
+	 * Whether meta tags or a URL name a file of an image of the post.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param WP_Post $post  Micro post.
+	 * @param string  $value Meta tags or URL.
+	 * @return bool
+	 */
+	private static function shows_image_of( WP_Post $post, string $value ): bool {
+		foreach ( PostImages::ids( $post ) as $attachment_id ) {
+			$url = wp_get_attachment_url( $attachment_id );
+
+			if ( ! is_string( $url ) || '' === $url ) {
+				continue;
+			}
+
+			$metadata = wp_get_attachment_metadata( $attachment_id );
+			$metadata = is_array( $metadata ) ? $metadata : array();
+			$files    = array( $url, $metadata['original_image'] ?? '' );
+
+			foreach ( (array) ( $metadata['sizes'] ?? array() ) as $size ) {
+				$files[] = is_array( $size ) ? ( $size['file'] ?? '' ) : '';
+			}
+
+			// The path without the host: a CDN may serve the same files from another one.
+			$folder = dirname( (string) wp_parse_url( $url, PHP_URL_PATH ) );
+
+			foreach ( $files as $file ) {
+				if ( is_string( $file ) && '' !== $file && str_contains( $value, $folder . '/' . wp_basename( $file ) ) ) {
+					return true;
+				}
+			}
+		}
+
+		return false;
 	}
 
 	/**

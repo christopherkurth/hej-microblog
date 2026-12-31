@@ -159,19 +159,21 @@ final class PostMeta {
 	}
 
 	/**
-	 * Whether the current user may edit the meta of a post.
+	 * Whether a user may edit the meta of a post.
 	 *
 	 * @since 0.2.0
+	 * @since 1.0.0-rc.1 Checks the given user instead of the current one.
 	 *
 	 * @param mixed  $allowed  Whether the user can add the meta. Unused.
 	 * @param string $meta_key Meta key. Unused.
 	 * @param int    $post_id  Post ID.
+	 * @param int    $user_id  User ID.
 	 * @return bool
 	 */
-	public static function can_edit( $allowed, $meta_key, $post_id ): bool {
+	public static function can_edit( $allowed, $meta_key, $post_id, $user_id ): bool {
 		unset( $allowed, $meta_key );
 
-		return current_user_can( 'edit_post', (int) $post_id );
+		return user_can( (int) $user_id, 'edit_post', (int) $post_id );
 	}
 
 	/**

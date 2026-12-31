@@ -12,7 +12,6 @@
  * @since   0.4.0 Added hejmicroblog_get_format(), hejmicroblog_get_format_url(), hejmicroblog_get_camera_data(), hejmicroblog_get_location() and hejmicroblog_show_details().
  * @since   0.5.0 Added hejmicroblog_is_indexable().
  * @since   0.6.0 Added hejmicroblog_get_comments_url(), hejmicroblog_get_comments_label() and hejmicroblog_is_federation_held().
- * @since   1.0.0-rc.1 Renamed every function to the prefix hejmicroblog_, without aliases (old names in CHANGELOG.md).
  */
 
 declare(strict_types=1);
@@ -26,7 +25,6 @@ defined( 'ABSPATH' ) || exit;
  * otherwise "Micro post from {date}, {time}". Filterable with hejmicroblog_fallback_title.
  *
  * @since 0.1.0
- * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
  *
  * @param int|WP_Post|null $post Optional. Post ID or object. Default the current post.
  * @return string Plain text title, empty if the post does not exist.
@@ -45,7 +43,6 @@ function hejmicroblog_get_fallback_title( $post = null ): string {
  * Returns the URL base of the microblog (option hejmicroblog_slug).
  *
  * @since 0.1.0
- * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
  *
  * @return string Slug, e.g. "micro".
  */
@@ -61,7 +58,6 @@ function hejmicroblog_get_slug(): string {
  * hejmicroblog_show_exif.
  *
  * @since 0.2.0
- * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
  *
  * @param int|WP_Post|null $post Optional. Post ID or object. Default the current post.
  * @return bool False if the post does not exist or is no micro post.
@@ -90,7 +86,6 @@ function hejmicroblog_show_exif( $post = null ): bool {
  * read_at. Filterable with hejmicroblog_attachment_gps.
  *
  * @since 0.3.0
- * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
  * @since 1.0.0-rc.1 Also videos (source quicktime).
  *
  * @param int $attachment_id Attachment ID.
@@ -103,7 +98,6 @@ function hejmicroblog_get_attachment_gps( int $attachment_id ): ?array {
 	 * Filters the stored location data of an image or video.
 	 *
 	 * @since 0.3.0
-	 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 	 *
 	 * @param array<string, mixed>|null $location      Location data, null if none.
 	 * @param int                       $attachment_id Attachment ID.
@@ -117,7 +111,6 @@ function hejmicroblog_get_attachment_gps( int $attachment_id ): ?array {
  * Returns the status of the location data removal of an image or video.
  *
  * @since 0.3.0
- * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
  *
  * @param int $attachment_id Attachment ID.
  * @return string none, pending, removed, failed or '' (never checked).
@@ -130,7 +123,6 @@ function hejmicroblog_get_gps_status( int $attachment_id ): string {
  * Returns the post format of a micro post.
  *
  * @since 0.4.0
- * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
  *
  * @param int|WP_Post|null $post Optional. Post ID or object. Default the current post.
  * @return string Format slug, "standard" if the post has no format, '' if it is no micro post.
@@ -145,7 +137,6 @@ function hejmicroblog_get_format( $post = null ): string {
  * Returns the URL of a format archive, e.g. /micro/image/.
  *
  * @since 0.4.0
- * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
  *
  * @param string $format Format slug.
  * @return string URL (not escaped), '' for "standard" or unknown formats.
@@ -157,11 +148,13 @@ function hejmicroblog_get_format_url( string $format ): string {
 /**
  * Returns the formatted camera data of an image, e.g. "Fujifilm X100VI · 23 mm · f/2.8 · 1/250 s · ISO 400".
  *
- * With a micro post, only if its camera data is shown (hejmicroblog_show_exif()).
+ * With a micro post, only if its camera data is shown (hejmicroblog_show_exif())
+ * and no password is required. Without one, an image uploaded to a micro post
+ * that still asks for its password has no camera data either.
  * Filterable with hejmicroblog_camera_data_parts and hejmicroblog_camera_data_separator.
  *
  * @since 0.4.0
- * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
+ * @since 1.0.0-rc.1 Empty while the micro post asks for a password.
  *
  * @param int              $attachment_id Attachment ID.
  * @param int|WP_Post|null $post          Optional. Micro post the image is shown in; null to skip the display check.
@@ -169,6 +162,13 @@ function hejmicroblog_get_format_url( string $format ): string {
  */
 function hejmicroblog_get_camera_data( int $attachment_id, $post = null ): string {
 	if ( null === $post ) {
+		$parent = (int) wp_get_post_parent_id( $attachment_id );
+		$parent = $parent > 0 ? \HejChris\HejMicroblog\Output\PostData::micro_post( $parent ) : null;
+
+		if ( null !== $parent && post_password_required( $parent ) ) {
+			return '';
+		}
+
 		return \HejChris\HejMicroblog\Output\CameraData::line( $attachment_id );
 	}
 
@@ -181,7 +181,6 @@ function hejmicroblog_get_camera_data( int $attachment_id, $post = null ): strin
  * Returns the public location of a micro post (Geodata fields, only if geo_public is true).
  *
  * @since 0.4.0
- * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
  *
  * @param int|WP_Post|null $post Optional. Post ID or object. Default the current post.
  * @return array{address: string, latitude: float|null, longitude: float|null, text: string}|null
@@ -202,7 +201,6 @@ function hejmicroblog_get_location( $post = null ): ?array {
  * hejmicroblog_get_camera_data() and hejmicroblog_get_location() do not check it.
  *
  * @since 0.4.0
- * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
  *
  * @param int|WP_Post|null $post Optional. Post ID or object. Default the current post.
  * @return bool False for anything but a micro post.
@@ -222,7 +220,6 @@ function hejmicroblog_show_details( $post = null ): bool {
  * hejmicroblog_indexable.
  *
  * @since 0.5.0
- * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
  *
  * @param int|WP_Post|null $post Optional. Post ID or object. Default the current post.
  * @return bool False for anything but a published micro post without a password.
@@ -240,7 +237,6 @@ function hejmicroblog_is_indexable( $post = null ): bool {
  * post has no comments.
  *
  * @since 0.6.0
- * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
  *
  * @param int|WP_Post|null $post Optional. Post ID or object. Default the current post.
  * @return string URL (not escaped), '' for anything but a micro post or if comments are closed and there are none.
@@ -258,7 +254,6 @@ function hejmicroblog_get_comments_url( $post = null ): string {
  * Filterable with hejmicroblog_comments_label.
  *
  * @since 0.6.0
- * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
  *
  * @param int|WP_Post|null $post Optional. Post ID or object. Default the current post.
  * @return string Plain text, '' for anything but a micro post or if comments are closed and there are none.
@@ -278,7 +273,6 @@ function hejmicroblog_get_comments_label( $post = null ): string {
  * ActivityPub. Filterable with hejmicroblog_hold_federation.
  *
  * @since 0.6.0
- * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
  *
  * @param int|WP_Post|null $post Optional. Post ID or object. Default the current post.
  * @return bool False for anything but a micro post.

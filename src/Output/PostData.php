@@ -282,7 +282,6 @@ final class PostData {
 		 * for a password.
 		 *
 		 * @since 0.4.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $public Whether the location may be shown.
 		 * @param WP_Post $post   Post.
@@ -316,7 +315,6 @@ final class PostData {
 		 * Filters the public location of a micro post.
 		 *
 		 * @since 0.4.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param array<string, mixed>|null $location Keys address, latitude, longitude, text; null for none.
 		 * @param WP_Post                   $post     Post.
@@ -382,15 +380,18 @@ final class PostData {
 	 * Returns the image whose camera data represents the post.
 	 *
 	 * The first image of the post that has camera data, only if the camera
-	 * data of the post is shown (hejmicroblog_show_exif()).
+	 * data of the post is shown (hejmicroblog_show_exif()). None while the post
+	 * asks for a password.
 	 *
 	 * @since 0.4.0
+	 * @since 1.0.0-rc.1 0 while the post asks for a password.
 	 *
 	 * @param WP_Post $post Post.
 	 * @return int Attachment ID, 0 if none.
 	 */
 	public static function camera_attachment( WP_Post $post ): int {
-		if ( PostType::NAME !== $post->post_type || ! Display::show_exif( $post ) ) {
+		// The password first, before every filter: camera data belongs to the protected content.
+		if ( PostType::NAME !== $post->post_type || post_password_required( $post ) || ! Display::show_exif( $post ) ) {
 			return 0;
 		}
 
@@ -426,13 +427,14 @@ final class PostData {
 	 * Returns the camera data of an image in a micro post.
 	 *
 	 * @since 0.4.0
+	 * @since 1.0.0-rc.1 Empty while the post asks for a password.
 	 *
 	 * @param WP_Post $post          Micro post the image is shown in.
 	 * @param int     $attachment_id Attachment ID.
 	 * @return string Plain text, '' if hidden or none.
 	 */
 	public static function image_camera( WP_Post $post, int $attachment_id ): string {
-		if ( PostType::NAME !== $post->post_type || $attachment_id <= 0 || ! Display::show_exif( $post ) ) {
+		if ( PostType::NAME !== $post->post_type || $attachment_id <= 0 || post_password_required( $post ) || ! Display::show_exif( $post ) ) {
 			return '';
 		}
 
@@ -484,7 +486,6 @@ final class PostData {
 		 * Filters the label of the comments link of a micro post.
 		 *
 		 * @since 0.6.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string  $label Plain text.
 		 * @param int     $count Number of comments.

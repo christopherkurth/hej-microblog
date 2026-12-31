@@ -83,7 +83,6 @@ final class FromImage {
 		 * Filters the address that "Location from photo" writes to geo_address.
 		 *
 		 * @since 0.6.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string               $address       Default "City, Region, Country" without missing parts.
 		 * @param array<string, mixed> $place         Place of the image (city, region, country, country_code, sublocation).
@@ -205,7 +204,6 @@ final class FromImage {
 		 * cancel with a message. The location starts private (public 0).
 		 *
 		 * @since 0.6.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param array{latitude: string, longitude: string, address: string, public: int}|false|WP_Error $values
 		 *        Values for geo_latitude, geo_longitude, geo_address and geo_public.
@@ -246,7 +244,6 @@ final class FromImage {
 		 * Fires after "Location from photo" wrote the location of a micro post.
 		 *
 		 * @since 0.6.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param WP_Post              $post          Micro post.
 		 * @param int                  $attachment_id Attachment ID.

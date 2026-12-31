@@ -88,7 +88,6 @@ final class Integration {
 		 * Filters which plugin renders the robots tag of micro posts.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string $mode 'seopress', 'other' or 'core'.
 		 */

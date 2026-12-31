@@ -33,7 +33,7 @@ final class PostType {
 	 * Menu icon: the plugin icon (circle and two lines) on a 20 × 20 grid,
 	 * part of this plugin (GPL-2.0-or-later). One path with one fill and no
 	 * stroke, because the admin menu's svg-painter only replaces fill to
-	 * follow the admin color scheme. See assets/icons/NOTICE.md.
+	 * follow the admin color scheme. See assets/icons/NOTICE.txt.
 	 *
 	 * @since 0.2.0
 	 * @since 1.0.0-beta.2 Own icon instead of "post" from @wordpress/icons.
@@ -119,7 +119,6 @@ final class PostType {
 		 * this plugin adds it) and to the format archives.
 		 *
 		 * @since 0.1.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string[] $formats Format slugs without "standard".
 		 */
@@ -175,7 +174,6 @@ final class PostType {
 		 * Only applies if the theme does not declare post format support itself.
 		 *
 		 * @since 0.1.0
-		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool $restrict Default true: regular posts get no format selection.
 		 */
