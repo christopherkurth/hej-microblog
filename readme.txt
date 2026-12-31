@@ -4,7 +4,7 @@ Tags: microblog, post formats, fediverse, privacy, photos
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0-beta.2
+Stable tag: 1.0.0-rc.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,7 +88,7 @@ MP4, MOV, M4V and 3GP videos and the videos inside motion photos (JPEG and HEIC)
 
 = Is the location of a photo lost? =
 
-No. Before removal the values are stored privately with the image and never shown on the site. Only if you click "Use location from photo" in the editor, the coordinates and the place name are copied into the location of the micro post, which stays private until you make it public. With HEJ Location, that plugin can use the stored coordinates instead.
+No. Before removal the values are stored privately with the image and never shown on the site. Only if you click "Use location from photo or video" in the editor, the coordinates and the place name are copied into the location of the micro post, which stays private until you make it public. With HEJ Location, that plugin can use the stored coordinates instead.
 
 = What if the location data cannot be removed from an image? =
 
@@ -137,16 +137,18 @@ All settings are removed. The micro posts, their images (unless another post use
 The complete changelog is on [GitHub](https://github.com/christopherkurth/hej-microblog/blob/main/CHANGELOG.md).
 
 = 1.0.0-rc.1 =
-* Breaking: every name has the prefix `hejmicroblog_`, also stored data (post type, meta, options, blocks, Bricks tags), without aliases. Sites with an older version run a migration script once, see "Update from 1.0.0-beta.2 or older" in the readme on GitHub.
-* Privacy: once HEJ Location (1.0.4 or later) manages micro posts, only it writes their location. A location behind a post password is no longer shown before the password is entered.
+* Breaking: every name has the prefix `hejmicroblog_`, also stored data (post type, meta, options, blocks, Bricks tags), without aliases. Sites with an older version run a migration script once, see "Update from 1.0.0-beta.2 or older" in the [readme on GitHub](https://github.com/christopherkurth/hej-microblog/blob/main/readme.md#update-from-100-beta2-or-older). Until then, micro posts are not shown; nothing is deleted.
+* Breaking: requires WordPress 6.8, which loads the translations itself. HEJ Location needs 1.0.4 or later.
 * Security: the stored location data of photos and its status can no longer be read or changed through XML-RPC.
-* Privacy: micro posts with a password no longer reveal camera data, words of the text (titles, descriptions, social images) or their photos before the password is entered.
+* Privacy: micro posts with a password no longer reveal camera data, their location, words of the text (titles, descriptions, social images) or their photos before the password is entered.
+* Privacy: once HEJ Location manages micro posts, only it writes their location. Before, saving a post could make a private location public again.
 * Privacy: the media library shows the location data status only for media you may edit; the list of micro posts shows words of the text only to users who may read the post.
-* Location data is also removed from videos and motion photos.
-* The notice about missing requirements appears only on the screens of micro posts and the settings page.
-* Next to Yoast SEO, Rank Math, All in One SEO, The SEO Framework or Slim SEO, the settings page and the editor say which settings apply and what to set in that plugin.
+* New: location data is also removed from videos (MP4, MOV, M4V, 3GP) and motion photos. Videos that record the position while filming are reported, not changed.
+* Next to Yoast SEO, Rank Math, All in One SEO or The SEO Framework, the settings page and the editor say which settings apply and what to set in that plugin. With Slim SEO, the settings page says what applies.
 * The setting for the social image is hidden while "Social Networks" is off in SEOPress. The stored value stays.
-* Requires WordPress 6.8. Translations are loaded by WordPress itself.
+* The notice about missing requirements appears only on the screens of micro posts and the settings page.
+* Fix: on a new site without an uploads folder, the plugin no longer says that location data cannot be removed.
+* Fix: location data in XMP with UTF-16 or UTF-32 encoding is now found and removed.
 
 = 1.0.0-beta.2 =
 * Breaking: hooks and public functions use the prefix `hej_microblog_` (e.g. `hej_microblog_location_ui`, `hej_microblog_get_attachment_gps()`), without aliases; the table of old and new names is in the changelog on GitHub. Data, settings, URLs, blocks and REST routes are unchanged.
@@ -164,7 +166,7 @@ The complete changelog is on [GitHub](https://github.com/christopherkurth/hej-mi
 == Upgrade Notice ==
 
 = 1.0.0-rc.1 =
-All names, also of stored data, have a new prefix. Existing sites must run the migration script from GitHub right after the update, otherwise micro posts disappear from the site.
+All names, also of stored data, have a new prefix. Existing sites must run the migration script from GitHub during the update, in maintenance mode; until then, micro posts are not shown (nothing is deleted). Requires WordPress 6.8; HEJ Location needs 1.0.4.
 
 = 1.0.0-beta.2 =
 Hooks and functions renamed to hej_microblog_ (no aliases). Install from the ZIP if you used Git Updater. With HEJ Location, update it to 1.0.1.

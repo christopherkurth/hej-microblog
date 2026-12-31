@@ -8,7 +8,11 @@ Versions 0.x were internal development versions. 1.0.0-beta.1 is the first publi
 
 ## [Unreleased]
 
-Every name of the plugin now has the prefix `hejmicroblog_`, also the stored data. **Existing sites need a migration**, see "Update from 1.0.0-beta.2 or older" in readme.md.
+## [1.0.0-rc.1] – 2026-12-31
+
+Tested with: WordPress 7.2 and 6.8 · Bricks 2.5.1 · HEJ Location 1.0.4 · SEOPress 10.5.2 · ActivityPub 9.6.0 · PHP 8.3 and 8.5
+
+Every name of the plugin now has the prefix `hejmicroblog_`, also the stored data: **existing sites need a migration**, see [Update from 1.0.0-beta.2 or older](https://github.com/christopherkurth/hej-microblog/blob/main/readme.md#update-from-100-beta2-or-older); new installations need nothing. This version closes privacy gaps: stored coordinates of photos could be read through XML-RPC, and micro posts with a password revealed parts of their content. Location data is now also removed from videos and motion photos. WordPress 6.8 or later is required.
 
 ### Breaking
 
@@ -34,52 +38,55 @@ Every name of the plugin now has the prefix `hejmicroblog_`, also the stored dat
 
   Unchanged: slug and text domain, the URLs (`/micro/…`) and timestamp slugs, `geo_*`, `data-micro-format`.
 - **HEJ Location** needs 1.0.4 or later: its filter is now `hejlocation_attachment_gps`.
+- **WordPress 6.8 or later is required.** WordPress loads the bundled translations itself (`Domain Path`); `load_plugin_textdomain()` is gone.
 
 ### Security
 
 - The stored location of photos and videos (`_hejmicroblog_gps`), its status and its report could be read, changed and deleted through XML-RPC by everyone who may edit the file. So coordinates could be read, and a status set to `removed` opened the federation of a photo that still had its location. Now no user has access to these fields (`auth_callback` is always `false`; only super admins of a multisite network still pass, WordPress makes that exception itself).
-- The permission check of the other registered fields (`_hejmicroblog_show_exif`, `_hejmicroblog_robots`, `geo_*`) uses the user it is asked about, not the current one.
 - Micro posts with a password no longer reveal anything of their content before the password is entered: no camera data (blocks, Bricks tags, functions, ActivityPub), the display title is always the date, no automatic description (also not from the excerpt), no photo of the post and no generated card as `og:image` or `twitter:image` (also not the featured image that SEOPress sets itself). A card title stored for Image Socialiser is replaced when a password is set later. Micro posts that already have a password: save them once, or run `wp hej-microblog image-socialiser sync-titles`.
-- Media library: column and field "Location data" only for media the user may edit. "Location data removed" told others that a photo contained a location.
-- List of micro posts: the first words of the text only for users who may read the post (with a password: edit it), otherwise the date. Before, contributors and authors saw the beginning of drafts and private posts of others.
+- The location of a micro post with a password is no longer shown before the password is entered, and never sent to the Fediverse.
 - With HEJ Location 1.0.4, saving a micro post in the editor could make a private location public again and store its coordinates more precisely than chosen in HEJ Location, because both plugins registered `geo_*`. HEJ Location is now the only one that manages the location of micro posts once they are enabled there.
 - A post that still has a location of HEJ Location while micro posts are not enabled there no longer takes over the exact coordinates of a photo (REST error `hejmicroblog_location_set_by_hej_location`, 409).
-- The location of a micro post with a password is no longer shown before the password is entered, and never sent to the Fediverse.
 - With several `geo_public` rows, one that is not `1` keeps the location private.
-
-### Changed
-
-- WordPress 6.8 or later is required. WordPress loads the bundled translations itself (`Domain Path`); `load_plugin_textdomain()` is gone.
-- The notice about missing requirements appears only on the settings page and the screens of micro posts, no longer after activation on any page or in the media library. The transient `hejmicroblog_activation_check` is gone.
-- `CHANGELOG.md` is no longer in the release ZIP; `readme.txt` links to it. `assets/icons/NOTICE.md` is now `NOTICE.txt`.
-- `bin/check-version.sh` also checks that the oldest supported WordPress is the same everywhere.
-- Next to Yoast SEO, Rank Math, All in One SEO or The SEO Framework, the settings page and the help text of "Indexing" in the editor name the plugin and say what to set there. The former notice said that the core sitemap still lists only indexable micro posts, but these plugins replace it with their own. What the plugin does is unchanged.
-- With Slim SEO, a notice on the settings page says that the indexing applies, that the sitemap comes from Slim SEO, and that a noindex set there always stays.
-- The introduction of the tab "Search engines" only says what is true next to the active SEO plugin.
-- The notices about contradicting robots settings of SEOPress only appear while SEOPress outputs the robots tag ("Titles & Metas" on).
-- The setting "Social image" is hidden while "Social Networks" is off in SEOPress, because it has no effect then. The stored value stays.
+- Media library: column and field "Location data" only for media the user may edit. "Location data removed" told others that a photo contained a location.
+- List of micro posts: the first words of the text only for users who may read the post (with a password: edit it), otherwise the date. Before, contributors and authors saw the beginning of drafts and private posts of others.
+- The permission check of the other registered fields (`_hejmicroblog_show_exif`, `_hejmicroblog_robots`, `geo_*`) uses the user it is asked about, not the current one.
 
 ### Added
 
-- Test pass `seo-plugins` in `composer test:playground`: notices, editor, robots tag and social image field next to other SEO plugins, one process per scenario
-- `tests/wordpress/access-test.php` in the passes `core` and `integrations`: XML-RPC, roles, micro posts with a password, admin lists, notices, German texts
-- `bin/migrate-prefix.php` (not in the release ZIP): moves the data of existing sites to the new names, with a dry run by default, a comparison of the figures and a final search; stops at the first database error and goes on from there when it is run again
-- Test passes `hej-location`, `migrate` and `migrate-network` in `composer test:playground`; all passes run at the same time
-- Test suite, taken over from the former theme module and adapted to the plugin: `composer test` (no WordPress: removal of location data from JPEG, PNG, WebP, HEIC and AVIF; indexing rules; also the new `tests` job in `lint.yml`) and `composer test:playground` (render tests with WP-CLI in throwaway WordPress Playground sites, with and without SEOPress and ActivityPub). All test data is invented; the tests are not part of the release
 - Location data is removed from videos (MP4, MOV, M4V, 3GP/3G2): `©xyz` and `loci` in `udta`, location keys in `meta` (`keys`/`ilst`, ISO and QuickTime layout), XMP in `uuid` and `udta/XMP_`, fragments and the EXIF GPS of an embedded cover image, in place with the same length and without loading the video into memory. Videos get the same status, private storage (source `quicktime`), "Remove location data again", federation hold and "Use location from photo or video" as images; HEJ Location gets their coordinates too. Video blocks, videos in "Media & Text" and "Cover" and classic `<video>`/`[video]` count (`PostImages::media_ids()`)
 - Motion photos: the video in a JPEG (also after MPF images and vendor trailers) or in HEIC/HEIF (`mpvd`, appended MP4, image sequences) is cleaned too; the still image stays unchanged
 - New reasons for the status "failed": `location_track` (a track records the position while filming: `gpmd`, `camm`, `rtmd` or timed metadata with a location key; reported, not removed), `unknown_track`, `compressed_movie` (`moov/cmov`, not unpacked), `residual_location` (ISO 6709 text left in `udta` or `meta` after cleaning, found by a last search that does not trust the other rules), `unexpected_error` (any error while checking or cleaning: the upload or save goes on, the original stays, the temporary file is deleted), `video_unreadable`, `limit_exceeded`, `xmp_encoding`
 - The metadata track of Google motion photos (`mett` with `application/motionphoto-image-meta`, or the older `application/microvideo-image-meta-stream`) is accepted once its sample parses completely as scores, timestamps and flags; other `mett` types stay `unknown_track`
 - Files with a well-formed `ftyp` but an unknown brand are checked as videos (by stream) if they have a `moov` box, otherwise `unsupported_format`; files of an unknown format are no longer loaded into memory
 - The editor shows a calm note for videos in formats the plugin cannot check (WebM, OGV …); they do not hold back federation
-- Tests: `tests/standalone/video-test.php` (every location of video metadata, broken and truncated files, limits, a 400 MB sparse video with `memory_limit=32M`, also with an unknown brand, all ISO 6709 forms, random changes of the metadata from the seed), PHP-built HEIC/AVIF containers, motion photos and UTF-16 XMP in `gps-test.php`, uploads in the Playground (`tests/wordpress/media-test.php`). Random values come from one seed (`HEJ_TESTS_SEED`); skipped checks are listed at the end
+
+### Changed
+
+- The notice about missing requirements appears only on the settings page and the screens of micro posts, no longer after activation on any page or in the media library. The transient `hejmicroblog_activation_check` is gone.
+- Next to Yoast SEO, Rank Math, All in One SEO or The SEO Framework, the settings page and the help text of "Indexing" in the editor name the plugin and say what to set there. The former notice said that the core sitemap still lists only indexable micro posts, but these plugins replace it with their own. What the plugin does is unchanged.
+- With Slim SEO, a notice on the settings page says that the indexing applies, that the sitemap comes from Slim SEO, and that a noindex set there always stays.
+- The introduction of the tab "Search engines" only says what is true next to the active SEO plugin.
+- The notices about contradicting robots settings of SEOPress only appear while SEOPress outputs the robots tag ("Titles & Metas" on).
+- The setting "Social image" is hidden while "Social Networks" is off in SEOPress, because it has no effect then. The stored value stays.
 
 ### Fixed
 
-- An array as URL parameter `post_format` or `post_status` caused a PHP warning in the list of micro posts; it now counts as not set. An array as "Microblog base" no longer resets the stored base.
 - XMP in UTF-16 or UTF-32 was not read, so its location stayed in the file; it is now read and cleaned in its own encoding (or reported as `xmp_encoding`)
 - An MP4 appended to a JPEG (motion photo) kept its location
 - On a new site without an uploads folder, the system status and the notice on the micro post screens said that location data cannot be removed. WordPress creates the folder with the first upload, so the nearest existing parent folder now decides; the check itself creates nothing. A file in place of the folder, or an error from `wp_upload_dir()`, counts as not writable.
+- An array as URL parameter `post_format` or `post_status` caused a PHP warning in the list of micro posts; it now counts as not set. An array as "Microblog base" no longer resets the stored base.
+
+### Development
+
+- `bin/migrate-prefix.php` (not in the release ZIP): moves the data of existing sites to the new names, with a dry run by default, a comparison of the figures and a final search; stops at the first database error and goes on from there when it is run again
+- Test suite, taken over from the former theme module and adapted to the plugin: `composer test` (no WordPress: removal of location data from JPEG, PNG, WebP, HEIC and AVIF; indexing rules; also the new `tests` job in `lint.yml`) and `composer test:playground` (render tests with WP-CLI in throwaway WordPress Playground sites, with and without SEOPress and ActivityPub). All test data is invented; the tests are not part of the release
+- Tests: `tests/standalone/video-test.php` (every location of video metadata, broken and truncated files, limits, a 400 MB sparse video with `memory_limit=32M`, also with an unknown brand, all ISO 6709 forms, random changes of the metadata from the seed), PHP-built HEIC/AVIF containers, motion photos and UTF-16 XMP in `gps-test.php`, uploads in the Playground (`tests/wordpress/media-test.php`). Random values come from one seed (`HEJ_TESTS_SEED`); skipped checks are listed at the end
+- Test passes `hej-location`, `migrate` and `migrate-network` in `composer test:playground`; all passes run at the same time
+- Test pass `seo-plugins` in `composer test:playground`: notices, editor, robots tag and social image field next to other SEO plugins, one process per scenario
+- `tests/wordpress/access-test.php` in the passes `core` and `integrations`: XML-RPC, roles, micro posts with a password, admin lists, notices, German texts
+- `CHANGELOG.md` is no longer in the release ZIP; `readme.txt` links to it. `assets/icons/NOTICE.md` is now `NOTICE.txt`.
+- `bin/check-version.sh` also checks that the oldest supported WordPress is the same everywhere.
 
 ## [1.0.0-beta.2] – 2026-12-22
 

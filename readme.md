@@ -7,7 +7,7 @@
 
 Microblogging for WordPress: short posts without a title, with timestamp permalinks, post format archives and feeds.
 
-> **Beta (1.0.0-beta.x).** The first public version. Every part is in place: post type, timestamp permalinks, archives and settings, a calm block editor for micro posts, the removal of location data from their photos, the output on the website (block themes and Bricks, camera data, gallery slider), feeds and search engines (indexing per format, SEOPress, social images with optional Image Socialiser, sitemaps), the location from a photo, optional federation with the ActivityPub plugin and comments. Until 1.0.0 details can still change, see "Stability".
+> **Release candidate (1.0.0-rc.1).** Every part is in place: post type, timestamp permalinks, archives and settings, a calm block editor for micro posts, the removal of location data from their photos and videos, the output on the website (block themes and Bricks, camera data, gallery slider), feeds and search engines (indexing per format, SEOPress, social images with optional Image Socialiser, sitemaps), the location from a photo, optional federation with the ActivityPub plugin and comments. Until 1.0.0 details can still change, see "Stability".
 
 ## Stability
 
@@ -26,7 +26,7 @@ There were two exceptions before 1.0.0. 1.0.0-beta.2 renamed the public function
 - default values of settings,
 - the REST routes `hej-microblog/v1` (made for the editor of this plugin, not a public API) and the WP-CLI output.
 
-Feedback on betas is welcome as GitHub issues.
+Feedback on pre-releases is welcome as GitHub issues.
 
 ## Requirements
 
@@ -36,9 +36,9 @@ Feedback on betas is welcome as GitHub issues.
 
 Optional, each detected at runtime (without it the part is simply not active):
 
-- [Bricks](https://bricksbuilder.io/) as theme: condition, dynamic tags and format attributes for templates built in Bricks (tested with 2.5). With a block theme the plugin brings its own templates.
-- [SEOPress](https://www.seopress.org/): indexing, titles, meta description, social images and sitemaps of micro posts (tested with 10.4). Without SEOPress the plugin uses the core robots tag and sitemaps.
-- [ActivityPub](https://wordpress.org/plugins/activitypub/): federation of micro posts (tested with 9.5), see "Fediverse".
+- [Bricks](https://bricksbuilder.io/) as theme: condition, dynamic tags and format attributes for templates built in Bricks (tested with 2.5.1). With a block theme the plugin brings its own templates.
+- [SEOPress](https://www.seopress.org/): indexing, titles, meta description, social images and sitemaps of micro posts (tested with 10.5). Without SEOPress the plugin uses the core robots tag and sitemaps.
+- [ActivityPub](https://wordpress.org/plugins/activitypub/): federation of micro posts (tested with 9.6), see "Fediverse".
 - [HEJ Location](https://github.com/christopherkurth/hej-location) (1.0.4 or later): manages the location of micro posts, see "Location".
 - [Image Socialiser](https://github.com/krafit/image-socialiser): generated social images (tested with 1.0.0-beta.3, with SEOPress as its SEO adapter).
 
@@ -62,7 +62,7 @@ Install a newer release ZIP the same way (WordPress offers to replace the instal
 
 1.0.0-rc.1 uses the prefix `hejmicroblog_` everywhere: post type, meta, options, blocks, REST routes, Bricks tags, hooks, functions, CSS classes. The plugin has no code for the old names, so an existing site needs `bin/migrate-prefix.php` once. The script is not in the release ZIP; take it from this repository. New installations need nothing.
 
-**Update and migrate in one go, in maintenance mode and with WP-Cron paused. In between, do not publish or edit posts.** Until the data is migrated, 1.0.0-rc.1 sees a site without micro posts and with default settings: micro posts and their URLs are gone, their blocks and Bricks tags stay empty, and HEJ Location, SEOPress and ActivityPub do not have the new post type in their settings.
+**Update and migrate in one go, in maintenance mode and with WP-Cron paused. In between, do not publish or edit posts.** Until the data is migrated, 1.0.0-rc.1 sees a site without micro posts and with default settings: micro posts are not shown and their URLs do not work (nothing is deleted; they are back after the migration), their blocks and Bricks tags stay empty, and HEJ Location, SEOPress and ActivityPub do not have the new post type in their settings.
 
 The order below has no such gap, because no normal request runs between the new files and the migrated data. The script uses nothing of the plugin, so it runs with the plugin skipped. Without `run` it only reports. Leave out `network` on a single site; on multisite, without `network`, it handles only the site given with `--url` and leaves out the user settings.
 
@@ -151,7 +151,7 @@ Release build (the same script as in CI):
 ```sh
 composer release                       # bin/build-release.sh → dist/hej-microblog/ and dist/hej-microblog-<version>.zip
 bin/build-release.sh --dir-only        # only dist/hej-microblog/ (for Plugin Check)
-bin/check-version.sh 1.0.0-beta.2      # header, constant, readme.txt, package.json and lock agree; also the oldest supported WordPress
+bin/check-version.sh 1.0.0-rc.1        # header, constant, readme.txt, package.json and lock agree; also the oldest supported WordPress
 wp plugin check "$PWD/dist/hej-microblog" --slug=hej-microblog   # Plugin Check on the release files
 ```
 
@@ -188,8 +188,8 @@ Workflows: `.github/workflows/lint.yml` (`php -l` with PHP 8.3, PHPCS, PHPStan, 
 2. Merge into `main`, then push an annotated tag without `v`:
 
    ```sh
-   git tag -a 1.0.0-beta.2 -m "HEJ Microblog 1.0.0-beta.2"
-   git push origin 1.0.0-beta.2
+   git tag -a 1.0.0-rc.1 -m "HEJ Microblog 1.0.0-rc.1"
+   git push origin 1.0.0-rc.1
    ```
 
 3. `release.yml` runs on tags `major.minor.patch[-suffix]`: SHA-256 checkout, version check (stops on any difference), `bin/build-release.sh` (files by `.distignore`, translations checked, folder `hej-microblog/` in the ZIP, stops at 10 MB) and a GitHub release with the ZIP and the `CHANGELOG.md` section as text. A version with a suffix becomes a pre-release, one without a normal release.
@@ -258,7 +258,7 @@ Before a cleaned file replaces the original, it is checked in memory (structure,
 2. All files exist (`wp_generate_attachment_metadata`, also after a resumed upload and after client-side media processing): every file is checked again and cleaned where needed.
 3. Saving a micro post (`save_post_hejmicroblog`, priority 5, before `wp_after_insert_post` where the ActivityPub plugin schedules federation): images that are not clean yet are processed.
 
-**Stored privately:** before removal the values are stored in the attachment meta `_hejmicroblog_gps` (not in the REST API, never shown on the site; only **Use location from photo** copies them into the post, see "Location"): `latitude`, `longitude` (decimal degrees), `altitude` (meters), `direction` (degrees), `direction_ref` (`T` true north, `M` magnetic north), `timestamp` (GPS time, ISO 8601 UTC), `place` (`city`, `region`, `country`, `country_code`, `sublocation`), `sources` (`exif`, `xmp`, `iptc`), `read_at`.
+**Stored privately:** before removal the values are stored in the attachment meta `_hejmicroblog_gps` (not in the REST API, never shown on the site; only **Use location from photo or video** copies them into the post, see "Location"): `latitude`, `longitude` (decimal degrees), `altitude` (meters), `direction` (degrees), `direction_ref` (`T` true north, `M` magnetic north), `timestamp` (GPS time, ISO 8601 UTC), `place` (`city`, `region`, `country`, `country_code`, `sublocation`), `sources` (`exif`, `xmp`, `iptc`), `read_at`.
 
 **Camera data:** `image_meta` of the attachment gets the fields WordPress cannot read (all of them for HEIC) plus `make`, `lens_make`, `lens_model`, `exposure_bias` and `focal_length_35mm`. `image_meta` is public in the REST API, so it never contains location data.
 
@@ -299,12 +299,12 @@ The location of a micro post uses the WordPress Geodata convention: post meta `g
 
 - The current location: the address, otherwise "Coordinates set", otherwise "No location".
 - **Show location publicly** (`geo_public`). A location is private until you switch this on.
-- **Use location from photo:** shown if an image of the micro post has stored location data (see "Photos"). With several such images a selection lists the file name and the place name (no map, no coordinates). The button writes the coordinates of the photo and the address from its place (city, region, country, e.g. "Jena, Thüringen, Deutschland") and sets the location to private. Images must be saved in the micro post first.
+- **Use location from photo or video:** shown if an image or video of the micro post has stored location data (see "Photos"). With several of them a selection lists the file name and the place name (no map, no coordinates). The button writes the coordinates of the photo and the address from its place (city, region, country, e.g. "Jena, Thüringen, Deutschland") and sets the location to private. Images and videos must be saved in the micro post first.
 - **Remove location:** clears all four fields when the post is saved.
 
-The panel can be turned off with the filter `hejmicroblog_location_ui` (`$show`, `$post`), e.g. if a location plugin brings its own UI; it is also hidden if the fields are not available in the REST API. A location plugin can take over the write with `hejmicroblog_location_from_image` (return `false`). While the panel is hidden, "Use location from photo" writes nothing through the REST route either (error `hejmicroblog_location_managed_elsewhere`, status 409), so a location plugin that hides the panel keeps sole control over `geo_*`.
+The panel can be turned off with the filter `hejmicroblog_location_ui` (`$show`, `$post`), e.g. if a location plugin brings its own UI; it is also hidden if the fields are not available in the REST API. A location plugin can take over the write with `hejmicroblog_location_from_image` (return `false`). While the panel is hidden, "Use location from photo or video" writes nothing through the REST route either (error `hejmicroblog_location_managed_elsewhere`, status 409), so a location plugin that hides the panel keeps sole control over `geo_*`.
 
-**HEJ Location** (1.0.4 or later): once micro posts are enabled in its settings, HEJ Location alone manages their location. HEJ Microblog then hides its own location section, before the filter `hejmicroblog_location_ui` is asked, and "Use location from photo" writes nothing (error `hejmicroblog_location_managed_elsewhere`). If micro posts are not enabled there but a post still has a location of HEJ Location, that post does not offer the photo button and shows a note instead (error `hejmicroblog_location_set_by_hej_location`, status 409): the coordinates of the photo could be more precise than the ones chosen there. **Show location publicly** and **Remove location** still work.
+**HEJ Location** (1.0.4 or later): once micro posts are enabled in its settings, HEJ Location alone manages their location. HEJ Microblog then hides its own location section, before the filter `hejmicroblog_location_ui` is asked, and "Use location from photo or video" writes nothing (error `hejmicroblog_location_managed_elsewhere`). If micro posts are not enabled there but a post still has a location of HEJ Location, that post does not offer the photo button and shows a note instead (error `hejmicroblog_location_set_by_hej_location`, status 409): the coordinates of the photo could be more precise than the ones chosen there. **Show location publicly** and **Remove location** still work.
 
 HEJ Microblog answers the filter `hejlocation_attachment_gps` (priority 10) with the stored location of a photo: `lat` and `lng` (float) and `captured_at` (Unix time of the GPS time stamp or the camera's capture time, otherwise `null`). An answer of an earlier callback is kept, an image without stored data gives `null`. So "Location from photo" in HEJ Location finds the place of photos whose files no longer contain it; HEJ Location then applies its own precision. Without HEJ Location the filter is never called.
 
@@ -314,14 +314,14 @@ The location is shown (block "Location", `{hejmicroblog_location}`, ActivityPub)
 
 ActivityPub is **optional**. HEJ Microblog works fully without it: formats, editor, output, feeds, search engines and "Location from photo" do not need it, and without the plugin nothing of this section appears (no settings, no editor notices, no filters at work).
 
-Whether micro posts are federated is decided **only in the ActivityPub settings**: with the [ActivityPub](https://wordpress.org/plugins/activitypub/) plugin (tested with 9.5) active on the site, select "Micro posts" under **Settings → ActivityPub → Supported post types**. HEJ Microblog does not add the support itself (filter `hejmicroblog_activitypub_support`, default `false`, to add it in code). Everything below applies only while micro posts are selected there; otherwise micro posts stay out of the Fediverse and all filters return their values unchanged.
+Whether micro posts are federated is decided **only in the ActivityPub settings**: with the [ActivityPub](https://wordpress.org/plugins/activitypub/) plugin (tested with 9.6) active on the site, select "Micro posts" under **Settings → ActivityPub → Supported post types**. HEJ Microblog does not add the support itself (filter `hejmicroblog_activitypub_support`, default `false`, to add it in code). Everything below applies only while micro posts are selected there; otherwise micro posts stay out of the Fediverse and all filters return their values unchanged.
 
 - **Note without title:** micro posts are always sent as `Note`, without `name` and `summary`, and without the title in the content template.
 - **Content:** rendered in the render context `federation`, a syndication context like feeds: no slider, no camera data line, no location in the text, no empty paragraphs. Wherever ActivityPub transforms a post (publishing in the editor via REST, the outbox cron, the JSON view), the context is `federation`, independent of the request.
 - **Images as attachments:** the images ActivityPub attaches (at most its maximum, default 4, Settings → ActivityPub; Mastodon shows up to 4) are removed from the text, their captions stay as paragraphs, so images do not appear twice. Images beyond the maximum stay in the text. The alternative text of the image block becomes the image description (`name`). Filter `hejmicroblog_activitypub_dedupe_images` (`$dedupe`, `$post`).
 - **Camera data:** sent as EXIF data of the attachments only if camera data is shown for the micro post, never for a post with a password.
 - **Location:** sent as `Place` (latitude, longitude, name) only if the location is public; otherwise never, even though ActivityPub sends a location without `geo_public` by default. Filter `hejmicroblog_activitypub_location` (`$place`, `$post`).
-- **Held back while location data remains:** with **Settings → Microblog → Fediverse → Do not federate micro posts while location data could not be removed from an image** (option `hejmicroblog_hold_federation_on_gps_failure`, on by default) a micro post is not federated while an image has the status `failed`, `pending` or was not checked yet (filter `hejmicroblog_hold_federation`, function `hejmicroblog_is_federation_held()`). The editor sidebar and the check before publishing show a notice. Once the data is removed, the next save federates the micro post (as `Create`, if it is younger than a month).
+- **Held back while location data remains:** with **Settings → Microblog → Fediverse → Do not federate micro posts while location data could not be removed from an image or video** (option `hejmicroblog_hold_federation_on_gps_failure`, on by default) a micro post is not federated while an image or video has the status `failed`, `pending` or was not checked yet (filter `hejmicroblog_hold_federation`, function `hejmicroblog_is_federation_held()`). The editor sidebar and the check before publishing show a notice. Once the data is removed, the next save federates the micro post (as `Create`, if it is younger than a month).
 - **Editor notices** (sidebar and check before publishing): "Only the first N images are shown in the Fediverse." if a micro post has more images than ActivityPub sends, and the notice about held back federation. The warning for images whose alternative text is empty or looks like a file name (`IMG_3067`, `DSCF1234`, the file name or title of the image; filter `hejmicroblog_alt_filename_patterns`) appears always, also without ActivityPub (accessibility).
 
 The settings section "Fediverse" exists only while ActivityPub is active. If micro posts are not selected there, it shows a notice with a link to the ActivityPub settings; if they are, "Micro posts are federated.", the maximum number of attachments and the link. Sending itself is left to ActivityPub.
@@ -411,7 +411,7 @@ Category "Microblog", dynamic (rendered in PHP), with color, typography and spac
 | `hej-microblog/format-nav` | Navigation of the format archives (`nav` > `ul`, current item with `is-active` and `aria-current="page"`) | `showAll`, `onlyWithPosts`, `showIcons` |
 | `hej-microblog/comments-link` | Link to the comments, same data as `{hejmicroblog_comments_label}`/`{hejmicroblog_comments_url}`: "Write a comment" → `#respond`, "1 comment"/"3 comments" → `#comments`; nothing if comments are closed and there are none (classes `hej-microblog-comments-link--no-comments`/`--has-comments`) | `showIcon` (speech bubble, default off) |
 
-Location: comes exclusively from the WordPress Geodata convention (`geo_latitude`, `geo_longitude`, `geo_address`, `geo_public`), set in the editor (see "Location") or by a location plugin. A location is only shown if `geo_public` is set to a true value; without `geo_public` the location is private. The location data removed from photos (`_hejmicroblog_gps`) is only copied into these fields with **Use location from photo**, never output directly.
+Location: comes exclusively from the WordPress Geodata convention (`geo_latitude`, `geo_longitude`, `geo_address`, `geo_public`), set in the editor (see "Location") or by a location plugin. A location is only shown if `geo_public` is set to a true value; without `geo_public` the location is private. The location data removed from photos (`_hejmicroblog_gps`) is only copied into these fields with **Use location from photo or video**, never output directly.
 
 #### Block theme templates
 
@@ -571,7 +571,7 @@ The URL base `micro` can be changed under **Settings → Permalinks → Microblo
   - **Display → Lists and archives:** **Show camera data and location in lists and archives** (option `hejmicroblog_details_in_lists`, off by default). Off: camera data and location only appear on the page of the micro post, see "Output → Details".
   - **Feeds → Main feed:** **Include micro posts in the main feed** (option `hejmicroblog_in_main_feed`, off by default), see "Feeds".
 - **Search engines:** indexing per post format and of the archives, see "Search engines"; source of the social image (only with SEOPress; a choice only with Image Socialiser as well), see "Social image and Image Socialiser". With SEOPress, notices show how the values reach SEOPress and where its settings contradict them.
-- **Fediverse** (only with the ActivityPub plugin active): status of ActivityPub and **Do not federate micro posts while location data could not be removed from an image** (option `hejmicroblog_hold_federation_on_gps_failure`, on by default), see "Fediverse".
+- **Fediverse** (only with the ActivityPub plugin active): status of ActivityPub and **Do not federate micro posts while location data could not be removed from an image or video** (option `hejmicroblog_hold_federation_on_gps_failure`, on by default), see "Fediverse".
 - **Advanced**
   - **Uninstall → Delete content:** **Also remove all content when the plugin is deleted** (off by default).
   - **System status:** what the removal of location data needs on the server: the built-in cleaner and a writable uploads folder (required; if missing, a notice appears on the micro post screens and this page, with a link to this tab), the PHP extension exif, Imagick with HEIC support (server-side HEIC conversion) and GD, each with what it means.
@@ -636,9 +636,9 @@ Deleting the plugin removes all `hejmicroblog_*` options on every site. Only on 
 | Filter `hejmicroblog_sitemap_query_args` | Query arguments of micro posts in the core and SEOPress sitemaps (`$args`, `$plan`) |
 | Filter `hejmicroblog_bricks_format_attributes` | `false` stops `format-<slug>` and `data-micro-format` on Bricks loop roots and Post Content (`$enabled`, `$post`, `$element`) |
 | Filter `hejmicroblog_location_ui` | `false` hides the location panel of the editor (`$show`, `$post`) |
-| Filter `hejmicroblog_location_address` | Address written by "Use location from photo" (`$address`, `$place`, `$post`, `$attachment_id`) |
-| Filter `hejmicroblog_location_from_image` | Values written by "Use location from photo" (`$values` with `latitude`, `longitude`, `address`, `public`; `$post`, `$attachment_id`, `$gps`); `false` writes nothing, a `WP_Error` is returned to the editor |
-| Action `hejmicroblog_location_from_image_saved` | After "Use location from photo" wrote the fields (`$post`, `$attachment_id`, `$values`) |
+| Filter `hejmicroblog_location_address` | Address written by "Use location from photo or video" (`$address`, `$place`, `$post`, `$attachment_id`) |
+| Filter `hejmicroblog_location_from_image` | Values written by "Use location from photo or video" (`$values` with `latitude`, `longitude`, `address`, `public`; `$post`, `$attachment_id`, `$gps`); `false` writes nothing, a `WP_Error` is returned to the editor |
+| Action `hejmicroblog_location_from_image_saved` | After "Use location from photo or video" wrote the fields (`$post`, `$attachment_id`, `$values`) |
 | Filter `hejmicroblog_activitypub_support` | `true` adds ActivityPub support to micro posts regardless of the ActivityPub settings (default `false`) |
 | Filter `hejmicroblog_activitypub_location` | `Place` sent to the Fediverse (`$place` or `null`, `$post`) |
 | Filter `hejmicroblog_activitypub_dedupe_images` | `false` keeps attached images in the federated text (`$dedupe`, `$post`) |
@@ -654,7 +654,7 @@ Post meta `_hejmicroblog_show_exif`: `''` (default of the site), `show` or `hide
 
 #### Location data: REST API and WP-CLI
 
-REST (cookie authentication with the REST nonce, `edit_post` for every image; the image endpoints never contain coordinates, place names only for the selection of "Use location from photo"):
+REST (cookie authentication with the REST nonce, `edit_post` for every image; the image endpoints never contain coordinates, place names only for the selection of "Use location from photo or video"):
 
 - `GET /wp-json/hej-microblog/v1/images?ids=1,2,3`: status of several images (with `has_coordinates` and `place_label`)
 - `GET /wp-json/hej-microblog/v1/images/<id>`: status of one image
@@ -665,7 +665,7 @@ WP-CLI (on multisite with `--url=<site>`); coordinates and place names only with
 
 ```sh
 wp hej-microblog gps status <attachment-id> [--show-coordinates]  # status, every file and whether it still contains location data
-wp hej-microblog gps strip <attachment-id>... | --all-micro         # remove again (--all-micro: all images of micro posts)
+wp hej-microblog gps strip <attachment-id>... | --all-micro         # remove again (--all-micro: all images and videos of micro posts)
 wp hej-microblog gps inspect <file> [--show-coordinates]          # EXIF/XMP/IPTC location data of any file, e.g. a test image
 ```
 
