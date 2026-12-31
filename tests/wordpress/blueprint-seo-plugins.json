@@ -1,0 +1,126 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "HEJ Microblog tests: next to other SEO plugins",
+		"description": "Throwaway site for tests/wordpress/run.sh: one process per scenario of seo-plugins-test.php, first without SEOPress, then with SEOPress from WordPress.org. The other SEO plugins are simulated. German, Twenty Twenty-Five. Mounts: dist/hej-microblog -> /wordpress/wp-content/plugins/hej-microblog, tests/wordpress -> /tests, tests/output/wordpress -> /output.",
+		"author": "hej-microblog"
+	},
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "latest"
+	},
+	"steps": [
+		{
+			"step": "mkdir",
+			"path": "/wordpress/wp-content/mu-plugins"
+		},
+		{
+			"step": "cp",
+			"fromPath": "/tests/guard.php",
+			"toPath": "/wordpress/wp-content/mu-plugins/hej-microblog-tests-guard.php"
+		},
+		{
+			"step": "setSiteLanguage",
+			"language": "de_DE"
+		},
+		{
+			"step": "installTheme",
+			"themeData": {
+				"resource": "wordpress.org/themes",
+				"slug": "twentytwentyfive"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "setSiteOptions",
+			"options": {
+				"permalink_structure": "/%postname%/",
+				"blog_public": "1"
+			}
+		},
+		{
+			"step": "activatePlugin",
+			"pluginPath": "hej-microblog/hej-microblog.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --require=/tests/log-bootstrap.php --exec='define( \"HEJMICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJMICROBLOG_TEST_SCENARIO\", \"none\" ); define( \"HEJMICROBLOG_TEST_LOG\", \"/output/seo-plugins-none.log\" );' eval-file /tests/seo-plugins-test.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --require=/tests/log-bootstrap.php --exec='define( \"HEJMICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJMICROBLOG_TEST_SCENARIO\", \"yoast\" ); define( \"HEJMICROBLOG_TEST_LOG\", \"/output/seo-plugins-yoast.log\" );' eval-file /tests/seo-plugins-test.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --require=/tests/log-bootstrap.php --exec='define( \"HEJMICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJMICROBLOG_TEST_SCENARIO\", \"rank-math\" ); define( \"HEJMICROBLOG_TEST_LOG\", \"/output/seo-plugins-rank-math.log\" );' eval-file /tests/seo-plugins-test.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --require=/tests/log-bootstrap.php --exec='define( \"HEJMICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJMICROBLOG_TEST_SCENARIO\", \"aioseo\" ); define( \"HEJMICROBLOG_TEST_LOG\", \"/output/seo-plugins-aioseo.log\" );' eval-file /tests/seo-plugins-test.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --require=/tests/log-bootstrap.php --exec='define( \"HEJMICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJMICROBLOG_TEST_SCENARIO\", \"tsf\" ); define( \"HEJMICROBLOG_TEST_LOG\", \"/output/seo-plugins-tsf.log\" );' eval-file /tests/seo-plugins-test.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --require=/tests/log-bootstrap.php --exec='define( \"HEJMICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJMICROBLOG_TEST_SCENARIO\", \"several\" ); define( \"HEJMICROBLOG_TEST_LOG\", \"/output/seo-plugins-several.log\" );' eval-file /tests/seo-plugins-test.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --require=/tests/log-bootstrap.php --exec='define( \"HEJMICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJMICROBLOG_TEST_SCENARIO\", \"forced\" ); define( \"HEJMICROBLOG_TEST_LOG\", \"/output/seo-plugins-forced.log\" );' eval-file /tests/seo-plugins-test.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --require=/tests/log-bootstrap.php --exec='define( \"HEJMICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJMICROBLOG_TEST_SCENARIO\", \"slim\" ); define( \"HEJMICROBLOG_TEST_LOG\", \"/output/seo-plugins-slim.log\" );' eval-file /tests/seo-plugins-test.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --require=/tests/log-bootstrap.php --exec='define( \"HEJMICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJMICROBLOG_TEST_SCENARIO\", \"slim-no-sitemap\" ); define( \"HEJMICROBLOG_TEST_LOG\", \"/output/seo-plugins-slim-no-sitemap.log\" );' eval-file /tests/seo-plugins-test.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --require=/tests/log-bootstrap.php --exec='define( \"HEJMICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJMICROBLOG_TEST_SCENARIO\", \"slim-yoast\" ); define( \"HEJMICROBLOG_TEST_LOG\", \"/output/seo-plugins-slim-yoast.log\" );' eval-file /tests/seo-plugins-test.php"
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "wordpress.org/plugins",
+				"slug": "wp-seopress"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --require=/tests/log-bootstrap.php --exec='define( \"HEJMICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJMICROBLOG_TEST_SCENARIO\", \"seopress\" ); define( \"HEJMICROBLOG_TEST_LOG\", \"/output/seo-plugins-seopress.log\" );' eval-file /tests/seo-plugins-test.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --require=/tests/log-bootstrap.php --exec='define( \"HEJMICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJMICROBLOG_TEST_SCENARIO\", \"seopress-is\" ); define( \"HEJMICROBLOG_TEST_LOG\", \"/output/seo-plugins-seopress-is.log\" );' eval-file /tests/seo-plugins-test.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --require=/tests/log-bootstrap.php --exec='define( \"HEJMICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJMICROBLOG_TEST_SCENARIO\", \"seopress-titles-off\" ); define( \"HEJMICROBLOG_TEST_LOG\", \"/output/seo-plugins-seopress-titles-off.log\" );' eval-file /tests/seo-plugins-test.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --require=/tests/log-bootstrap.php --exec='define( \"HEJMICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJMICROBLOG_TEST_SCENARIO\", \"seopress-yoast\" ); define( \"HEJMICROBLOG_TEST_LOG\", \"/output/seo-plugins-seopress-yoast.log\" );' eval-file /tests/seo-plugins-test.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --require=/tests/log-bootstrap.php --exec='define( \"HEJMICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJMICROBLOG_TEST_SCENARIO\", \"seopress-yoast-no-sitemap\" ); define( \"HEJMICROBLOG_TEST_LOG\", \"/output/seo-plugins-seopress-yoast-no-sitemap.log\" );' eval-file /tests/seo-plugins-test.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --require=/tests/log-bootstrap.php --exec='define( \"HEJMICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJMICROBLOG_TEST_SCENARIO\", \"seopress-social-off\" ); define( \"HEJMICROBLOG_TEST_LOG\", \"/output/seo-plugins-seopress-social-off.log\" );' eval-file /tests/seo-plugins-test.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --require=/tests/log-bootstrap.php --exec='define( \"HEJMICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJMICROBLOG_TEST_SCENARIO\", \"seopress-social-off-is\" ); define( \"HEJMICROBLOG_TEST_LOG\", \"/output/seo-plugins-seopress-social-off-is.log\" );' eval-file /tests/seo-plugins-test.php"
+		}
+	]
+}

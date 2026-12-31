@@ -5,9 +5,11 @@
  * Indexing defaults per post format (option hejmicroblog_robots) and of the
  * archives (option hejmicroblog_robots_archive). With SEOPress, a notice says
  * that the values are passed to SEOPress, and further notices show where
- * SEOPress settings contradict them. Source of the social image (option
- * hejmicroblog_social_image): a choice only with SEOPress and Image Socialiser,
- * a short explanation with SEOPress alone, nothing without SEOPress.
+ * SEOPress settings contradict them. With another SEO plugin or Slim SEO, a
+ * notice says what applies and what has to be set there. Source of the social
+ * image (option hejmicroblog_social_image): a choice only with SEOPress (feature
+ * "Social Networks") and Image Socialiser, a short explanation with SEOPress
+ * alone, nothing without this feature.
  *
  * @package hej-microblog
  * @since   0.5.0
@@ -84,7 +86,8 @@ final class SeoSettings {
 	private const string SOCIAL_INFO = 'info';
 
 	/**
-	 * Social image field: not shown (no SEOPress, so the option has no effect).
+	 * Social image field: not shown (no SEOPress or its "Social Networks" off, so
+	 * the option has no effect).
 	 *
 	 * @since 1.0.0-beta.2
 	 * @var string
@@ -198,15 +201,16 @@ final class SeoSettings {
 	/**
 	 * How the social image field appears.
 	 *
-	 * The social image is only output through SEOPress, and only Image
-	 * Socialiser gives the three options different effects.
+	 * The social image is only output through the feature "Social Networks" of
+	 * SEOPress, and only Image Socialiser gives the three options different effects.
 	 *
 	 * @since 1.0.0-beta.2
+	 * @since 1.0.0-rc.1 Not shown while "Social Networks" is off.
 	 *
 	 * @return string self::SOCIAL_CHOICE, self::SOCIAL_INFO or self::SOCIAL_NONE.
 	 */
 	private static function social_image_mode(): string {
-		if ( ! Integration::seopress_active() ) {
+		if ( ! Integration::seopress_feature( 'social' ) ) {
 			return self::SOCIAL_NONE;
 		}
 
@@ -214,30 +218,43 @@ final class SeoSettings {
 	}
 
 	/**
-	 * Renders the introduction and the SEOPress notices.
+	 * Renders the introduction and the notices about SEO plugins.
 	 *
 	 * @since 0.5.0
+	 * @since 1.0.0-rc.1 Names the active SEO plugin and says what applies next to it.
 	 *
 	 * @return void
 	 */
 	public static function render_intro(): void {
-		printf(
-			'<p>%s</p>',
-			esc_html__( 'Whether search engines may index micro posts. “Noindex” is always output as “noindex, follow”; such micro posts are not listed in the sitemaps. Each micro post can override the default of its format in the editor sidebar “Microblog”.', 'hej-microblog' )
-		);
+		$mode     = Integration::mode();
+		$slim_seo = Integration::CORE === $mode && Integration::slim_seo_active();
+		// Slim SEO unhooks the core sitemap, unless its own one is switched off.
+		$slim_sitemap = $slim_seo && false === has_action( 'init', 'wp_sitemaps_get_server' );
+		$intro        = array( __( 'Default indexing of micro posts per post format. Each micro post can override it in the editor sidebar “Microblog”.', 'hej-microblog' ) );
 
-		$mode = Integration::mode();
+		// Only what is true next to the active SEO plugin.
+		if ( $slim_sitemap ) {
+			$intro[] = __( 'Micro posts set to “Noindex” get noindex in the robots tag.', 'hej-microblog' );
+		} elseif ( Integration::OTHER !== $mode ) {
+			$intro[] = __( 'Micro posts set to “Noindex” get noindex in the robots tag and are not listed in the sitemaps.', 'hej-microblog' );
+		}
+
+		printf( '<p>%s</p>', esc_html( implode( ' ', $intro ) ) );
 
 		if ( Integration::SEOPRESS === $mode ) {
-			printf(
-				'<div class="notice notice-info inline"><p>%s</p></div>',
-				esc_html__( 'SEOPress is active: these values are passed to SEOPress, which outputs the robots tag and the sitemap. The SEOPress option “noindex” of a micro post also applies.', 'hej-microblog' )
-			);
+			self::notice( 'info', __( 'SEOPress is active: these values are passed to SEOPress, which outputs the robots tag and the sitemap. The SEOPress option “noindex” of a micro post also applies.', 'hej-microblog' ) );
 		} elseif ( Integration::OTHER === $mode ) {
-			printf(
-				'<div class="notice notice-warning inline"><p>%s</p></div>',
-				esc_html__( 'Another SEO plugin is active. HEJ Microblog outputs no robots tag; set the indexing of micro posts in that plugin. The core sitemap still lists only indexable micro posts.', 'hej-microblog' )
-			);
+			self::notice( 'warning', self::other_plugin_text() );
+		} elseif ( $slim_seo ) {
+			$text = array( __( 'Slim SEO is active, and the indexing set on this page applies.', 'hej-microblog' ) );
+
+			if ( $slim_sitemap ) {
+				$text[] = __( 'The sitemap comes from Slim SEO and may also list micro posts set to noindex.', 'hej-microblog' );
+			}
+
+			$text[] = __( 'If you set noindex in Slim SEO, it applies even if “Index” is selected here.', 'hej-microblog' );
+
+			self::notice( 'info', implode( ' ', $text ) );
 		}
 
 		foreach ( SeoPress::conflicts() as $notice ) {
@@ -248,6 +265,67 @@ final class SeoSettings {
 				esc_html__( 'Open the SEOPress settings', 'hej-microblog' )
 			);
 		}
+	}
+
+	/**
+	 * Returns the notice for the mode "other": what to set in the other SEO plugin.
+	 *
+	 * The selection of the sitemaps still applies to the core sitemap or, if
+	 * SEOPress is active without "Titles & Metas", to its sitemap.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @return string Plain text.
+	 */
+	private static function other_plugin_text(): string {
+		$plugins = Integration::other_plugins();
+		$count   = count( $plugins );
+		$names   = wp_sprintf( '%l', $plugins );
+
+		if ( Integration::seopress_feature( 'xml-sitemap' ) ) {
+			if ( 0 === $count ) {
+				return __( 'Another SEO plugin sets the robots tag of micro posts. Set their indexing, titles and sitemap there. The settings on this page do not change the robots tag; they only apply to the sitemap of SEOPress. Your values stay saved.', 'hej-microblog' );
+			}
+
+			return sprintf(
+				/* translators: %s: name of the SEO plugin, or a list of names. */
+				_n(
+					'%s is active. Set the indexing, titles and sitemap of micro posts there. The settings on this page do not change the robots tag while it is active; they only apply to the sitemap of SEOPress. Your values stay saved.',
+					'%s are active. Set the indexing, titles and sitemap of micro posts there. The settings on this page do not change the robots tag while they are active; they only apply to the sitemap of SEOPress. Your values stay saved.',
+					$count,
+					'hej-microblog'
+				),
+				$names
+			);
+		}
+
+		if ( 0 === $count ) {
+			return __( 'Another SEO plugin sets the robots tag of micro posts. Set their indexing, titles and sitemap there. The settings on this page do not change the robots tag; they only apply to the WordPress sitemap, which SEO plugins usually replace with their own. Your values stay saved.', 'hej-microblog' );
+		}
+
+		return sprintf(
+			/* translators: %s: name of the SEO plugin, or a list of names. */
+			_n(
+				'%s is active. Set the indexing, titles and sitemap of micro posts there. The settings on this page do not change the robots tag while it is active; they only apply to the WordPress sitemap, which SEO plugins usually replace with their own. Your values stay saved.',
+				'%s are active. Set the indexing, titles and sitemap of micro posts there. The settings on this page do not change the robots tag while they are active; they only apply to the WordPress sitemap, which SEO plugins usually replace with their own. Your values stay saved.',
+				$count,
+				'hej-microblog'
+			),
+			$names
+		);
+	}
+
+	/**
+	 * Renders a notice inside the tab.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $type Notice type: info or warning.
+	 * @param string $text Plain text.
+	 * @return void
+	 */
+	private static function notice( string $type, string $text ): void {
+		printf( '<div class="notice notice-%1$s inline"><p>%2$s</p></div>', esc_attr( $type ), esc_html( $text ) );
 	}
 
 	/**

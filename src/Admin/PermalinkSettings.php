@@ -97,7 +97,8 @@ final class PermalinkSettings {
 	 * @return void
 	 */
 	public static function save(): void {
-		if ( ! isset( $_POST[ Options::SLUG ] ) ) {
+		// An array would become the default base: leave the stored one alone.
+		if ( ! isset( $_POST[ Options::SLUG ] ) || ! is_string( $_POST[ Options::SLUG ] ) ) {
 			return;
 		}
 
