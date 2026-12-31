@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-31T17:21:44+00:00\n"
+"POT-Creation-Date: 2026-12-31T17:39:16+00:00\n"
 "Project-Id-Version: HEJ Microblog 1.0.0-beta.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hej-microblog\n"
 "X-Domain: hej-microblog\n"
@@ -358,7 +358,7 @@ msgid "Settings sections"
 msgstr ""
 
 #: src/Admin/SettingsPage.php:417
-#: src/Admin/SystemStatus.php:204
+#: src/Admin/SystemStatus.php:246
 msgid "System status"
 msgstr ""
 
@@ -382,88 +382,92 @@ msgstr ""
 msgid "Deletes all micro posts and their images that are not used elsewhere. This cannot be undone."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:60
+#: src/Admin/SystemStatus.php:61
 msgid "Location data cleaner"
 msgstr ""
 
-#: src/Admin/SystemStatus.php:63
+#: src/Admin/SystemStatus.php:64
 msgid "Built into the plugin, without an external library. Removes GPS data and place names from JPEG, HEIC/HEIF, AVIF, WebP and PNG, from MP4, MOV, M4V and 3GP videos and from motion photos, without re-encoding."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:66
+#: src/Admin/SystemStatus.php:67
 msgid "Uploads folder writable"
 msgstr ""
 
-#: src/Admin/SystemStatus.php:70
+#: src/Admin/SystemStatus.php:72
 msgid "Cleaned files can replace the originals."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:71
-msgid "Location data cannot be removed: cleaned files cannot be written. Images and videos keep their location data."
+#: src/Admin/SystemStatus.php:73
+msgid "WordPress creates the folder with the first upload. Cleaned files can then replace the originals."
 msgstr ""
 
 #: src/Admin/SystemStatus.php:74
+msgid "Location data cannot be removed: cleaned files cannot be written. Images and videos keep their location data."
+msgstr ""
+
+#: src/Admin/SystemStatus.php:77
 msgid "PHP extension exif"
 msgstr ""
 
-#: src/Admin/SystemStatus.php:78
+#: src/Admin/SystemStatus.php:81
 msgid "WordPress reads camera data of JPEG images itself."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:79
+#: src/Admin/SystemStatus.php:82
 msgid "WordPress cannot read camera data itself. For micro posts the plugin fills it in; removing location data is not affected."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:82
+#: src/Admin/SystemStatus.php:85
 msgid "Imagick with HEIC support"
 msgstr ""
 
-#: src/Admin/SystemStatus.php:86
+#: src/Admin/SystemStatus.php:89
 msgid "WordPress converts HEIC photos to JPEG on the server. Imagick keeps metadata in resized images; the plugin removes the location data from every size."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:88
+#: src/Admin/SystemStatus.php:91
 msgid "The server cannot convert HEIC photos. The block editor converts them in the browser (client-side media processing is active)."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:89
+#: src/Admin/SystemStatus.php:92
 msgid "The server cannot convert HEIC photos, and client-side media processing is not active: WordPress rejects HEIC uploads. JPEG works."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:92
+#: src/Admin/SystemStatus.php:95
 msgid "GD"
 msgstr ""
 
-#: src/Admin/SystemStatus.php:96
+#: src/Admin/SystemStatus.php:99
 msgid "Fallback image editor: resized images contain no metadata at all. Also used to decode cleaned files before they replace the originals."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:97
+#: src/Admin/SystemStatus.php:100
 msgid "Without GD (and without Imagick) cleaned files are checked only structurally before they replace the originals."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:143
+#: src/Admin/SystemStatus.php:185
 msgid "What the removal of location data from images and videos of micro posts needs on this server."
 msgstr ""
 
-#: src/Admin/SystemStatus.php:148
+#: src/Admin/SystemStatus.php:190
 msgid "Available"
 msgstr ""
 
-#: src/Admin/SystemStatus.php:152
+#: src/Admin/SystemStatus.php:194
 msgid "Missing (required)"
 msgstr ""
 
-#: src/Admin/SystemStatus.php:156
+#: src/Admin/SystemStatus.php:198
 msgid "Not available"
 msgstr ""
 
-#: src/Admin/SystemStatus.php:195
+#: src/Admin/SystemStatus.php:237
 msgid "HEJ Microblog cannot remove location data from images and videos."
 msgstr ""
 
 #. translators: %s: list of missing requirements
-#: src/Admin/SystemStatus.php:199
+#: src/Admin/SystemStatus.php:241
 #, php-format
 msgid "Missing: %s."
 msgstr ""

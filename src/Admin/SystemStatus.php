@@ -44,13 +44,14 @@ final class SystemStatus {
 	 * Runs the checks.
 	 *
 	 * @since 0.3.0
+	 * @since 1.0.0-rc.1 An uploads folder that WordPress can still create counts as writable.
 	 *
 	 * @return array<string, array{label: string, ok: bool, required: bool, message: string}>
 	 */
 	public static function checks(): array {
 		$uploads  = wp_upload_dir( null, false );
-		$basedir  = is_array( $uploads ) && ! empty( $uploads['basedir'] ) ? (string) $uploads['basedir'] : '';
-		$writable = '' !== $basedir && wp_is_writable( $basedir );
+		$basedir  = is_array( $uploads ) && empty( $uploads['error'] ) && isset( $uploads['basedir'] ) && is_string( $uploads['basedir'] ) ? $uploads['basedir'] : '';
+		$writable = self::uploads_writable( $basedir );
 		$imagick  = extension_loaded( 'imagick' ) && class_exists( 'Imagick' );
 		$heic     = $imagick && self::imagick_supports( 'HEIC' );
 		$client   = function_exists( 'wp_is_client_side_media_processing_enabled' ) && wp_is_client_side_media_processing_enabled();
@@ -67,7 +68,9 @@ final class SystemStatus {
 				'ok'       => $writable,
 				'required' => true,
 				'message'  => $writable
-					? __( 'Cleaned files can replace the originals.', 'hej-microblog' )
+					? ( is_dir( $basedir )
+						? __( 'Cleaned files can replace the originals.', 'hej-microblog' )
+						: __( 'WordPress creates the folder with the first upload. Cleaned files can then replace the originals.', 'hej-microblog' ) )
 					: __( 'Location data cannot be removed: cleaned files cannot be written. Images and videos keep their location data.', 'hej-microblog' ),
 			),
 			'exif'    => array(
@@ -108,6 +111,45 @@ final class SystemStatus {
 		$filtered = apply_filters( 'hejmicroblog_system_status', $checks );
 
 		return is_array( $filtered ) ? $filtered : $checks;
+	}
+
+	/**
+	 * Whether the uploads folder is writable, or WordPress can create it with the first upload.
+	 *
+	 * On a new site the folder does not exist yet. Then the nearest existing parent decides, as in
+	 * wp_mkdir_p(). The folder is not created here: showing the status must not change anything.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param string $basedir Path of the uploads folder.
+	 * @return bool
+	 */
+	public static function uploads_writable( string $basedir ): bool {
+		if ( is_dir( $basedir ) ) {
+			return wp_is_writable( $basedir );
+		}
+
+		// With a trailing slash, file_exists() does not find a file in place of the folder.
+		$path = rtrim( $basedir, '/\\' );
+
+		// wp_mkdir_p() creates no path with "../" either.
+		if ( '' === $path || str_contains( $path, '../' ) || str_contains( $path, '..\\' ) ) {
+			return false;
+		}
+
+		// is_link(): a broken link does not "exist", but nothing can be created in its place.
+		while ( ! file_exists( $path ) && ! is_link( $path ) ) {
+			$parent = dirname( $path );
+
+			// The top of the path; "." for relative paths and for Windows paths on other systems.
+			if ( $parent === $path || '.' === $parent ) {
+				return false;
+			}
+
+			$path = $parent;
+		}
+
+		return is_dir( $path ) && wp_is_writable( $path );
 	}
 
 	/**

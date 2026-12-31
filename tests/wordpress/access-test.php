@@ -5,7 +5,7 @@
  * - private meta of attachments and the meta of micro posts (capabilities, XML-RPC),
  * - micro posts with a password: camera data, titles, descriptions, social images, card titles,
  * - admin lists: location data status of the media library, titles in the list of micro posts,
- * - notices of the system status per screen, activation,
+ * - notices of the system status per screen, activation, uploads folder (missing, not writable, a file),
  * - bundled German translations of PHP and JavaScript (German site only).
  *
  * With an administrator, authors and a contributor, and posts of other users.
@@ -424,6 +424,66 @@ hma_same( '', $notice( 'edit-hejmicroblog' ), 'Contributor (cannot upload): no n
 remove_filter( 'hejmicroblog_system_status', $missing );
 wp_set_current_user( $admin['id'] );
 hma_same( '', $notice( 'edit-hejmicroblog' ), 'Nothing missing: no notice' );
+
+hma_section( 'System status: uploads folder' );
+$base = untrailingslashit( get_temp_dir() ) . '/hma-uploads-' . strtolower( wp_generate_password( 8, false ) );
+mkdir( $base . '/existing', 0755, true );
+mkdir( $base . '/locked', 0755 );
+file_put_contents( $base . '/file', 'x' );
+symlink( $base . '/nowhere', $base . '/broken-link' );
+chmod( $base . '/locked', 0555 );
+clearstatcache();
+hma_check( ! wp_is_writable( $base . '/locked' ), 'Setup: the locked folder is not writable in the Playground' );
+
+$text_ok      = __( 'Cleaned files can replace the originals.', 'hej-microblog' );
+$text_missing = __( 'WordPress creates the folder with the first upload. Cleaned files can then replace the originals.', 'hej-microblog' );
+$text_failed  = __( 'Location data cannot be removed: cleaned files cannot be written. Images and videos keep their location data.', 'hej-microblog' );
+$cases        = array(
+	// Case => uploads folder, error of wp_upload_dir(), passed, message.
+	'folder writable'                       => array( $base . '/existing', false, true, $text_ok ),
+	'folder missing'                        => array( $base . '/existing/uploads', false, true, $text_missing ),
+	'folder missing, trailing slash'        => array( $base . '/existing/uploads/', false, true, $text_missing ),
+	'folder missing, several levels'        => array( $base . '/existing/uploads/sites/7', false, true, $text_missing ),
+	'folder not writable'                   => array( $base . '/locked', false, false, $text_failed ),
+	'folder missing, parent not writable'   => array( $base . '/locked/uploads', false, false, $text_failed ),
+	'folder missing, levels, not writable'  => array( $base . '/locked/uploads/sites/7', false, false, $text_failed ),
+	'file instead of the folder'            => array( $base . '/file', false, false, $text_failed ),
+	'file instead of the folder, slash'     => array( $base . '/file/', false, false, $text_failed ),
+	'file instead of a parent'              => array( $base . '/file/uploads', false, false, $text_failed ),
+	'broken link instead of the folder'     => array( $base . '/broken-link', false, false, $text_failed ),
+	'empty path'                            => array( '', false, false, $text_failed ),
+	'path is no string'                     => array( false, false, false, $text_failed ),
+	'error of wp_upload_dir()'              => array( $base . '/existing', 'Example error', false, $text_failed ),
+);
+foreach ( $cases as $name => list( $basedir, $error, $passed, $message ) ) {
+	$uploads = static function ( array $dirs ) use ( $basedir, $error ): array {
+		return array( 'basedir' => $basedir, 'error' => $error ) + $dirs;
+	};
+	add_filter( 'upload_dir', $uploads, PHP_INT_MAX );
+	$check = SystemStatus::checks()['uploads'];
+	$shown = $notice( 'edit-hejmicroblog' );
+	remove_filter( 'upload_dir', $uploads, PHP_INT_MAX );
+	hma_same( $passed, $check['ok'], "Uploads, $name: " . ( $passed ? 'passed' : 'not passed' ) );
+	hma_same( $message, $check['message'], "Uploads, $name: message" );
+	hma_check( $passed ? '' === $shown : str_contains( $shown, 'notice-error' ), "Uploads, $name: " . ( $passed ? 'no notice' : 'notice' ), $shown );
+}
+clearstatcache();
+hma_same( array( '.', '..' ), scandir( $base . '/existing' ), 'Uploads: the check creates nothing' );
+hma_same( array( '.', '..' ), scandir( $base . '/locked' ), 'Uploads: nothing in the locked folder' );
+// Paths without an existing parent: the search ends (otherwise the pass would hang here).
+foreach ( array( 'hma-missing', 'hma-missing/uploads', './hma-missing/uploads', 'C:\\hma-missing\\uploads', 'C:/hma-missing/uploads', '\\\\server\\share\\uploads', 'hma://missing/uploads', $base . '/existing/hma-missing/../uploads', '/', '\\' ) as $path ) {
+	$result = SystemStatus::uploads_writable( $path );
+	hma_same( '/' === $path ? wp_is_writable( '/' ) : false, $result, "Uploads, path $path" );
+}
+if ( str_starts_with( get_locale(), 'de_' ) ) {
+	hma_check( str_starts_with( $text_missing, 'WordPress legt den Ordner' ), 'Uploads: German text for the missing folder', $text_missing );
+}
+chmod( $base . '/locked', 0755 );
+unlink( $base . '/broken-link' );
+unlink( $base . '/file' );
+rmdir( $base . '/locked' );
+rmdir( $base . '/existing' );
+rmdir( $base );
 
 /*
  * 5. Translations: loaded by WordPress itself (header "Domain Path").
