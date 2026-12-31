@@ -53,9 +53,15 @@ Every name of the plugin now has the prefix `hejmicroblog_`, also the stored dat
 - The notice about missing requirements appears only on the settings page and the screens of micro posts, no longer after activation on any page or in the media library. The transient `hejmicroblog_activation_check` is gone.
 - `CHANGELOG.md` is no longer in the release ZIP; `readme.txt` links to it. `assets/icons/NOTICE.md` is now `NOTICE.txt`.
 - `bin/check-version.sh` also checks that the oldest supported WordPress is the same everywhere.
+- Next to Yoast SEO, Rank Math, All in One SEO or The SEO Framework, the settings page and the help text of "Indexing" in the editor name the plugin and say what to set there. The former notice said that the core sitemap still lists only indexable micro posts, but these plugins replace it with their own. What the plugin does is unchanged.
+- With Slim SEO, a notice on the settings page says that the indexing applies, that the sitemap comes from Slim SEO, and that a noindex set there always stays.
+- The introduction of the tab "Search engines" only says what is true next to the active SEO plugin.
+- The notices about contradicting robots settings of SEOPress only appear while SEOPress outputs the robots tag ("Titles & Metas" on).
+- The setting "Social image" is hidden while "Social Networks" is off in SEOPress, because it has no effect then. The stored value stays.
 
 ### Added
 
+- Test pass `seo-plugins` in `composer test:playground`: notices, editor, robots tag and social image field next to other SEO plugins, one process per scenario
 - `tests/wordpress/access-test.php` in the passes `core` and `integrations`: XML-RPC, roles, micro posts with a password, admin lists, notices, German texts
 - `bin/migrate-prefix.php` (not in the release ZIP): moves the data of existing sites to the new names, with a dry run by default, a comparison of the figures and a final search; stops at the first database error and goes on from there when it is run again
 - Test passes `hej-location`, `migrate` and `migrate-network` in `composer test:playground`; all passes run at the same time
@@ -70,6 +76,7 @@ Every name of the plugin now has the prefix `hejmicroblog_`, also the stored dat
 
 ### Fixed
 
+- An array as URL parameter `post_format` or `post_status` caused a PHP warning in the list of micro posts; it now counts as not set. An array as "Microblog base" no longer resets the stored base.
 - XMP in UTF-16 or UTF-32 was not read, so its location stayed in the file; it is now read and cleaned in its own encoding (or reported as `xmp_encoding`)
 - An MP4 appended to a JPEG (motion photo) kept its location
 

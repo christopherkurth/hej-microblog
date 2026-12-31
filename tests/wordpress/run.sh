@@ -14,6 +14,9 @@
 #                 (roles, passwords, admin lists, notices)
 #   integrations  the same with SEOPress and ActivityPub from WordPress.org, German site language
 #                 (blueprint-integrations.json); needs a connection to download them
+#   seo-plugins   next to other SEO plugins (blueprint-seo-plugins.json, seo-plugins-test.php): one
+#                 process per scenario; Yoast SEO, Rank Math, All in One SEO, The SEO Framework,
+#                 Slim SEO and Image Socialiser are simulated, SEOPress comes from WordPress.org
 #   hej-location  with the unchanged release ZIP of HEJ Location from GitHub, enabled for micro
 #                 posts and not (blueprint-hej-location.json, location-test.php); the ZIP is kept in
 #                 .cache/ and checked against a fixed SHA-256
@@ -38,7 +41,7 @@ ROOT="$(cd "$DIR/../.." && pwd)"
 OUT="$ROOT/tests/output/wordpress"
 CACHE="$ROOT/.cache"
 CLI="$ROOT/node_modules/.bin/wp-playground-cli"
-PASSES="${HEJ_TESTS_ONLY:-core,integrations,hej-location,migrate,migrate-network}"
+PASSES="${HEJ_TESTS_ONLY:-core,integrations,seo-plugins,hej-location,migrate,migrate-network}"
 
 LOCATION_VERSION="1.0.4"
 LOCATION_SHA256="f1186bbb82c5624576e1e15a6255aa681210bca99812be3c1d9a82653b612e8e"
@@ -61,6 +64,7 @@ expected_logs() {
 	case "$1" in
 		hej-location) echo "hej-location-enabled hej-location-disabled" ;;
 		migrate | migrate-network) echo "$1" ;;
+		seo-plugins) sed -n 's/.*\/output\/\(seo-plugins-[a-z-]*\)\.log.*/\1/p' "$DIR/blueprint-seo-plugins.json" ;;
 		*) echo "$1 $1-media $1-access" ;;
 	esac
 }

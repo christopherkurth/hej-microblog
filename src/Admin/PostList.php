@@ -432,7 +432,7 @@ final class PostList {
 	 */
 	private static function current_format(): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list filter.
-		$value = isset( $_GET[ self::QUERY_VAR ] ) ? sanitize_key( wp_unslash( (string) $_GET[ self::QUERY_VAR ] ) ) : '';
+		$value = isset( $_GET[ self::QUERY_VAR ] ) && is_string( $_GET[ self::QUERY_VAR ] ) ? sanitize_key( wp_unslash( $_GET[ self::QUERY_VAR ] ) ) : '';
 
 		return in_array( $value, self::filter_formats(), true ) ? $value : '';
 	}
@@ -446,7 +446,7 @@ final class PostList {
 	 */
 	private static function current_status(): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list view.
-		$value = isset( $_GET['post_status'] ) ? sanitize_key( wp_unslash( (string) $_GET['post_status'] ) ) : '';
+		$value = isset( $_GET['post_status'] ) && is_string( $_GET['post_status'] ) ? sanitize_key( wp_unslash( $_GET['post_status'] ) ) : '';
 
 		return '' !== $value && in_array( $value, get_post_stati(), true ) ? $value : '';
 	}

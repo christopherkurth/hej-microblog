@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: German\n"
 "Last-Translator: Christopher Kurth\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-31T16:45:09+00:00\n"
+"PO-Revision-Date: 2026-12-31T17:21:45+00:00\n"
 "POT-Creation-Date: 2026-12-22T15:06:04+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: HEJ Microblog\n"
@@ -135,7 +135,7 @@ msgid "Category, tag and author feeds stay unchanged. The microblog always has i
 msgstr "Kategorie-, Schlagwort- und Autor-Feeds bleiben unverändert. Das Microblog hat immer eigene Feeds, auch pro Format:"
 
 #: src/Admin/MediaLibrary.php:169
-#: assets/js/editor.js:940
+#: assets/js/editor.js:971
 msgid "Remove location data again"
 msgstr "Ortsdaten erneut entfernen"
 
@@ -160,123 +160,163 @@ msgstr "Alle Formate"
 msgid "Filter by format"
 msgstr "Nach Format filtern"
 
-#: src/Admin/SeoSettings.php:173
+#: src/Admin/SeoSettings.php:176
 msgid "Micro posts"
 msgstr "Micro-Posts"
 
-#: src/Admin/SeoSettings.php:180
+#: src/Admin/SeoSettings.php:183
 msgid "Archives"
 msgstr "Archive"
 
-#: src/Admin/SeoSettings.php:190
-#: src/Admin/SeoSettings.php:365
+#: src/Admin/SeoSettings.php:193
+#: src/Admin/SeoSettings.php:443
 msgid "Social image"
 msgstr "Social-Media-Bild"
 
-#: src/Admin/SeoSettings.php:226
-msgid "Whether search engines may index micro posts. “Noindex” is always output as “noindex, follow”; such micro posts are not listed in the sitemaps. Each micro post can override the default of its format in the editor sidebar “Microblog”."
-msgstr "Ob Suchmaschinen Micro-Posts indexieren dürfen. „Noindex“ wird immer als „noindex, follow“ ausgegeben; solche Micro-Posts stehen nicht in den Sitemaps. Jeder Micro-Post kann die Voreinstellung seines Formats in der Editor-Seitenleiste „Microblog“ überschreiben."
+#: src/Admin/SeoSettings.php:233
+msgid "Default indexing of micro posts per post format. Each micro post can override it in the editor sidebar “Microblog”."
+msgstr "Voreinstellung der Indexierung von Micro-Posts je Beitragsformat. Jeder Micro-Post kann sie in der Editor-Seitenleiste „Microblog“ überschreiben."
 
-#: src/Admin/SeoSettings.php:234
+#: src/Admin/SeoSettings.php:237
+msgid "Micro posts set to “Noindex” get noindex in the robots tag."
+msgstr "Micro-Posts mit „Noindex“ bekommen noindex im Robots-Tag."
+
+#: src/Admin/SeoSettings.php:239
+msgid "Micro posts set to “Noindex” get noindex in the robots tag and are not listed in the sitemaps."
+msgstr "Micro-Posts mit „Noindex“ bekommen noindex im Robots-Tag und stehen nicht in den Sitemaps."
+
+#: src/Admin/SeoSettings.php:245
 msgid "SEOPress is active: these values are passed to SEOPress, which outputs the robots tag and the sitemap. The SEOPress option “noindex” of a micro post also applies."
 msgstr "SEOPress ist aktiv: Diese Werte werden an SEOPress übergeben, das den Robots-Tag und die Sitemap ausgibt. Die SEOPress-Option „noindex“ eines Micro-Posts gilt zusätzlich."
 
-#: src/Admin/SeoSettings.php:239
-msgid "Another SEO plugin is active. HEJ Microblog outputs no robots tag; set the indexing of micro posts in that plugin. The core sitemap still lists only indexable micro posts."
-msgstr "Ein anderes SEO-Plugin ist aktiv. HEJ Microblog gibt keinen Robots-Tag aus; stelle die Indexierung von Micro-Posts in diesem Plugin ein. Die WordPress-Sitemap listet weiterhin nur indexierbare Micro-Posts."
+#: src/Admin/SeoSettings.php:249
+msgid "Slim SEO is active, and the indexing set on this page applies."
+msgstr "Slim SEO ist aktiv, die Indexierung auf dieser Seite gilt trotzdem."
 
-#: src/Admin/SeoSettings.php:248
+#: src/Admin/SeoSettings.php:252
+msgid "The sitemap comes from Slim SEO and may also list micro posts set to noindex."
+msgstr "Die Sitemap kommt von Slim SEO und kann auch Micro-Posts mit noindex enthalten."
+
+#: src/Admin/SeoSettings.php:255
+msgid "If you set noindex in Slim SEO, it applies even if “Index” is selected here."
+msgstr "Stellst du in Slim SEO noindex ein, gilt das auch dann, wenn hier „Index“ ausgewählt ist."
+
+#: src/Admin/SeoSettings.php:265
 msgid "Open the SEOPress settings"
 msgstr "SEOPress-Einstellungen öffnen"
 
-#: src/Admin/SeoSettings.php:264
+#: src/Admin/SeoSettings.php:287
+msgid "Another SEO plugin sets the robots tag of micro posts. Set their indexing, titles and sitemap there. The settings on this page do not change the robots tag; they only apply to the sitemap of SEOPress. Your values stay saved."
+msgstr "Ein anderes SEO-Plugin setzt den Robots-Tag der Micro-Posts. Stelle Indexierung, Titel und Sitemap dort ein. Die Einstellungen auf dieser Seite ändern den Robots-Tag nicht. Sie gelten nur für die Sitemap von SEOPress. Deine Werte bleiben gespeichert."
+
+#. translators: %s: name of the SEO plugin, or a list of names.
+#: src/Admin/SeoSettings.php:292
+#, php-format
+msgid "%s is active. Set the indexing, titles and sitemap of micro posts there. The settings on this page do not change the robots tag while it is active; they only apply to the sitemap of SEOPress. Your values stay saved."
+msgid_plural "%s are active. Set the indexing, titles and sitemap of micro posts there. The settings on this page do not change the robots tag while they are active; they only apply to the sitemap of SEOPress. Your values stay saved."
+msgstr[0] "%s ist aktiv. Stelle Indexierung, Titel und Sitemap der Micro-Posts dort ein. Die Einstellungen auf dieser Seite ändern den Robots-Tag solange nicht. Sie gelten nur für die Sitemap von SEOPress. Deine Werte bleiben gespeichert."
+msgstr[1] "%s sind aktiv. Stelle Indexierung, Titel und Sitemap der Micro-Posts dort ein. Die Einstellungen auf dieser Seite ändern den Robots-Tag solange nicht. Sie gelten nur für die Sitemap von SEOPress. Deine Werte bleiben gespeichert."
+
+#: src/Admin/SeoSettings.php:303
+msgid "Another SEO plugin sets the robots tag of micro posts. Set their indexing, titles and sitemap there. The settings on this page do not change the robots tag; they only apply to the WordPress sitemap, which SEO plugins usually replace with their own. Your values stay saved."
+msgstr "Ein anderes SEO-Plugin setzt den Robots-Tag der Micro-Posts. Stelle Indexierung, Titel und Sitemap dort ein. Die Einstellungen auf dieser Seite ändern den Robots-Tag nicht. Sie gelten nur für die Sitemap von WordPress, die SEO-Plugins meist durch eine eigene ersetzen. Deine Werte bleiben gespeichert."
+
+#. translators: %s: name of the SEO plugin, or a list of names.
+#: src/Admin/SeoSettings.php:308
+#, php-format
+msgid "%s is active. Set the indexing, titles and sitemap of micro posts there. The settings on this page do not change the robots tag while it is active; they only apply to the WordPress sitemap, which SEO plugins usually replace with their own. Your values stay saved."
+msgid_plural "%s are active. Set the indexing, titles and sitemap of micro posts there. The settings on this page do not change the robots tag while they are active; they only apply to the WordPress sitemap, which SEO plugins usually replace with their own. Your values stay saved."
+msgstr[0] "%s ist aktiv. Stelle Indexierung, Titel und Sitemap der Micro-Posts dort ein. Die Einstellungen auf dieser Seite ändern den Robots-Tag solange nicht. Sie gelten nur für die Sitemap von WordPress, die SEO-Plugins meist durch eine eigene ersetzen. Deine Werte bleiben gespeichert."
+msgstr[1] "%s sind aktiv. Stelle Indexierung, Titel und Sitemap der Micro-Posts dort ein. Die Einstellungen auf dieser Seite ändern den Robots-Tag solange nicht. Sie gelten nur für die Sitemap von WordPress, die SEO-Plugins meist durch eine eigene ersetzen. Deine Werte bleiben gespeichert."
+
+#: src/Admin/SeoSettings.php:342
 msgid "Default per post format"
 msgstr "Voreinstellung pro Beitragsformat"
 
-#: src/Admin/SeoSettings.php:269
+#: src/Admin/SeoSettings.php:347
 msgid "Without format"
 msgstr "Ohne Format"
 
-#: src/Admin/SeoSettings.php:283
+#: src/Admin/SeoSettings.php:361
 msgid "Default for every format: noindex. Micro posts are short and often only make sense in context; index the formats that stand on their own."
 msgstr "Voreinstellung für jedes Format: noindex. Micro-Posts sind kurz und ergeben oft nur im Zusammenhang Sinn; indexiere die Formate, die für sich stehen."
 
-#: src/Admin/SeoSettings.php:302
+#: src/Admin/SeoSettings.php:380
 msgid "The microblog archive and the format archives, e.g."
 msgstr "Das Microblog-Archiv und die Format-Archive, z. B."
 
-#: src/Admin/SeoSettings.php:324
+#: src/Admin/SeoSettings.php:402
 msgid "Micro posts use their first image, otherwise the default image of SEOPress."
 msgstr "Micro-Posts nutzen ihr erstes Bild, sonst das Standardbild von SEOPress."
 
 #. translators: %s: link to the plugin Image Socialiser.
-#: src/Admin/SeoSettings.php:327
+#: src/Admin/SeoSettings.php:405
 #, php-format
 msgid "%s (optional) can create images for micro posts without a photo."
 msgstr "%s (optional) kann Bilder für Micro-Posts ohne Foto erzeugen."
 
-#: src/Admin/SeoSettings.php:328
-#: src/Admin/SeoSettings.php:349
+#: src/Admin/SeoSettings.php:406
+#: src/Admin/SeoSettings.php:427
 msgid "Image Socialiser"
 msgstr "Image Socialiser"
 
-#: src/Admin/SeoSettings.php:341
+#: src/Admin/SeoSettings.php:419
 msgid "First image, then Image Socialiser"
 msgstr "Erstes Bild, dann Image Socialiser"
 
-#: src/Admin/SeoSettings.php:342
+#: src/Admin/SeoSettings.php:420
 msgid "Micro posts with an image use their first image. Micro posts without an image use the image of Image Socialiser, otherwise the SEOPress default."
 msgstr "Micro-Posts mit Bild nutzen ihr erstes Bild. Micro-Posts ohne Bild nutzen das Bild von Image Socialiser, sonst die SEOPress-Voreinstellung."
 
-#: src/Admin/SeoSettings.php:345
+#: src/Admin/SeoSettings.php:423
 msgid "First image"
 msgstr "Erstes Bild"
 
-#: src/Admin/SeoSettings.php:346
+#: src/Admin/SeoSettings.php:424
 msgid "Micro posts with an image use their first image. Micro posts without an image use the SEOPress default."
 msgstr "Micro-Posts mit Bild nutzen ihr erstes Bild. Micro-Posts ohne Bild nutzen die SEOPress-Voreinstellung."
 
-#: src/Admin/SeoSettings.php:350
+#: src/Admin/SeoSettings.php:428
 msgid "Every micro post uses the image of Image Socialiser."
 msgstr "Jeder Micro-Post nutzt das Bild von Image Socialiser."
 
-#: src/Admin/SeoSettings.php:358
+#: src/Admin/SeoSettings.php:436
 msgid "Image Socialiser creates a share image for every post: its text on a design you set up once."
 msgstr "Image Socialiser erzeugt für jeden Beitrag ein Vorschaubild zum Teilen: seinen Text auf einem Design, das du einmal einrichtest."
 
-#: src/Admin/SeoSettings.php:360
-#: src/Admin/SeoSettings.php:392
+#: src/Admin/SeoSettings.php:438
+#: src/Admin/SeoSettings.php:470
 msgid "Open the Image Socialiser settings"
 msgstr "Image-Socialiser-Einstellungen öffnen"
 
-#: src/Admin/SeoSettings.php:385
+#: src/Admin/SeoSettings.php:463
 msgid "Used for og:image and twitter:image through SEOPress. An image set in the micro post in SEOPress always wins, then an image chosen in the micro post in Image Socialiser."
 msgstr "Wird über SEOPress für og:image und twitter:image verwendet. Ein im Micro-Post in SEOPress gesetztes Bild hat immer Vorrang, danach ein im Micro-Post in Image Socialiser gewähltes Bild."
 
-#: src/Admin/SeoSettings.php:411
+#: src/Admin/SeoSettings.php:489
 msgid "Image Socialiser is active, but micro posts are not enabled there (Settings → Social Images → General → Post types). Until they are, every option uses the first image of the micro post and otherwise the SEOPress default."
 msgstr "Image Socialiser ist aktiv, aber Micro-Posts sind dort nicht eingeschaltet (Einstellungen → Social-Media-Bilder → Allgemein → Inhaltstypen). Bis dahin nutzt jede Option das erste Bild des Micro-Posts und sonst die SEOPress-Voreinstellung."
 
-#: src/Admin/SeoSettings.php:413
+#: src/Admin/SeoSettings.php:491
 msgid "Image Socialiser still generates images for micro posts, but they are only used where an image was chosen in the micro post. Disable micro posts in Image Socialiser to skip the generation."
 msgstr "Image Socialiser erzeugt weiterhin Bilder für Micro-Posts, sie werden aber nur genutzt, wo im Micro-Post ein Bild gewählt wurde. Schalte Micro-Posts in Image Socialiser aus, um die Erzeugung zu überspringen."
 
-#: src/Admin/SeoSettings.php:417
+#: src/Admin/SeoSettings.php:495
 msgid "Image Socialiser does not output its images through SEOPress. HEJ Microblog leaves it alone; this setting only applies with SEOPress."
 msgstr "Image Socialiser gibt seine Bilder nicht über SEOPress aus. HEJ Microblog greift dort nicht ein; diese Einstellung gilt nur mit SEOPress."
 
-#: src/Admin/SeoSettings.php:442
-#: assets/js/editor.js:441
+#: src/Admin/SeoSettings.php:520
+#: assets/js/editor.js:472
 msgid "Index"
 msgstr "Indexieren"
 
-#: src/Admin/SeoSettings.php:445
-#: assets/js/editor.js:445
+#: src/Admin/SeoSettings.php:523
+#: assets/js/editor.js:476
 msgid "Noindex"
 msgstr "Nicht indexieren (noindex)"
 
 #: src/Admin/SettingsPage.php:252
-#: assets/js/editor.js:395
+#: assets/js/editor.js:434
 msgid "Microblog"
 msgstr "Microblog"
 
@@ -303,8 +343,8 @@ msgid "Search engines"
 msgstr "Suchmaschinen"
 
 #: src/Admin/SettingsPage.php:401
-#: assets/js/editor.js:1467
-#: assets/js/editor.js:1581
+#: assets/js/editor.js:1498
+#: assets/js/editor.js:1612
 msgid "Fediverse"
 msgstr "Fediverse"
 
@@ -448,7 +488,7 @@ msgid "Microblog"
 msgstr "Microblog"
 
 #: src/Bricks/Conditions.php:82
-#: assets/js/editor.js:589
+#: assets/js/editor.js:620
 msgid "Post format"
 msgstr "Beitragsformat"
 
@@ -504,7 +544,7 @@ msgid "Exposure (focal length, aperture, shutter speed, ISO)"
 msgstr "Belichtung (Brennweite, Blende, Belichtungszeit, ISO)"
 
 #: src/Bricks/DynamicTags.php:76
-#: assets/js/editor.js:1307
+#: assets/js/editor.js:1338
 msgid "Location"
 msgstr "Ort"
 
@@ -1019,23 +1059,23 @@ msgstr "Du darfst diesen Micro-Post leider nicht bearbeiten."
 msgid "Sorry, you are not allowed to edit this image."
 msgstr "Du darfst dieses Bild leider nicht bearbeiten."
 
-#: src/Seo/SeoPress.php:436
+#: src/Seo/SeoPress.php:440
 msgid "SEOPress sets the whole site to noindex (Titles & Metas → Advanced). This wins over the settings below."
 msgstr "SEOPress setzt die ganze Website auf noindex (Titel & Metas → Erweitert). Das hat Vorrang vor den Einstellungen unten."
 
-#: src/Seo/SeoPress.php:440
+#: src/Seo/SeoPress.php:444
 msgid "SEOPress sets micro posts to noindex (Titles & Metas → Post Types). HEJ Microblog replaces this setting with the defaults below."
 msgstr "SEOPress setzt Micro-Posts auf noindex (Titel & Metas → Inhaltstypen). HEJ Microblog ersetzt diese Einstellung durch die Voreinstellungen unten."
 
-#: src/Seo/SeoPress.php:442
+#: src/Seo/SeoPress.php:446
 msgid "SEOPress allows micro posts to be indexed (Titles & Metas → Post Types), but every format below is set to noindex. HEJ Microblog replaces the SEOPress setting."
 msgstr "SEOPress erlaubt die Indexierung von Micro-Posts (Titel & Metas → Inhaltstypen), aber jedes Format unten steht auf noindex. HEJ Microblog ersetzt die SEOPress-Einstellung."
 
-#: src/Seo/SeoPress.php:446
+#: src/Seo/SeoPress.php:450
 msgid "SEOPress sets the archive of micro posts to noindex (Titles & Metas → Archives). HEJ Microblog replaces this setting with the setting below."
 msgstr "SEOPress setzt das Archiv der Micro-Posts auf noindex (Titel & Metas → Archive). HEJ Microblog ersetzt diese Einstellung durch die Einstellung unten."
 
-#: src/Seo/SeoPress.php:450
+#: src/Seo/SeoPress.php:454
 msgid "Micro posts are not included in the SEOPress XML sitemap (XML / HTML Sitemap → Post Types), although some formats may be indexed."
 msgstr "Micro-Posts sind nicht in der XML-Sitemap von SEOPress enthalten (XML-/HTML-Sitemap → Inhaltstypen), obwohl einige Formate indexiert werden dürfen."
 
@@ -1124,7 +1164,7 @@ msgid "Your content was kept. You can add the blocks of the new format."
 msgstr "Dein Inhalt bleibt erhalten. Du kannst die Blöcke des neuen Formats einfügen."
 
 #: assets/js/editor.js:247
-#: assets/js/editor.js:472
+#: assets/js/editor.js:503
 msgid "Insert template"
 msgstr "Vorlage einfügen"
 
@@ -1148,147 +1188,159 @@ msgstr "Standard (%s: indexieren)"
 msgid "Default (%s: noindex)"
 msgstr "Standard (%s: noindex)"
 
-#: assets/js/editor.js:399
-msgid "Show camera data"
-msgstr "Kameradaten anzeigen"
+#: assets/js/editor.js:368
+msgid "No effect on the robots tag, another SEO plugin sets it. Set the indexing there."
+msgstr "Keine Wirkung auf den Robots-Tag, ihn setzt ein anderes SEO-Plugin. Stelle die Indexierung dort ein."
 
-#: assets/js/editor.js:400
-msgid "Camera, lens and exposure of the images in this micro post."
-msgstr "Kamera, Objektiv und Belichtung der Bilder in diesem Micro-Post."
+#. translators: %s: name of the SEO plugin, or a list of names.
+#: assets/js/editor.js:377
+#, js-format
+msgid "No effect on the robots tag while %s is active. Set the indexing there."
+msgid_plural "No effect on the robots tag while %s are active. Set the indexing there."
+msgstr[0] "Keine Wirkung auf den Robots-Tag, solange %s aktiv ist. Stelle die Indexierung dort ein."
+msgstr[1] "Keine Wirkung auf den Robots-Tag, solange %s aktiv sind. Stelle die Indexierung dort ein."
 
-#: assets/js/editor.js:409
-msgid "Default (show)"
-msgstr "Standard (anzeigen)"
-
-#: assets/js/editor.js:410
-msgid "Default (hide)"
-msgstr "Standard (ausblenden)"
-
-#: assets/js/editor.js:412
-msgid "Show"
-msgstr "Anzeigen"
-
-#: assets/js/editor.js:413
-msgid "Hide"
-msgstr "Ausblenden"
-
-#: assets/js/editor.js:423
-msgid "Indexing"
-msgstr "Indexierung"
-
-#: assets/js/editor.js:425
+#: assets/js/editor.js:388
 msgid "Passed to SEOPress. Its option “noindex” of this post also applies."
 msgstr "Wird an SEOPress übergeben. Dessen Option „noindex“ dieses Beitrags gilt zusätzlich."
 
-#: assets/js/editor.js:429
+#: assets/js/editor.js:392
 msgid "Whether search engines may index this micro post."
 msgstr "Ob Suchmaschinen diesen Micro-Post indexieren dürfen."
 
-#: assets/js/editor.js:929
-#: assets/js/editor.js:1273
+#: assets/js/editor.js:438
+msgid "Show camera data"
+msgstr "Kameradaten anzeigen"
+
+#: assets/js/editor.js:439
+msgid "Camera, lens and exposure of the images in this micro post."
+msgstr "Kamera, Objektiv und Belichtung der Bilder in diesem Micro-Post."
+
+#: assets/js/editor.js:448
+msgid "Default (show)"
+msgstr "Standard (anzeigen)"
+
+#: assets/js/editor.js:449
+msgid "Default (hide)"
+msgstr "Standard (ausblenden)"
+
+#: assets/js/editor.js:451
+msgid "Show"
+msgstr "Anzeigen"
+
+#: assets/js/editor.js:452
+msgid "Hide"
+msgstr "Ausblenden"
+
+#: assets/js/editor.js:462
+msgid "Indexing"
+msgstr "Indexierung"
+
+#: assets/js/editor.js:960
+#: assets/js/editor.js:1304
 #: assets/js/media.js:83
 msgid "The request failed."
 msgstr "Die Anfrage ist fehlgeschlagen."
 
-#: assets/js/editor.js:1023
+#: assets/js/editor.js:1054
 msgid "This micro post is not federated until the location data is removed from all images and videos. Remove it and save again."
 msgstr "Dieser Micro-Post wird erst föderiert, wenn die Ortsdaten aus allen Bildern und Videos entfernt sind. Entferne sie und speichere erneut."
 
 #. translators: %s: comma-separated file names
-#: assets/js/editor.js:1046
+#: assets/js/editor.js:1077
 #, js-format
 msgid "HEJ Microblog cannot check videos in this format for location data: %s"
 msgstr "HEJ Microblog kann Videos in diesem Format nicht auf Ortsdaten prüfen: %s"
 
 #. translators: %s: comma-separated file names
-#: assets/js/editor.js:1145
+#: assets/js/editor.js:1176
 #, js-format
 msgid "Alternative text missing or looks like a file name: %s"
 msgstr "Alternativtext fehlt oder sieht wie ein Dateiname aus: %s"
 
-#: assets/js/editor.js:1156
+#: assets/js/editor.js:1187
 msgid "Describe what the image shows (image block → Alternative text). Screen readers read it, and the Fediverse shows it as image description."
 msgstr "Beschreibe, was das Bild zeigt (Bild-Block → Alternativtext). Screenreader lesen ihn vor, und das Fediverse zeigt ihn als Bildbeschreibung."
 
-#: assets/js/editor.js:1160
+#: assets/js/editor.js:1191
 msgid "Describe what the image shows (image block → Alternative text). Screen readers read it to people who cannot see the image."
 msgstr "Beschreibe, was das Bild zeigt (Bild-Block → Alternativtext). Screenreader lesen ihn Menschen vor, die das Bild nicht sehen können."
 
-#: assets/js/editor.js:1185
+#: assets/js/editor.js:1216
 msgid "No images are shown in the Fediverse."
 msgstr "Im Fediverse werden keine Bilder angezeigt."
 
 #. translators: %d: maximum number of images.
-#: assets/js/editor.js:1188
+#: assets/js/editor.js:1219
 #, js-format
 msgid "Only the first %d image is shown in the Fediverse."
 msgid_plural "Only the first %d images are shown in the Fediverse."
 msgstr[0] "Im Fediverse wird nur das erste Bild angezeigt."
 msgstr[1] "Im Fediverse werden nur die ersten %d Bilder angezeigt."
 
-#: assets/js/editor.js:1264
+#: assets/js/editor.js:1295
 msgid "The location is private until you show it publicly."
 msgstr "Der Ort ist privat, bis du ihn öffentlich anzeigst."
 
 #. translators: 1: file name, 2: place name, e.g. "Jena, Thüringen, Deutschland".
-#: assets/js/editor.js:1285
+#: assets/js/editor.js:1316
 #, js-format
 msgid "%1$s (%2$s)"
 msgstr "%1$s (%2$s)"
 
-#: assets/js/editor.js:1296
+#: assets/js/editor.js:1327
 msgid "Coordinates set"
 msgstr "Koordinaten gesetzt"
 
-#: assets/js/editor.js:1298
+#: assets/js/editor.js:1329
 msgid "No location"
 msgstr "Kein Ort"
 
-#: assets/js/editor.js:1316
+#: assets/js/editor.js:1347
 msgid "Show location publicly"
 msgstr "Ort öffentlich anzeigen"
 
-#: assets/js/editor.js:1327
+#: assets/js/editor.js:1358
 msgid "Photo or video"
 msgstr "Foto oder Video"
 
-#: assets/js/editor.js:1359
+#: assets/js/editor.js:1390
 msgid "Use location from photo or video"
 msgstr "Ort aus Foto oder Video übernehmen"
 
-#: assets/js/editor.js:1390
+#: assets/js/editor.js:1421
 msgid "Remove location"
 msgstr "Ort entfernen"
 
-#: assets/js/editor.js:1425
-#: assets/js/editor.js:1545
+#: assets/js/editor.js:1456
+#: assets/js/editor.js:1576
 msgid "Location data in images and videos"
 msgstr "Ortsdaten in Bildern und Videos"
 
 #. translators: %s: comma-separated file names
-#: assets/js/editor.js:1433
+#: assets/js/editor.js:1464
 #, javascript-format,js-format
 msgid "Location data could not be removed from: %s"
 msgstr "Ortsdaten konnten nicht entfernt werden aus: %s"
 
-#: assets/js/editor.js:1482
-#: assets/js/editor.js:1592
+#: assets/js/editor.js:1513
+#: assets/js/editor.js:1623
 msgid "Alternative text"
 msgstr "Alternativtext"
 
-#: assets/js/editor.js:1511
+#: assets/js/editor.js:1542
 msgid "Location data could not be removed from some images or videos. ActivityPub can federate the post right after publishing: other servers would receive the location."
 msgstr "Aus einigen Bildern oder Videos konnten die Ortsdaten nicht entfernt werden. ActivityPub kann den Beitrag direkt nach dem Veröffentlichen föderieren: Andere Server würden den Ort erhalten."
 
-#: assets/js/editor.js:1515
+#: assets/js/editor.js:1546
 msgid "Location data could not be removed from some images or videos. Anyone who downloads the published files can read the location."
 msgstr "Aus einigen Bildern oder Videos konnten die Ortsdaten nicht entfernt werden. Wer die veröffentlichten Dateien herunterlädt, kann den Ort auslesen."
 
-#: assets/js/editor.js:1524
+#: assets/js/editor.js:1555
 msgid "Some images or videos were not checked yet. Their location data is removed when the post is published."
 msgstr "Einige Bilder oder Videos wurden noch nicht geprüft. Ihre Ortsdaten werden beim Veröffentlichen entfernt."
 
-#: assets/js/editor.js:1533
+#: assets/js/editor.js:1564
 msgid "The images and videos contain no location data."
 msgstr "Die Bilder und Videos enthalten keine Ortsdaten."
 

@@ -46,7 +46,7 @@ Micro posts live next to your regular posts, with their own archive, feeds and s
 = Feeds, search engines, Fediverse =
 
 * Full content in feeds; optionally micro posts in the main feed.
-* Indexing per post format (default noindex) and per micro post, core sitemaps.
+* Indexing per post format (default noindex) and per micro post, core sitemaps. With other SEO plugins see the FAQ.
 * Optional integrations, each detected at runtime: see "Optional plugins" below.
 
 = Optional plugins =
@@ -102,6 +102,12 @@ Before the password is entered, the plugin shows neither camera data nor the loc
 
 No. Each of them is optional and detected at runtime; without it, that part is simply not active.
 
+= Does it work with other SEO plugins? =
+
+* **SEOPress:** yes, it gets the indexing, titles, descriptions and social images of micro posts.
+* **Yoast SEO, Rank Math, All in One SEO, The SEO Framework:** set the indexing, titles and sitemap of micro posts in that plugin. The indexing settings of HEJ Microblog do not change the robots tag while it is active; they stay saved.
+* **Slim SEO:** the indexing set in HEJ Microblog applies. The sitemap comes from Slim SEO and may also list micro posts set to noindex.
+
 = Does it work with my theme? =
 
 Block themes get templates and blocks. Bricks gets its own integration. Classic themes show micro posts with their own templates; the camera data line, the gallery slider, microformats on images and the archive titles work in every theme.
@@ -138,6 +144,8 @@ The complete changelog is on [GitHub](https://github.com/christopherkurth/hej-mi
 * Privacy: the media library shows the location data status only for media you may edit; the list of micro posts shows words of the text only to users who may read the post.
 * Location data is also removed from videos and motion photos.
 * The notice about missing requirements appears only on the screens of micro posts and the settings page.
+* Next to Yoast SEO, Rank Math, All in One SEO, The SEO Framework or Slim SEO, the settings page and the editor say which settings apply and what to set in that plugin.
+* The setting for the social image is hidden while "Social Networks" is off in SEOPress. The stored value stays.
 * Requires WordPress 6.8. Translations are loaded by WordPress itself.
 
 = 1.0.0-beta.2 =

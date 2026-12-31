@@ -1814,6 +1814,24 @@ hmr_same( array( $list_draft->ID ), $list_found( array( 'post_format' => 'standa
 hmr_same( array( $list_draft->ID ), $list_found( array( 'post_format' => 'standard', 's' => 'draft' ) ), 'Filter combined with the search' );
 hmr_same( array( $list_status->ID ), $list_found( array( 'post_format' => 'status', 'posts_per_page' => 1, 'paged' => 1 ) ), 'Filter on a page of the list' );
 
+// Arrays as URL parameters: like not set, without a PHP warning.
+$list_warnings = array();
+set_error_handler( static function ( int $errno, string $message ) use ( &$list_warnings ): bool {
+	$list_warnings[] = $message;
+	return true;
+} );
+$list_get = $_GET;
+foreach ( array( 'current_format' => 'post_format', 'current_status' => 'post_status' ) as $method => $parameter ) {
+	$current = new ReflectionMethod( \HejChris\HejMicroblog\Admin\PostList::class, $method );
+	$_GET    = array( $parameter => array( 'image', 'draft' ) );
+	hmr_same( '', $current->invoke( null ), 'Array as ' . $parameter . ': like not set' );
+	$_GET = array( $parameter => 'post_format' === $parameter ? 'image' : 'draft' );
+	hmr_same( $_GET[ $parameter ], $current->invoke( null ), 'String as ' . $parameter . ': used' );
+}
+$_GET = $list_get;
+restore_error_handler();
+hmr_same( array(), $list_warnings, 'Array as URL parameter: no PHP warning' );
+
 global $wpdb;
 // Empty format cache for the rows: WP_Query primes post_format itself (the
 // plugin registers it for hejmicroblog), so the cache is cleared after the query.

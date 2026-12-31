@@ -237,6 +237,7 @@ final class Editor {
 	 * notices.
 	 *
 	 * @since 0.6.0
+	 * @since 1.0.0-rc.1 Added otherSeo.
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -253,6 +254,7 @@ final class Editor {
 			'metaRobots'    => PostMeta::ROBOTS,
 			'robots'        => self::robots_defaults(),
 			'seopress'      => Integration::SEOPRESS === Integration::mode(),
+			'otherSeo'      => self::other_seo_config(),
 			'location'      => self::location_config(),
 			'altPatterns'   => AltText::patterns(),
 		);
@@ -262,6 +264,28 @@ final class Editor {
 		}
 
 		return $config;
+	}
+
+	/**
+	 * Returns the other SEO plugins that decide about the robots tag.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @return array{count: int, names: string}|null Number and list of the names (0 and '' if
+	 *                                               only a filter sets the mode); null if the
+	 *                                               indexing of this plugin applies.
+	 */
+	private static function other_seo_config(): ?array {
+		if ( Integration::OTHER !== Integration::mode() ) {
+			return null;
+		}
+
+		$plugins = Integration::other_plugins();
+
+		return array(
+			'count' => count( $plugins ),
+			'names' => wp_sprintf( '%l', $plugins ),
+		);
 	}
 
 	/**

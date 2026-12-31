@@ -356,6 +356,45 @@
 				);
 	}
 
+	/**
+	 * Returns the help text of the indexing select.
+	 *
+	 * @return {string} Which plugin decides about the robots tag.
+	 */
+	function robotsHelp() {
+		const other = config.otherSeo;
+
+		if ( other && ! other.count ) {
+			return __(
+				'No effect on the robots tag, another SEO plugin sets it. Set the indexing there.',
+				'hej-microblog'
+			);
+		}
+
+		if ( other ) {
+			return sprintf(
+				/* translators: %s: name of the SEO plugin, or a list of names. */
+				_n(
+					'No effect on the robots tag while %s is active. Set the indexing there.',
+					'No effect on the robots tag while %s are active. Set the indexing there.',
+					other.count,
+					'hej-microblog'
+				),
+				other.names
+			);
+		}
+
+		return config.seopress
+			? __(
+					'Passed to SEOPress. Its option “noindex” of this post also applies.',
+					'hej-microblog'
+				)
+			: __(
+					'Whether search engines may index this micro post.',
+					'hej-microblog'
+				);
+	}
+
 	function MicroblogPanel() {
 		const data = useSelect( function ( selectStore ) {
 			const editor = selectStore( 'core/editor' );
@@ -421,15 +460,7 @@
 			robotsKey
 				? el( SelectControl, {
 						label: __( 'Indexing', 'hej-microblog' ),
-						help: config.seopress
-							? __(
-									'Passed to SEOPress. Its option “noindex” of this post also applies.',
-									'hej-microblog'
-								)
-							: __(
-									'Whether search engines may index this micro post.',
-									'hej-microblog'
-								),
+						help: robotsHelp(),
 						value: robotsValue,
 						options: [
 							{

@@ -414,6 +414,7 @@ final class SeoPress {
 	 * without SEOPress.
 	 *
 	 * @since 0.5.0
+	 * @since 1.0.0-rc.1 The robots notices only if SEOPress outputs the robots tag.
 	 *
 	 * @return string[] Plain text notices.
 	 */
@@ -421,6 +422,9 @@ final class SeoPress {
 		if ( ! Integration::seopress_active() ) {
 			return array();
 		}
+
+		// Without "Titles & Metas", SEOPress outputs no robots tag and nothing is replaced there.
+		$robots_tag = Integration::SEOPRESS === Integration::mode();
 
 		$titles   = self::titles_option();
 		$robots   = Options::robots();
@@ -432,17 +436,17 @@ final class SeoPress {
 		$sitemap  = get_option( self::SITEMAP_OPTION );
 		$included = is_array( $sitemap ) ? (string) ( $sitemap['seopress_xml_sitemap_post_types_list'][ PostType::NAME ]['include'] ?? '' ) : '';
 
-		if ( ! empty( $titles['seopress_titles_noindex'] ) ) {
+		if ( $robots_tag && ! empty( $titles['seopress_titles_noindex'] ) ) {
 			$notices[] = __( 'SEOPress sets the whole site to noindex (Titles & Metas → Advanced). This wins over the settings below.', 'hej-microblog' );
 		}
 
-		if ( ! empty( $single ) && array() !== $any ) {
+		if ( $robots_tag && ! empty( $single ) && array() !== $any ) {
 			$notices[] = __( 'SEOPress sets micro posts to noindex (Titles & Metas → Post Types). HEJ Microblog replaces this setting with the defaults below.', 'hej-microblog' );
-		} elseif ( empty( $single ) && array() === $any ) {
+		} elseif ( $robots_tag && empty( $single ) && array() === $any ) {
 			$notices[] = __( 'SEOPress allows micro posts to be indexed (Titles & Metas → Post Types), but every format below is set to noindex. HEJ Microblog replaces the SEOPress setting.', 'hej-microblog' );
 		}
 
-		if ( ! empty( $archive ) && Options::INDEX === Options::robots_archive() ) {
+		if ( $robots_tag && ! empty( $archive ) && Options::INDEX === Options::robots_archive() ) {
 			$notices[] = __( 'SEOPress sets the archive of micro posts to noindex (Titles & Metas → Archives). HEJ Microblog replaces this setting with the setting below.', 'hej-microblog' );
 		}
 

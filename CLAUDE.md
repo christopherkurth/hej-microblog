@@ -76,6 +76,11 @@ Git Updater integration.
   `SEOPRESS_VERSION`), ActivityPub (`Fediverse\*`, constant `ACTIVITYPUB_PLUGIN_VERSION`; federation
   is chosen only in the ActivityPub settings), Image Socialiser (`Seo\ImageSocialiser`), Bricks.
   PHPStan knows them through the stubs in `tests/phpstan/`.
+- Other SEO plugins (`Seo\Integration`): with Yoast SEO, Rank Math, All in One SEO or The SEO Framework
+  (`OTHER_PLUGINS`, mode `other`) nothing is changed, only named in the settings and the editor. Slim SEO
+  (`SLIM_SEO_VER`) stays in mode `core`, because it uses `wp_robots` (10, this plugin 20); never add it to
+  `OTHER_PLUGINS`, micro posts set to noindex would become indexable. Only its sitemap is its own.
+  The social image field needs SEOPress with "Social Networks" (`seopress_feature( 'social' )`).
 - REST `hej-microblog/v1` (`Rest\GpsController`, `Rest\LocationController`; for the plugin's own editor,
   not a public API). WP-CLI `wp hej-microblog gps …`, `wp hej-microblog image-socialiser sync-titles`.
 - `uninstall.php` removes all `hejmicroblog_*` options on every site; content only where the site
@@ -125,7 +130,8 @@ The exact WP-CLI command (PHP binary, `--url`) and which sites hold real data ar
 - `composer test` — tests without WordPress (`tests/standalone/`: location data removal of images
   and videos (`gps-test.php`, `video-test.php`), indexing rules; job `tests` in `lint.yml`). `composer test:playground` (`tests/wordpress/run.sh`,
   `HEJ_TESTS_ONLY=core`) — render tests with WP-CLI in throwaway Playground sites (`core`: plugin
-  alone; `integrations`: SEOPress, ActivityPub, de_DE; `hej-location`: HEJ Location 1.0.4 from
+  alone; `integrations`: SEOPress, ActivityPub, de_DE; `seo-plugins`: one process per scenario, other SEO
+  plugins simulated by their constants, SEOPress real; `hej-location`: HEJ Location 1.0.4 from
   `.cache/`; `migrate`, `migrate-network`: `bin/migrate-prefix.php`), all at the same time; `render-test.php` refuses to run elsewhere,
   never point it at a real site. Plain PHP scripts with their own check functions, no framework.
   Test data is invented (coordinates drawn at runtime); keep it that way. Test files are built in PHP
