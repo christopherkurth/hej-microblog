@@ -13,9 +13,9 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Bricks;
+namespace HejChris\HejMicroblog\Bricks;
 
-use HejChris\Microblog\Display;
+use HejChris\HejMicroblog\Display;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -47,7 +47,7 @@ final class Integration {
 	 */
 	public static function load(): void {
 		if ( defined( 'BRICKS_VERSION' ) ) {
-			require_once HEJ_MICROBLOG_DIR . '/includes/bricks.php';
+			require_once HEJMICROBLOG_DIR . '/includes/bricks.php';
 		}
 	}
 

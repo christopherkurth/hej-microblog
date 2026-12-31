@@ -8,8 +8,44 @@ Versions 0.x were internal development versions. 1.0.0-beta.1 is the first publi
 
 ## [Unreleased]
 
+Every name of the plugin now has the prefix `hejmicroblog_`, also the stored data. **Existing sites need a migration**, see "Update from 1.0.0-beta.2 or older" in readme.md.
+
+### Breaking
+
+- **New prefix everywhere, without aliases.** The stored data is moved once with `bin/migrate-prefix.php`; code of your own needs the new names by hand.
+
+  | Up to 1.0.0-beta.2 | Since 1.0.0-rc.1 | What |
+  | --- | --- | --- |
+  | `hej_microblog_…` | `hejmicroblog_…` | hooks and public functions, e.g. `hejmicroblog_get_location()` |
+  | `HEJ_MICROBLOG_…` | `HEJMICROBLOG_…` | constants |
+  | `HejChris\Microblog` | `HejChris\HejMicroblog` | PHP namespace |
+  | `hej_micro` | `hejmicroblog` | post type, and core hooks derived from it (`save_post_hejmicroblog`) |
+  | `_hej_micro_…` | `_hejmicroblog_…` | post and attachment meta |
+  | `hej_micro_…` | `hejmicroblog_…` | options, transients, settings groups, list table columns, error codes |
+  | `hej-micro/…` | `hej-microblog/…` | blocks |
+  | `hej-micro/v1` | `hej-microblog/v1` | REST routes |
+  | `wp hej-micro` | `wp hej-microblog` | WP-CLI |
+  | `{micro_…}` | `{hejmicroblog_…}` | Bricks dynamic tags |
+  | `hej_micro_post_format` | `hejmicroblog_post_format` | Bricks condition |
+  | `.hej-micro-…`, `--hej-micro-…` | `.hej-microblog-…`, `--hej-microblog-…` | CSS classes, IDs, custom properties |
+  | `hej-micro-…` | `hejmicroblog-…` | script and style handles |
+  | `hejMicro…` | `hejmicroblog…` | JavaScript globals |
+  | `single-hej_micro.html`, `archive-hej_micro.html` | `single-hejmicroblog.html`, `archive-hejmicroblog.html` | block templates |
+
+  Unchanged: slug and text domain, the URLs (`/micro/…`) and timestamp slugs, `geo_*`, `data-micro-format`.
+- **HEJ Location** needs 1.0.4 or later: its filter is now `hejlocation_attachment_gps`.
+
+### Security
+
+- With HEJ Location 1.0.4, saving a micro post in the editor could make a private location public again and store its coordinates more precisely than chosen in HEJ Location, because both plugins registered `geo_*`. HEJ Location is now the only one that manages the location of micro posts once they are enabled there.
+- A post that still has a location of HEJ Location while micro posts are not enabled there no longer takes over the exact coordinates of a photo (REST error `hejmicroblog_location_set_by_hej_location`, 409).
+- The location of a micro post with a password is no longer shown before the password is entered, and never sent to the Fediverse.
+- With several `geo_public` rows, one that is not `1` keeps the location private.
+
 ### Added
 
+- `bin/migrate-prefix.php` (not in the release ZIP): moves the data of existing sites to the new names, with a dry run by default, a comparison of the figures and a final search; stops at the first database error and goes on from there when it is run again
+- Test passes `hej-location`, `migrate` and `migrate-network` in `composer test:playground`; all passes run at the same time
 - Test suite, taken over from the former theme module and adapted to the plugin: `composer test` (no WordPress: removal of location data from JPEG, PNG, WebP, HEIC and AVIF; indexing rules; also the new `tests` job in `lint.yml`) and `composer test:playground` (render tests with WP-CLI in throwaway WordPress Playground sites, with and without SEOPress and ActivityPub). All test data is invented; the tests are not part of the release
 - Location data is removed from videos (MP4, MOV, M4V, 3GP/3G2): `©xyz` and `loci` in `udta`, location keys in `meta` (`keys`/`ilst`, ISO and QuickTime layout), XMP in `uuid` and `udta/XMP_`, fragments and the EXIF GPS of an embedded cover image, in place with the same length and without loading the video into memory. Videos get the same status, private storage (source `quicktime`), "Remove location data again", federation hold and "Use location from photo or video" as images; HEJ Location gets their coordinates too. Video blocks, videos in "Media & Text" and "Cover" and classic `<video>`/`[video]` count (`PostImages::media_ids()`)
 - Motion photos: the video in a JPEG (also after MPF images and vendor trailers) or in HEIC/HEIF (`mpvd`, appended MP4, image sequences) is cleaned too; the still image stays unchanged

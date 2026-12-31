@@ -6,14 +6,14 @@
  * @package hej-microblog
  */
 
-.hej-micro-gps {
+.hej-microblog-gps {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
 	gap: 4px;
 }
 
-.hej-micro-gps__status::before {
+.hej-microblog-gps__status::before {
 	content: "";
 	display: inline-block;
 	width: 8px;
@@ -24,29 +24,29 @@
 	vertical-align: middle;
 }
 
-.hej-micro-gps--removed .hej-micro-gps__status::before,
-.hej-micro-gps--none .hej-micro-gps__status::before {
+.hej-microblog-gps--removed .hej-microblog-gps__status::before,
+.hej-microblog-gps--none .hej-microblog-gps__status::before {
 	background: #00a32a;
 }
 
-.hej-micro-gps--pending .hej-micro-gps__status::before {
+.hej-microblog-gps--pending .hej-microblog-gps__status::before {
 	background: #dba617;
 }
 
-.hej-micro-gps--failed .hej-micro-gps__status {
+.hej-microblog-gps--failed .hej-microblog-gps__status {
 	color: #d63638;
 	font-weight: 600;
 }
 
-.hej-micro-gps--failed .hej-micro-gps__status::before {
+.hej-microblog-gps--failed .hej-microblog-gps__status::before {
 	background: #d63638;
 }
 
-.hej-micro-gps__reason {
+.hej-microblog-gps__reason {
 	color: #50575e;
 	font-size: 12px;
 }
 
-.compat-field-hej_micro_gps .hej-micro-gps {
+.compat-field-hejmicroblog_gps .hej-microblog-gps {
 	padding-top: 6px;
 }

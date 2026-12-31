@@ -2,14 +2,14 @@
  * HEJ Microblog – block editor of micro posts.
  *
  * Plain JavaScript with the WordPress globals, no build step. Loaded only in
- * the editor of hej_micro (see src/Editor/Editor.php), configured through
- * window.hejMicroEditorConfig (templates, allowed blocks, meta key).
+ * the editor of hejmicroblog (see src/Editor/Editor.php), configured through
+ * window.hejmicroblogEditorConfig (templates, allowed blocks, meta key).
  *
  * - hides block patterns (REST responses are emptied for this screen),
  * - removes panels that micro posts do not need,
  * - applies the template of a post format when the format changes,
  * - adds the sidebar panel "Microblog" (camera data, indexing) with the
- *   extension slot window.hejMicro.editor.SidebarFill,
+ *   extension slot window.hejmicroblog.editor.SidebarFill,
  * - adds the format bar above the editor canvas,
  * - shows the location data status of the images and videos (sidebar and
  *   check before publishing) with "Remove location data again", and a quiet
@@ -20,7 +20,7 @@
  *   and for missing alternative texts.
  *
  * @param {Object} wp     WordPress script globals (window.wp).
- * @param {Object} config Editor configuration (window.hejMicroEditorConfig).
+ * @param {Object} config Editor configuration (window.hejmicroblogEditorConfig).
  */
 
 ( function ( wp, config ) {
@@ -41,7 +41,7 @@
 		( wp.editor && wp.editor.PluginDocumentSettingPanel ) ||
 		( wp.editPost && wp.editPost.PluginDocumentSettingPanel );
 
-	const NOTICE_ID = 'hej-micro-format-template';
+	const NOTICE_ID = 'hej-microblog-format-template';
 	const REMOVED_PANELS = [
 		'post-excerpt',
 		'page-attributes',
@@ -320,8 +320,9 @@
 	/*
 	 * 4) Sidebar panel "Microblog" with the extension slot.
 	 */
-	const { Fill: SidebarFill, Slot: SidebarSlot } =
-		createSlotFill( 'HejMicroSidebar' );
+	const { Fill: SidebarFill, Slot: SidebarSlot } = createSlotFill(
+		'HejMicroblogSidebar'
+	);
 
 	/**
 	 * Returns the label of the option "Default" of the indexing select.
@@ -390,9 +391,9 @@
 		return el(
 			PluginDocumentSettingPanel,
 			{
-				name: 'hej-micro-sidebar',
+				name: 'hej-microblog-sidebar',
 				title: __( 'Microblog', 'hej-microblog' ),
-				className: 'hej-micro-sidebar',
+				className: 'hej-microblog-sidebar',
 			},
 			el( SelectControl, {
 				label: __( 'Show camera data', 'hej-microblog' ),
@@ -458,7 +459,7 @@
 			missing.length
 				? el(
 						'p',
-						{ className: 'hej-micro-sidebar__template' },
+						{ className: 'hej-microblog-sidebar__template' },
 						el(
 							Button,
 							{
@@ -482,7 +483,7 @@
 		);
 	}
 
-	registerPlugin( 'hej-micro-sidebar', {
+	registerPlugin( 'hej-microblog-sidebar', {
 		render: MicroblogPanel,
 	} );
 
@@ -529,7 +530,7 @@
 				}
 				if ( ! container ) {
 					container = document.createElement( 'div' );
-					container.className = 'hej-micro-format-bar-host';
+					container.className = 'hej-microblog-format-bar-host';
 				}
 				if ( anchor.previousElementSibling !== container ) {
 					anchor.parentNode.insertBefore( container, anchor );
@@ -583,7 +584,7 @@
 			el(
 				'div',
 				{
-					className: 'hej-micro-format-bar',
+					className: 'hej-microblog-format-bar',
 					role: 'group',
 					'aria-label': __( 'Post format', 'hej-microblog' ),
 				},
@@ -595,7 +596,7 @@
 							key: item.slug,
 							type: 'button',
 							className:
-								'hej-micro-format-bar__chip' +
+								'hej-microblog-format-bar__chip' +
 								( active ? ' is-active' : '' ),
 							'aria-pressed': active ? 'true' : 'false',
 							onClick() {
@@ -608,7 +609,7 @@
 						},
 						item.icon
 							? el( 'span', {
-									className: 'hej-micro-format-bar__icon',
+									className: 'hej-microblog-format-bar__icon',
 									'aria-hidden': 'true',
 									dangerouslySetInnerHTML: {
 										__html: item.icon,
@@ -617,7 +618,7 @@
 							: null,
 						el(
 							'span',
-							{ className: 'hej-micro-format-bar__label' },
+							{ className: 'hej-microblog-format-bar__label' },
 							item.label
 						)
 					);
@@ -628,7 +629,7 @@
 	}
 
 	if ( 'function' === typeof createPortal && window.MutationObserver ) {
-		registerPlugin( 'hej-micro-format-bar', {
+		registerPlugin( 'hej-microblog-format-bar', {
 			render: FormatBar,
 		} );
 	}
@@ -910,7 +911,7 @@
 
 		return el(
 			'span',
-			{ className: 'hej-micro-gps__action' },
+			{ className: 'hej-microblog-gps__action' },
 			el(
 				Button,
 				{
@@ -939,7 +940,11 @@
 				__( 'Remove location data again', 'hej-microblog' )
 			),
 			error
-				? el( 'span', { className: 'hej-micro-gps__reason' }, error )
+				? el(
+						'span',
+						{ className: 'hej-microblog-gps__reason' },
+						error
+					)
 				: null
 		);
 	}
@@ -947,30 +952,30 @@
 	function ImageList( { items, strip } ) {
 		return el(
 			'ul',
-			{ className: 'hej-micro-gps-list' },
+			{ className: 'hej-microblog-gps-list' },
 			items.map( function ( item ) {
 				return el(
 					'li',
 					{
 						key: item.id,
 						className:
-							'hej-micro-gps hej-micro-gps--' +
+							'hej-microblog-gps hej-microblog-gps--' +
 							( item.status || 'unchecked' ),
 					},
 					el(
 						'span',
-						{ className: 'hej-micro-gps__file' },
+						{ className: 'hej-microblog-gps__file' },
 						item.filename
 					),
 					el(
 						'span',
-						{ className: 'hej-micro-gps__status' },
+						{ className: 'hej-microblog-gps__status' },
 						item.status_label
 					),
 					'failed' === item.status && item.reason_message
 						? el(
 								'span',
-								{ className: 'hej-micro-gps__reason' },
+								{ className: 'hej-microblog-gps__reason' },
 								item.reason_message
 							)
 						: null,
@@ -1035,7 +1040,7 @@
 
 		return el(
 			'p',
-			{ className: 'hej-micro-gps-panel__note' },
+			{ className: 'hej-microblog-gps-panel__note' },
 			sprintf(
 				/* translators: %s: comma-separated file names */
 				__(
@@ -1146,7 +1151,7 @@
 			),
 			el(
 				'p',
-				{ className: 'hej-micro-alt__help' },
+				{ className: 'hej-microblog-alt__help' },
 				federates()
 					? __(
 							'Describe what the image shows (image block → Alternative text). Screen readers read it, and the Fediverse shows it as image description.',
@@ -1215,9 +1220,12 @@
 		const isPublic = 1 === Number( meta[ GEO.public ] );
 		const hasLocation =
 			'' !== address || ( '' !== latitude && '' !== longitude );
-		const candidates = items.filter( function ( item ) {
+		const photos = items.filter( function ( item ) {
 			return item.has_coordinates;
 		} );
+		// The REST route refuses as well: HEJ Location set this location.
+		const refusal = photos.length ? locationConfig.photoRefusal || '' : '';
+		const candidates = refusal ? [] : photos;
 		const selected =
 			candidates.find( function ( item ) {
 				return item.id === choice;
@@ -1292,13 +1300,17 @@
 
 		return el(
 			'div',
-			{ className: 'hej-micro-gps-panel hej-micro-location' },
+			{ className: 'hej-microblog-gps-panel hej-microblog-location' },
 			el(
 				'h3',
-				{ className: 'hej-micro-gps-panel__title' },
+				{ className: 'hej-microblog-gps-panel__title' },
 				__( 'Location', 'hej-microblog' )
 			),
-			el( 'p', { className: 'hej-micro-location__current' }, current ),
+			el(
+				'p',
+				{ className: 'hej-microblog-location__current' },
+				current
+			),
 			hasLocation
 				? el( ToggleControl, {
 						label: __( 'Show location publicly', 'hej-microblog' ),
@@ -1330,7 +1342,7 @@
 			1 === candidates.length
 				? el(
 						'p',
-						{ className: 'hej-micro-location__source' },
+						{ className: 'hej-microblog-location__source' },
 						candidateLabel( candidates[ 0 ] )
 					)
 				: null,
@@ -1348,6 +1360,13 @@
 							'Use location from photo or video',
 							'hej-microblog'
 						)
+					)
+				: null,
+			refusal
+				? el(
+						'p',
+						{ className: 'hej-microblog-location__message' },
+						refusal
 					)
 				: null,
 			hasLocation
@@ -1374,7 +1393,7 @@
 			message
 				? el(
 						'p',
-						{ className: 'hej-micro-location__message' },
+						{ className: 'hej-microblog-location__message' },
 						message
 					)
 				: null,
@@ -1399,10 +1418,10 @@
 
 		return el(
 			'div',
-			{ className: 'hej-micro-gps-panel' },
+			{ className: 'hej-microblog-gps-panel' },
 			el(
 				'h3',
-				{ className: 'hej-micro-gps-panel__title' },
+				{ className: 'hej-microblog-gps-panel__title' },
 				__( 'Location data in images and videos', 'hej-microblog' )
 			),
 			failed.length
@@ -1440,11 +1459,11 @@
 						'div',
 						{
 							className:
-								'hej-micro-gps-panel hej-micro-fediverse',
+								'hej-microblog-gps-panel hej-microblog-fediverse',
 						},
 						el(
 							'h3',
-							{ className: 'hej-micro-gps-panel__title' },
+							{ className: 'hej-microblog-gps-panel__title' },
 							__( 'Fediverse', 'hej-microblog' )
 						),
 						attachments
@@ -1453,10 +1472,13 @@
 			alt.length
 				? el(
 						'div',
-						{ className: 'hej-micro-gps-panel hej-micro-alt' },
+						{
+							className:
+								'hej-microblog-gps-panel hej-microblog-alt',
+						},
 						el(
 							'h3',
-							{ className: 'hej-micro-gps-panel__title' },
+							{ className: 'hej-microblog-gps-panel__title' },
 							__( 'Alternative text', 'hej-microblog' )
 						),
 						el( AltNotice, { names: alt } )
@@ -1525,7 +1547,7 @@
 					'hej-microblog'
 				),
 				initialOpen: failed.length > 0,
-				className: 'hej-micro-gps-prepublish',
+				className: 'hej-microblog-gps-prepublish',
 			},
 			message,
 			failed.length || unchecked.length
@@ -1558,7 +1580,7 @@
 						{
 							title: __( 'Fediverse', 'hej-microblog' ),
 							initialOpen: true,
-							className: 'hej-micro-fediverse-prepublish',
+							className: 'hej-microblog-fediverse-prepublish',
 						},
 						attachments
 					)
@@ -1569,7 +1591,7 @@
 						{
 							title: __( 'Alternative text', 'hej-microblog' ),
 							initialOpen: true,
-							className: 'hej-micro-alt-prepublish',
+							className: 'hej-microblog-alt-prepublish',
 						},
 						el( AltNotice, { names: alt } )
 					)
@@ -1577,7 +1599,7 @@
 		);
 	}
 
-	registerPlugin( 'hej-micro-gps', {
+	registerPlugin( 'hej-microblog-gps', {
 		render() {
 			return el( SidebarFill, null, function () {
 				return el( ImagesSidebar );
@@ -1586,7 +1608,7 @@
 	} );
 
 	if ( PluginPrePublishPanel ) {
-		registerPlugin( 'hej-micro-gps-prepublish', {
+		registerPlugin( 'hej-microblog-gps-prepublish', {
 			render: ImagesPrePublish,
 		} );
 	}
@@ -1594,18 +1616,18 @@
 	/*
 	 * 7) Extension API for later stages and integrations:
 	 *
-	 *     const { SidebarFill } = window.hejMicro.editor;
+	 *     const { SidebarFill } = window.hejmicroblog.editor;
 	 *     wp.plugins.registerPlugin( 'my-micro-addon', {
 	 *         render: () => wp.element.createElement( SidebarFill, null, ( { postId, format } ) => … ),
 	 *     } );
 	 *
-	 * Scripts that use it depend on the handle hej-micro-editor.
+	 * Scripts that use it depend on the handle hejmicroblog-editor.
 	 */
-	window.hejMicro = window.hejMicro || {};
-	window.hejMicro.editor = Object.freeze( {
+	window.hejmicroblog = window.hejmicroblog || {};
+	window.hejmicroblog.editor = Object.freeze( {
 		SidebarFill,
 		templates,
 		formats,
 		insertTemplate,
 	} );
-} )( window.wp, window.hejMicroEditorConfig );
+} )( window.wp, window.hejmicroblogEditorConfig );

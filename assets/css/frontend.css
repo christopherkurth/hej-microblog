@@ -4,16 +4,16 @@
  *
  * Theme neutral: colors follow currentColor (dark mode included), sizes are
  * relative. Every value can be changed with the custom properties below
- * (set them on .hej-micro-slider or a parent; the aspect ratio is set inline
- * on .hej-micro-slider, override it on the track or the slides). Decorative
- * rules use :where() and have no specificity; the slider layout uses one or
- * two classes so it holds against theme and block styles.
+ * (set them on .hej-microblog-slider or a parent; the aspect ratio is set
+ * inline on .hej-microblog-slider, override it on the track or the slides).
+ * Decorative rules use :where() and have no specificity; the slider layout
+ * uses one or two classes so it holds against theme and block styles.
  *
  * @package hej-microblog
  */
 
 /* Visually hidden, still read by screen readers. */
-.hej-micro-visually-hidden {
+.hej-microblog-visually-hidden {
 	position: absolute;
 	inline-size: 1px;
 	block-size: 1px;
@@ -26,65 +26,65 @@
 }
 
 /* Format: icon and label */
-:where(.hej-micro-format),
-:where(.hej-micro-format__link),
-:where(.hej-micro-format-nav__link),
-:where(.hej-micro-comments-link__link) {
+:where(.hej-microblog-format),
+:where(.hej-microblog-format__link),
+:where(.hej-microblog-format-nav__link),
+:where(.hej-microblog-comments-link__link) {
 	display: inline-flex;
 	align-items: center;
-	gap: var(--hej-micro-format-gap, 0.35em);
+	gap: var(--hej-microblog-format-gap, 0.35em);
 }
 
-:where(.hej-micro-format__icon),
-:where(.hej-micro-format-nav__icon),
-:where(.hej-micro-comments-link__icon) {
+:where(.hej-microblog-format__icon),
+:where(.hej-microblog-format-nav__icon),
+:where(.hej-microblog-comments-link__icon) {
 	display: inline-flex;
 	flex: none;
-	inline-size: var(--hej-micro-icon-size, 1.15em);
-	block-size: var(--hej-micro-icon-size, 1.15em);
+	inline-size: var(--hej-microblog-icon-size, 1.15em);
+	block-size: var(--hej-microblog-icon-size, 1.15em);
 }
 
-:where(.hej-micro-format__icon svg),
-:where(.hej-micro-format-nav__icon svg),
-:where(.hej-micro-comments-link__icon svg) {
+:where(.hej-microblog-format__icon svg),
+:where(.hej-microblog-format-nav__icon svg),
+:where(.hej-microblog-comments-link__icon svg) {
 	inline-size: 100%;
 	block-size: 100%;
 }
 
 /* Camera data and location */
-:where(.hej-micro-camera),
-:where(.hej-micro-location) {
-	margin-block: var(--hej-micro-meta-margin, 0.5em 0 0);
-	color: var(--hej-micro-meta-color, color-mix(in srgb, currentColor 72%, transparent));
-	font-size: var(--hej-micro-meta-font-size, 0.8125em);
+:where(.hej-microblog-camera),
+:where(.hej-microblog-location) {
+	margin-block: var(--hej-microblog-meta-margin, 0.5em 0 0);
+	color: var(--hej-microblog-meta-color, color-mix(in srgb, currentColor 72%, transparent));
+	font-size: var(--hej-microblog-meta-font-size, 0.8125em);
 	font-variant-numeric: tabular-nums;
 }
 
 /* Format navigation */
-:where(.hej-micro-format-nav__list) {
+:where(.hej-microblog-format-nav__list) {
 	display: flex;
 	flex-wrap: wrap;
-	gap: var(--hej-micro-format-nav-gap, 0.5em 1.25em);
+	gap: var(--hej-microblog-format-nav-gap, 0.5em 1.25em);
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
-:where(.hej-micro-format-nav__link[aria-current="page"]),
-:where(.hej-micro-format-nav__item.is-active .hej-micro-format-nav__link) {
-	font-weight: var(--hej-micro-format-nav-active-weight, 600);
+:where(.hej-microblog-format-nav__link[aria-current="page"]),
+:where(.hej-microblog-format-nav__item.is-active .hej-microblog-format-nav__link) {
+	font-weight: var(--hej-microblog-format-nav-active-weight, 600);
 }
 
 /* Gallery slider */
-.hej-micro-slider {
+.hej-microblog-slider {
 	display: block;
 	position: relative;
 	box-sizing: border-box;
 }
 
-.hej-micro-slider__track {
+.hej-microblog-slider__track {
 	display: flex;
-	gap: var(--hej-micro-slider-gap, 0.75rem);
+	gap: var(--hej-microblog-slider-gap, 0.75rem);
 	overflow-x: auto;
 	overscroll-behavior-x: contain;
 	scroll-snap-type: x mandatory;
@@ -92,27 +92,27 @@
 }
 
 /* With the script, the controls replace the scrollbar. */
-.hej-micro-slider.is-ready .hej-micro-slider__track {
+.hej-microblog-slider.is-ready .hej-microblog-slider__track {
 	scrollbar-width: none;
 }
 
-.hej-micro-slider.is-ready .hej-micro-slider__track::-webkit-scrollbar {
+.hej-microblog-slider.is-ready .hej-microblog-slider__track::-webkit-scrollbar {
 	display: none;
 }
 
-.hej-micro-slider__track:focus-visible {
+.hej-microblog-slider__track:focus-visible {
 	outline: 2px solid currentcolor;
 	outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
 
-	.hej-micro-slider__track {
+	.hej-microblog-slider__track {
 		scroll-behavior: smooth;
 	}
 }
 
-.hej-micro-slider .hej-micro-slider__slide {
+.hej-microblog-slider .hej-microblog-slider__slide {
 	display: flex;
 	flex: 0 0 100%;
 	flex-direction: column;
@@ -122,87 +122,87 @@
 	scroll-snap-stop: always;
 }
 
-.hej-micro-slider .hej-micro-slider__slide > a {
+.hej-microblog-slider .hej-microblog-slider__slide > a {
 	display: block;
 }
 
-.hej-micro-slider .hej-micro-slider__slide img {
+.hej-microblog-slider .hej-microblog-slider__slide img {
 	display: block;
 	box-sizing: border-box;
 	inline-size: 100%;
 	max-inline-size: 100%;
 	block-size: auto;
-	aspect-ratio: var(--hej-micro-slider-aspect-ratio, 4 / 3);
-	object-fit: var(--hej-micro-slider-object-fit, contain);
-	background: var(--hej-micro-slider-bg, transparent);
-	border-radius: var(--hej-micro-slider-radius, 0);
+	aspect-ratio: var(--hej-microblog-slider-aspect-ratio, 4 / 3);
+	object-fit: var(--hej-microblog-slider-object-fit, contain);
+	background: var(--hej-microblog-slider-bg, transparent);
+	border-radius: var(--hej-microblog-slider-radius, 0);
 }
 
-.hej-micro-slider .hej-micro-slider__slide figcaption {
-	margin-block: var(--hej-micro-slider-caption-margin, 0.5em 0 0);
-	font-size: var(--hej-micro-slider-caption-font-size, 0.875em);
-	text-align: var(--hej-micro-slider-caption-align, start);
+.hej-microblog-slider .hej-microblog-slider__slide figcaption {
+	margin-block: var(--hej-microblog-slider-caption-margin, 0.5em 0 0);
+	font-size: var(--hej-microblog-slider-caption-font-size, 0.875em);
+	text-align: var(--hej-microblog-slider-caption-align, start);
 }
 
-.hej-micro-slider > .blocks-gallery-caption {
-	margin-block: var(--hej-micro-slider-caption-margin, 0.5em 0 0);
+.hej-microblog-slider > .blocks-gallery-caption {
+	margin-block: var(--hej-microblog-slider-caption-margin, 0.5em 0 0);
 }
 
 /* Controls: below the images, hidden until the script runs */
-.hej-micro-slider__controls {
+.hej-microblog-slider__controls {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	justify-content: var(--hej-micro-slider-controls-justify, center);
-	gap: var(--hej-micro-slider-controls-gap, 0.5rem);
-	margin-block-start: var(--hej-micro-slider-controls-margin, 0.75rem);
+	justify-content: var(--hej-microblog-slider-controls-justify, center);
+	gap: var(--hej-microblog-slider-controls-gap, 0.5rem);
+	margin-block-start: var(--hej-microblog-slider-controls-margin, 0.75rem);
 }
 
-.hej-micro-slider__controls[hidden] {
+.hej-microblog-slider__controls[hidden] {
 	display: none;
 }
 
-.hej-micro-slider__button {
+.hej-microblog-slider__button {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	box-sizing: border-box;
-	inline-size: var(--hej-micro-slider-control-size, 44px);
-	block-size: var(--hej-micro-slider-control-size, 44px);
+	inline-size: var(--hej-microblog-slider-control-size, 44px);
+	block-size: var(--hej-microblog-slider-control-size, 44px);
 	margin: 0;
 	padding: 0;
-	color: var(--hej-micro-slider-control-color, currentColor);
+	color: var(--hej-microblog-slider-control-color, currentColor);
 	font: inherit;
-	background: var(--hej-micro-slider-control-bg, transparent);
-	border: var(--hej-micro-slider-control-border, 1px solid color-mix(in srgb, currentColor 30%, transparent));
-	border-radius: var(--hej-micro-slider-control-radius, 50%);
+	background: var(--hej-microblog-slider-control-bg, transparent);
+	border: var(--hej-microblog-slider-control-border, 1px solid color-mix(in srgb, currentColor 30%, transparent));
+	border-radius: var(--hej-microblog-slider-control-radius, 50%);
 	cursor: pointer;
 	appearance: none;
 }
 
-.hej-micro-slider__button svg {
+.hej-microblog-slider__button svg {
 	inline-size: 55%;
 	block-size: 55%;
 }
 
-.hej-micro-slider__button[aria-disabled="true"] {
+.hej-microblog-slider__button[aria-disabled="true"] {
 	opacity: 0.4;
 	cursor: default;
 }
 
-.hej-micro-slider__dots {
+.hej-microblog-slider__dots {
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
 }
 
-.hej-micro-slider__dot {
+.hej-microblog-slider__dot {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	box-sizing: border-box;
-	inline-size: var(--hej-micro-slider-dot-target, 24px);
-	block-size: var(--hej-micro-slider-dot-target, 24px);
+	inline-size: var(--hej-microblog-slider-dot-target, 24px);
+	block-size: var(--hej-microblog-slider-dot-target, 24px);
 	margin: 0;
 	padding: 0;
 	color: inherit;
@@ -212,39 +212,39 @@
 	appearance: none;
 }
 
-.hej-micro-slider__dot::before {
+.hej-microblog-slider__dot::before {
 	content: "";
 	display: block;
-	inline-size: var(--hej-micro-slider-dot-size, 0.5rem);
-	block-size: var(--hej-micro-slider-dot-size, 0.5rem);
-	background: var(--hej-micro-slider-dot-color, color-mix(in srgb, currentColor 30%, transparent));
+	inline-size: var(--hej-microblog-slider-dot-size, 0.5rem);
+	block-size: var(--hej-microblog-slider-dot-size, 0.5rem);
+	background: var(--hej-microblog-slider-dot-color, color-mix(in srgb, currentColor 30%, transparent));
 	border-radius: 50%;
 }
 
-.hej-micro-slider__dot[aria-current="true"]::before {
-	background: var(--hej-micro-slider-dot-active-color, currentColor);
+.hej-microblog-slider__dot[aria-current="true"]::before {
+	background: var(--hej-microblog-slider-dot-active-color, currentColor);
 }
 
-.hej-micro-slider__button:focus-visible,
-.hej-micro-slider__dot:focus-visible {
+.hej-microblog-slider__button:focus-visible,
+.hej-microblog-slider__dot:focus-visible {
 	outline: 2px solid currentcolor;
 	outline-offset: 2px;
 }
 
-.hej-micro-slider__counter {
+.hej-microblog-slider__counter {
 	min-inline-size: 3.5em;
-	font-size: var(--hej-micro-slider-counter-font-size, 0.875em);
+	font-size: var(--hej-microblog-slider-counter-font-size, 0.875em);
 	font-variant-numeric: tabular-nums;
 	text-align: center;
 }
 
 @media (forced-colors: active) {
 
-	.hej-micro-slider__dot::before {
+	.hej-microblog-slider__dot::before {
 		background: CanvasText;
 	}
 
-	.hej-micro-slider__dot[aria-current="true"]::before {
+	.hej-microblog-slider__dot[aria-current="true"]::before {
 		background: Highlight;
 	}
 }

@@ -24,9 +24,9 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog;
+namespace HejChris\HejMicroblog;
 
-use HejChris\Microblog\Admin\SystemStatus;
+use HejChris\HejMicroblog\Admin\SystemStatus;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -1,9 +1,9 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "hej-micro/format-nav",
+	"name": "hej-microblog/format-nav",
 	"title": "Micro post formats navigation",
-	"category": "hej-micro",
+	"category": "hej-microblog",
 	"description": "Links to the archives of the post formats of the microblog; the current format is highlighted.",
 	"keywords": [ "microblog", "navigation" ],
 	"textdomain": "hej-microblog",
@@ -37,6 +37,6 @@
 			"padding": true
 		}
 	},
-	"editorScript": "hej-micro-blocks",
-	"style": "hej-micro-frontend"
+	"editorScript": "hejmicroblog-blocks",
+	"style": "hejmicroblog-frontend"
 }

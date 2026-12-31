@@ -1,6 +1,6 @@
 <?php
 /**
- * Format in the admin list of micro posts (edit.php?post_type=hej_micro).
+ * Format in the admin list of micro posts (edit.php?post_type=hejmicroblog).
  *
  * - Column "Format" right before the title: icon and label from Formats,
  *   linked to the list filtered by this format. "Standard" for posts
@@ -13,7 +13,7 @@
  * - Query: the core taxonomy query; "standard" means posts without a
  *   post_format term (tax_query NOT EXISTS).
  *
- * The taxonomy post_format is not registered for hej_micro (core only
+ * The taxonomy post_format is not registered for hejmicroblog (core only
  * registers it for post), so WP_Query does not prime the format terms of
  * the rows. prime_formats() loads them for all rows of the list in one
  * query, so there is no query per row.
@@ -24,12 +24,12 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Admin;
+namespace HejChris\HejMicroblog\Admin;
 
-use HejChris\Microblog\Assets;
-use HejChris\Microblog\Formats;
-use HejChris\Microblog\Output\PostData;
-use HejChris\Microblog\PostType;
+use HejChris\HejMicroblog\Assets;
+use HejChris\HejMicroblog\Formats;
+use HejChris\HejMicroblog\Output\PostData;
+use HejChris\HejMicroblog\PostType;
 use WP_Post;
 use WP_Query;
 use WP_Screen;
@@ -49,7 +49,7 @@ final class PostList {
 	 * @since 0.6.0
 	 * @var string
 	 */
-	public const string COLUMN = 'hej_micro_format';
+	public const string COLUMN = 'hejmicroblog_format';
 
 	/**
 	 * Query var of the filter (the core query var of the taxonomy post_format).
@@ -65,7 +65,7 @@ final class PostList {
 	 * @since 0.6.0
 	 * @var string
 	 */
-	private const string STYLE = 'hej-micro-post-list';
+	private const string STYLE = 'hejmicroblog-post-list';
 
 	/**
 	 * Stylesheet, relative to the plugin folder.
@@ -165,9 +165,9 @@ final class PostList {
 		$icon   = Formats::icon_svg( $format );
 
 		return sprintf(
-			'<a class="hej-micro-format-column" href="%1$s">%2$s<span class="hej-micro-format-column__label">%3$s</span></a>',
+			'<a class="hej-microblog-format-column" href="%1$s">%2$s<span class="hej-microblog-format-column__label">%3$s</span></a>',
 			esc_url( self::filter_url( $format, $status ) ),
-			'' === $icon ? '' : '<span class="hej-micro-format-column__icon">' . $icon . '</span>',
+			'' === $icon ? '' : '<span class="hej-microblog-format-column__icon">' . $icon . '</span>',
 			esc_html( Formats::label( $format ) )
 		);
 	}
@@ -245,7 +245,7 @@ final class PostList {
 		}
 
 		return sprintf(
-			'<label for="hej-micro-filter-by-format" class="screen-reader-text">%1$s</label><select name="%2$s" id="hej-micro-filter-by-format">%3$s</select>',
+			'<label for="hej-microblog-filter-by-format" class="screen-reader-text">%1$s</label><select name="%2$s" id="hej-microblog-filter-by-format">%3$s</select>',
 			esc_html__( 'Filter by format', 'hej-microblog' ),
 			esc_attr( self::QUERY_VAR ),
 			$options
@@ -357,7 +357,7 @@ final class PostList {
 	 *
 	 * @since 0.6.0
 	 *
-	 * @param WP_Query $query Query (post_type hej_micro).
+	 * @param WP_Query $query Query (post_type hejmicroblog).
 	 * @return void
 	 */
 	public static function apply_format_filter( WP_Query $query ): void {

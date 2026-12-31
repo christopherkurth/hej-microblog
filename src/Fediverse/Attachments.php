@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Fediverse;
+namespace HejChris\HejMicroblog\Fediverse;
 
 use WP_Post;
 
@@ -156,12 +156,12 @@ final class Attachments {
 		 * removed from the federated content of a micro post.
 		 *
 		 * @since 0.6.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $dedupe Default true.
 		 * @param WP_Post $post   Micro post.
 		 */
-		return ActivityPub::in_content() && (bool) apply_filters( 'hej_microblog_activitypub_dedupe_images', true, $post );
+		return ActivityPub::in_content() && (bool) apply_filters( 'hejmicroblog_activitypub_dedupe_images', true, $post );
 	}
 
 	/**

@@ -8,7 +8,7 @@
  * - the root of the element "Post Content" if it renders a micro post.
  *
  * Existing classes and attributes are only added to, never replaced:
- * a data-micro-format set in the builder (e.g. {micro_format}) wins.
+ * a data-micro-format set in the builder (e.g. {hejmicroblog_format}) wins.
  *
  * @package hej-microblog
  * @since   0.4.0
@@ -16,9 +16,9 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Bricks;
+namespace HejChris\HejMicroblog\Bricks;
 
-use HejChris\Microblog\Output\PostData;
+use HejChris\HejMicroblog\Output\PostData;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -64,13 +64,13 @@ final class FormatAttributes {
 		 * Filters whether Bricks elements get format-<slug> and data-micro-format.
 		 *
 		 * @since 0.4.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $enabled Default true.
 		 * @param WP_Post $post    Micro post rendered by the element.
 		 * @param object  $element Bricks element instance.
 		 */
-		if ( ! apply_filters( 'hej_microblog_bricks_format_attributes', true, $post, $element ) ) {
+		if ( ! apply_filters( 'hejmicroblog_bricks_format_attributes', true, $post, $element ) ) {
 			return $attributes;
 		}
 

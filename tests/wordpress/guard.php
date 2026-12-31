@@ -35,7 +35,7 @@ add_filter(
 			return $response;
 		}
 
-		return new WP_Error( 'hej_microblog_tests_guard', 'External requests are blocked in the test Playground.' );
+		return new WP_Error( 'hejmicroblog_tests_guard', 'External requests are blocked in the test Playground.' );
 	},
 	PHP_INT_MAX,
 	3

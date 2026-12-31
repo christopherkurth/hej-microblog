@@ -1,6 +1,6 @@
 <?php
 /**
- * Block hej-micro/location: public location of the micro post.
+ * Block hej-microblog/location: public location of the micro post.
  *
  * Microformats: p-location h-geo with p-name and, if known, p-latitude and
  * p-longitude.
@@ -11,17 +11,17 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Blocks;
+namespace HejChris\HejMicroblog\Blocks;
 
-use HejChris\Microblog\Display;
-use HejChris\Microblog\Output\FrontendAssets;
-use HejChris\Microblog\Output\PostData;
-use HejChris\Microblog\Output\RenderContext;
+use HejChris\HejMicroblog\Display;
+use HejChris\HejMicroblog\Output\FrontendAssets;
+use HejChris\HejMicroblog\Output\PostData;
+use HejChris\HejMicroblog\Output\RenderContext;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Render callback of hej-micro/location.
+ * Render callback of hej-microblog/location.
  *
  * @since 0.4.0
  */
@@ -58,7 +58,7 @@ final class LocationBlock {
 
 		return sprintf(
 			'<p %1$s>%2$s</p>',
-			get_block_wrapper_attributes( array( 'class' => 'hej-micro-location' ) ),
+			get_block_wrapper_attributes( array( 'class' => 'hej-microblog-location' ) ),
 			self::markup( $location, $text )
 		);
 	}

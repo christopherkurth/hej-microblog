@@ -14,7 +14,7 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog;
+namespace HejChris\HejMicroblog;
 
 use WP_Post;
 
@@ -66,15 +66,15 @@ final class FallbackTitle {
 		 * Filters the fallback title of a micro post.
 		 *
 		 * Used for the admin list and the document title; integrations
-		 * (e.g. SEO plugins) can use hej_microblog_get_fallback_title().
+		 * (e.g. SEO plugins) can use hejmicroblog_get_fallback_title().
 		 *
 		 * @since 0.1.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string  $title Plain text title.
 		 * @param WP_Post $post  Post object.
 		 */
-		$filtered = apply_filters( 'hej_microblog_fallback_title', $title, $post );
+		$filtered = apply_filters( 'hejmicroblog_fallback_title', $title, $post );
 
 		return is_string( $filtered ) ? $filtered : $title;
 	}
@@ -137,12 +137,12 @@ final class FallbackTitle {
 		 * Filters the number of words of the fallback title.
 		 *
 		 * @since 0.1.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param int     $words Number of words. Default 8.
 		 * @param WP_Post $post  Post object.
 		 */
-		$words = (int) apply_filters( 'hej_microblog_fallback_title_words', self::WORDS, $post );
+		$words = (int) apply_filters( 'hejmicroblog_fallback_title_words', self::WORDS, $post );
 		$words = $words > 0 ? $words : self::WORDS;
 		$text  = self::plain_text( $post );
 

@@ -10,7 +10,7 @@
  *   the same posts. SEOPress lists a post type in its index even if it has no
  *   posts, so on sitemap requests the post type is removed from the SEOPress
  *   option seopress_xml_sitemap_option_name if none is indexable (also makes
- *   /hej_micro-sitemap1.xml a 404). The stored option stays unchanged.
+ *   /hejmicroblog-sitemap1.xml a 404). The stored option stays unchanged.
  *
  * The selection runs in the database (SitemapQuery): at most two ID queries,
  * cached until posts or terms change.
@@ -21,10 +21,10 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Seo;
+namespace HejChris\HejMicroblog\Seo;
 
-use HejChris\Microblog\Options;
-use HejChris\Microblog\PostType;
+use HejChris\HejMicroblog\Options;
+use HejChris\HejMicroblog\PostType;
 use WP_Query;
 
 defined( 'ABSPATH' ) || exit;
@@ -42,7 +42,7 @@ final class Sitemaps {
 	 * @since 0.5.0
 	 * @var string
 	 */
-	private const string CACHE_GROUP = 'hej_micro';
+	private const string CACHE_GROUP = 'hejmicroblog';
 
 	/**
 	 * Registers the hooks.
@@ -128,7 +128,7 @@ final class Sitemaps {
 	 *
 	 * @since 0.5.0
 	 *
-	 * @param array<string, mixed> $args Query arguments for hej_micro.
+	 * @param array<string, mixed> $args Query arguments for hejmicroblog.
 	 * @return array<string, mixed>
 	 */
 	public static function apply( array $args ): array {
@@ -157,12 +157,12 @@ final class Sitemaps {
 		 * Filters the query arguments of micro posts in the core and SEOPress sitemaps.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param array<string, mixed> $args Query arguments.
 		 * @param array<string, mixed> $plan Selection (SitemapQuery::plan()).
 		 */
-		$filtered = apply_filters( 'hej_microblog_sitemap_query_args', $args, $plan );
+		$filtered = apply_filters( 'hejmicroblog_sitemap_query_args', $args, $plan );
 
 		return is_array( $filtered ) ? $filtered : $args;
 	}

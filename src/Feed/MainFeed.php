@@ -2,7 +2,7 @@
 /**
  * Micro posts in the main feed.
  *
- * With the option hej_micro_in_main_feed, the main feed (/feed/ and its
+ * With the option hejmicroblog_in_main_feed, the main feed (/feed/ and its
  * variants /feed/atom/, /feed/rdf/ …) lists micro posts in addition to
  * posts. Category, tag, author, date, search, comment and post type feeds
  * stay unchanged. The feeds of the microblog (/micro/feed/ and
@@ -14,10 +14,10 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Feed;
+namespace HejChris\HejMicroblog\Feed;
 
-use HejChris\Microblog\Options;
-use HejChris\Microblog\PostType;
+use HejChris\HejMicroblog\Options;
+use HejChris\HejMicroblog\PostType;
 use WP_Query;
 
 defined( 'ABSPATH' ) || exit;
@@ -57,12 +57,12 @@ final class MainFeed {
 		 * Filters the post types of the main feed when micro posts are included.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
-		 * @param string[] $post_types Default post and hej_micro.
+		 * @param string[] $post_types Default post and hejmicroblog.
 		 * @param WP_Query $query      Main feed query.
 		 */
-		$post_types = apply_filters( 'hej_microblog_main_feed_post_types', array( 'post', PostType::NAME ), $query );
+		$post_types = apply_filters( 'hejmicroblog_main_feed_post_types', array( 'post', PostType::NAME ), $query );
 
 		if ( is_array( $post_types ) && array() !== $post_types ) {
 			$query->set( 'post_type', array_values( $post_types ) );

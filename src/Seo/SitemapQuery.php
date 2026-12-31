@@ -3,7 +3,7 @@
  * Database selection of indexable micro posts for sitemaps.
  *
  * Pure PHP without WordPress calls (testable). A micro post is indexable if
- * its meta _hej_micro_robots is "index", or if it is not "noindex" and its
+ * its meta _hejmicroblog_robots is "index", or if it is not "noindex" and its
  * format defaults to "index". With SEOPress, the checkbox "noindex" of the
  * post (_seopress_robots_index = yes) excludes it as well.
  *
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Seo;
+namespace HejChris\HejMicroblog\Seo;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -63,7 +63,7 @@ final class SitemapQuery {
 	 * @since 0.5.0
 	 * @var string
 	 */
-	private const string META = '_hej_micro_robots';
+	private const string META = '_hejmicroblog_robots';
 
 	/**
 	 * Returns how indexable micro posts are selected.

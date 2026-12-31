@@ -2,11 +2,11 @@
 /**
  * Tab "Search engines" on Settings → Microblog.
  *
- * Indexing defaults per post format (option hej_micro_robots) and of the
- * archives (option hej_micro_robots_archive). With SEOPress, a notice says
+ * Indexing defaults per post format (option hejmicroblog_robots) and of the
+ * archives (option hejmicroblog_robots_archive). With SEOPress, a notice says
  * that the values are passed to SEOPress, and further notices show where
  * SEOPress settings contradict them. Source of the social image (option
- * hej_micro_social_image): a choice only with SEOPress and Image Socialiser,
+ * hejmicroblog_social_image): a choice only with SEOPress and Image Socialiser,
  * a short explanation with SEOPress alone, nothing without SEOPress.
  *
  * @package hej-microblog
@@ -17,14 +17,14 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Admin;
+namespace HejChris\HejMicroblog\Admin;
 
-use HejChris\Microblog\Formats;
-use HejChris\Microblog\Options;
-use HejChris\Microblog\Output\PostData;
-use HejChris\Microblog\Seo\ImageSocialiser;
-use HejChris\Microblog\Seo\Integration;
-use HejChris\Microblog\Seo\SeoPress;
+use HejChris\HejMicroblog\Formats;
+use HejChris\HejMicroblog\Options;
+use HejChris\HejMicroblog\Output\PostData;
+use HejChris\HejMicroblog\Seo\ImageSocialiser;
+use HejChris\HejMicroblog\Seo\Integration;
+use HejChris\HejMicroblog\Seo\SeoPress;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -41,7 +41,7 @@ final class SeoSettings {
 	 * @since 0.5.0
 	 * @var string
 	 */
-	private const string SECTION = 'hej_micro_search_engines';
+	private const string SECTION = 'hejmicroblog_search_engines';
 
 	/**
 	 * ID prefix of the format selects.
@@ -49,7 +49,7 @@ final class SeoSettings {
 	 * @since 0.5.0
 	 * @var string
 	 */
-	private const string FIELD_PREFIX = 'hej-micro-robots-';
+	private const string FIELD_PREFIX = 'hej-microblog-robots-';
 
 	/**
 	 * ID of the archive select.
@@ -57,7 +57,7 @@ final class SeoSettings {
 	 * @since 0.5.0
 	 * @var string
 	 */
-	private const string ARCHIVE_ID = 'hej-micro-robots-archive';
+	private const string ARCHIVE_ID = 'hej-microblog-robots-archive';
 
 	/**
 	 * ID prefix of the social image radios.
@@ -65,7 +65,7 @@ final class SeoSettings {
 	 * @since 0.5.0
 	 * @var string
 	 */
-	private const string SOCIAL_PREFIX = 'hej-micro-social-image-';
+	private const string SOCIAL_PREFIX = 'hej-microblog-social-image-';
 
 	/**
 	 * Social image field: the choice of the source (SEOPress and Image Socialiser).
@@ -107,7 +107,7 @@ final class SeoSettings {
 	 * @return void
 	 */
 	public static function register(): void {
-		add_action( 'hej_microblog_settings_sections', array( self::class, 'add_section' ), 10, 3 );
+		add_action( 'hejmicroblog_settings_sections', array( self::class, 'add_section' ), 10, 3 );
 	}
 
 	/**
@@ -262,7 +262,7 @@ final class SeoSettings {
 		$formats = array_merge( array( PostData::STANDARD ), Formats::available() );
 
 		echo '<fieldset><legend class="screen-reader-text">' . esc_html__( 'Default per post format', 'hej-microblog' ) . '</legend>';
-		echo '<table class="hej-micro-robots" role="presentation"><tbody>';
+		echo '<table class="hej-microblog-robots" role="presentation"><tbody>';
 
 		foreach ( $formats as $format ) {
 			$id    = self::FIELD_PREFIX . $format;
@@ -353,7 +353,7 @@ final class SeoSettings {
 
 		// Before the options: they name Image Socialiser, so say first what it is.
 		printf(
-			'<p class="description hej-micro-field-intro" id="%1$sintro">%2$s <a href="%3$s">%4$s</a></p>',
+			'<p class="description hej-microblog-field-intro" id="%1$sintro">%2$s <a href="%3$s">%4$s</a></p>',
 			esc_attr( self::SOCIAL_PREFIX ),
 			esc_html__( 'Image Socialiser creates a share image for every post: its text on a design you set up once.', 'hej-microblog' ),
 			esc_url( admin_url( ImageSocialiser::SETTINGS_PAGE ) ),
@@ -369,7 +369,7 @@ final class SeoSettings {
 			$id = self::SOCIAL_PREFIX . str_replace( '_', '-', $option );
 
 			printf(
-				'<p class="hej-micro-choice"><label for="%1$s"><input type="radio" name="%2$s" id="%1$s" value="%3$s" aria-describedby="%1$s-description"%4$s> %5$s</label><span class="description" id="%1$s-description">%6$s</span></p>',
+				'<p class="hej-microblog-choice"><label for="%1$s"><input type="radio" name="%2$s" id="%1$s" value="%3$s" aria-describedby="%1$s-description"%4$s> %5$s</label><span class="description" id="%1$s-description">%6$s</span></p>',
 				esc_attr( $id ),
 				esc_attr( Options::SOCIAL_IMAGE ),
 				esc_attr( $option ),

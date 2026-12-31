@@ -22,10 +22,10 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Gps\Formats;
+namespace HejChris\HejMicroblog\Gps\Formats;
 
-use HejChris\Microblog\Gps\Report;
-use HejChris\Microblog\Gps\StringReader;
+use HejChris\HejMicroblog\Gps\Report;
+use HejChris\HejMicroblog\Gps\StringReader;
 use RuntimeException;
 
 defined( 'ABSPATH' ) || exit;

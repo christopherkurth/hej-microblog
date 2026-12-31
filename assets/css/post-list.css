@@ -7,11 +7,11 @@
  * @package hej-microblog
  */
 
-.fixed .column-hej_micro_format {
+.fixed .column-hejmicroblog_format {
 	width: 8em;
 }
 
-.hej-micro-format-column {
+.hej-microblog-format-column {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.375em;
@@ -19,29 +19,29 @@
 	text-decoration: none;
 }
 
-.hej-micro-format-column__icon {
+.hej-microblog-format-column__icon {
 	display: inline-flex;
 	flex: none;
 }
 
-.hej-micro-format-column__icon svg {
+.hej-microblog-format-column__icon svg {
 	width: 20px;
 	height: 20px;
 }
 
-.hej-micro-format-column:hover .hej-micro-format-column__label,
-.hej-micro-format-column:focus .hej-micro-format-column__label {
+.hej-microblog-format-column:hover .hej-microblog-format-column__label,
+.hej-microblog-format-column:focus .hej-microblog-format-column__label {
 	text-decoration: underline;
 }
 
 @media screen and (max-width: 782px) {
 
-	.hej-micro-format-column {
+	.hej-microblog-format-column {
 		min-width: 44px;
 		min-height: 44px;
 	}
 
-	.hej-micro-format-column__label {
+	.hej-microblog-format-column__label {
 		position: absolute;
 		width: 1px;
 		height: 1px;

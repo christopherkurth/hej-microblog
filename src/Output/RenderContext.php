@@ -11,7 +11,7 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Output;
+namespace HejChris\HejMicroblog\Output;
 
 use WP_Block;
 use WP_Post;

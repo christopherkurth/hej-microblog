@@ -12,10 +12,10 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Bricks;
+namespace HejChris\HejMicroblog\Bricks;
 
-use HejChris\Microblog\Formats;
-use HejChris\Microblog\Output\PostData;
+use HejChris\HejMicroblog\Formats;
+use HejChris\HejMicroblog\Output\PostData;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -32,7 +32,7 @@ final class Conditions {
 	 * @since 0.4.0
 	 * @var string
 	 */
-	public const string GROUP = 'hej_micro';
+	public const string GROUP = 'hejmicroblog';
 
 	/**
 	 * Key of the condition.
@@ -40,7 +40,7 @@ final class Conditions {
 	 * @since 0.4.0
 	 * @var string
 	 */
-	public const string KEY = 'hej_micro_post_format';
+	public const string KEY = 'hejmicroblog_post_format';
 
 	/**
 	 * Adds the group "Microblog".

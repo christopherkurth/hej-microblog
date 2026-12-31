@@ -13,9 +13,9 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Output;
+namespace HejChris\HejMicroblog\Output;
 
-use HejChris\Microblog\PostType;
+use HejChris\HejMicroblog\PostType;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -75,12 +75,12 @@ final class ArchiveTitle {
 		 * Filters the title of the microblog archive and its format archives.
 		 *
 		 * @since 0.4.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string $title  Plain text title.
 		 * @param string $format Format slug, '' for the whole microblog.
 		 */
-		$filtered = apply_filters( 'hej_microblog_archive_title', $title, $format );
+		$filtered = apply_filters( 'hejmicroblog_archive_title', $title, $format );
 
 		return is_string( $filtered ) ? $filtered : $title;
 	}

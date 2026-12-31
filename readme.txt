@@ -123,6 +123,10 @@ All settings are removed. The micro posts, their images and the stored location 
 
 == Changelog ==
 
+= 1.0.0-rc.1 =
+* Breaking: every name has the prefix `hejmicroblog_`, also stored data (post type, meta, options, blocks, Bricks tags), without aliases. Sites with an older version run a migration script once, see "Update from 1.0.0-beta.2 or older" in the readme on GitHub.
+* Privacy: once HEJ Location (1.0.4 or later) manages micro posts, only it writes their location. A location behind a post password is no longer shown before the password is entered.
+
 = 1.0.0-beta.2 =
 * Breaking: hooks and public functions use the prefix `hej_microblog_` (e.g. `hej_microblog_location_ui`, `hej_microblog_get_attachment_gps()`), without aliases; the table of old and new names is in CHANGELOG.md. Data, settings, URLs, blocks and REST routes are unchanged.
 * Breaking: no more updates through Git Updater. Sites on 1.0.0-beta.1 install this version once from the release ZIP.
@@ -137,6 +141,9 @@ All settings are removed. The micro posts, their images and the stored location 
 * First public release: micro posts without a title, timestamp permalinks, post format archives and feeds, a calm block editor, removal of location data from photos, output for block themes and Bricks, feeds and search engines (SEOPress, Image Socialiser, sitemaps), location from a photo, optional federation with ActivityPub, comments.
 
 == Upgrade Notice ==
+
+= 1.0.0-rc.1 =
+All names, also of stored data, have a new prefix. Existing sites must run the migration script from GitHub right after the update, otherwise micro posts disappear from the site.
 
 = 1.0.0-beta.2 =
 Hooks and functions renamed to hej_microblog_ (no aliases). Install from the ZIP if you used Git Updater. With HEJ Location, update it to 1.0.1.

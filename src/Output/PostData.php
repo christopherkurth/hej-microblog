@@ -9,7 +9,8 @@
  *
  * Location: the WordPress Geodata fields geo_latitude, geo_longitude,
  * geo_address and geo_public are only read here. A location is public only
- * if geo_public is set to a true value.
+ * if geo_public is 1 in every row the post has (at least one), and never
+ * while the post asks for a password.
  *
  * Comments: link and label for lists ("Write a comment", "3 comments").
  *
@@ -20,14 +21,14 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Output;
+namespace HejChris\HejMicroblog\Output;
 
-use HejChris\Microblog\Display;
-use HejChris\Microblog\FallbackTitle;
-use HejChris\Microblog\Formats;
-use HejChris\Microblog\Media\PostImages;
-use HejChris\Microblog\Options;
-use HejChris\Microblog\PostType;
+use HejChris\HejMicroblog\Display;
+use HejChris\HejMicroblog\FallbackTitle;
+use HejChris\HejMicroblog\Formats;
+use HejChris\HejMicroblog\Media\PostImages;
+use HejChris\HejMicroblog\Options;
+use HejChris\HejMicroblog\PostType;
 use WP_Post;
 use WP_Query;
 
@@ -54,7 +55,7 @@ final class PostData {
 	 * @since 0.4.0
 	 * @var string
 	 */
-	private const string CACHE_GROUP = 'hej_micro';
+	private const string CACHE_GROUP = 'hejmicroblog';
 
 	/**
 	 * Returns the post if it is a micro post.
@@ -258,6 +259,7 @@ final class PostData {
 	 * Returns the public location of a micro post (Geodata fields, read only).
 	 *
 	 * @since 0.4.0
+	 * @since 1.0.0-rc.1 Null while the post asks for a password; contradicting geo_public rows are private.
 	 *
 	 * @param WP_Post $post Post.
 	 * @return array{address: string, latitude: float|null, longitude: float|null, text: string}|null
@@ -265,21 +267,27 @@ final class PostData {
 	 *         otherwise the coordinates.
 	 */
 	public static function location( WP_Post $post ): ?array {
-		$public = filter_var( get_post_meta( $post->ID, 'geo_public', true ), FILTER_VALIDATE_BOOLEAN );
+		// Before every filter: the location belongs to the protected content.
+		if ( post_password_required( $post ) ) {
+			return null;
+		}
+
+		$public = self::is_location_public( (int) $post->ID );
 
 		/**
 		 * Filters whether the location of a micro post is public.
 		 *
-		 * Default: only if the Geodata field geo_public is set to a true
-		 * value; a missing field means private.
+		 * Default: only if the Geodata field geo_public is 1; a missing field
+		 * and contradicting rows mean private. Not asked while the post asks
+		 * for a password.
 		 *
 		 * @since 0.4.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $public Whether the location may be shown.
 		 * @param WP_Post $post   Post.
 		 */
-		if ( ! apply_filters( 'hej_microblog_location_public', $public, $post ) ) {
+		if ( ! apply_filters( 'hejmicroblog_location_public', $public, $post ) ) {
 			return null;
 		}
 
@@ -308,12 +316,12 @@ final class PostData {
 		 * Filters the public location of a micro post.
 		 *
 		 * @since 0.4.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param array<string, mixed>|null $location Keys address, latitude, longitude, text; null for none.
 		 * @param WP_Post                   $post     Post.
 		 */
-		$location = apply_filters( 'hej_microblog_location', $location, $post );
+		$location = apply_filters( 'hejmicroblog_location', $location, $post );
 
 		if ( ! is_array( $location ) || ! isset( $location['text'] ) || '' === (string) $location['text'] ) {
 			return null;
@@ -325,6 +333,35 @@ final class PostData {
 			'longitude' => isset( $location['longitude'] ) && is_numeric( $location['longitude'] ) ? (float) $location['longitude'] : null,
 			'text'      => (string) $location['text'],
 		);
+	}
+
+	/**
+	 * Whether geo_public marks the location of a post as public.
+	 *
+	 * Same rule as in HEJ Location: at least one row, and every row is 1.
+	 * Imports and custom field APIs can add rows instead of replacing them;
+	 * if they contradict each other, private wins.
+	 *
+	 * @since 1.0.0-rc.1
+	 *
+	 * @param int $post_id Post ID.
+	 * @return bool
+	 */
+	private static function is_location_public( int $post_id ): bool {
+		// Raw: get_post_meta() would answer with a registered default where no row exists.
+		$values = get_metadata_raw( 'post', $post_id, 'geo_public', false );
+
+		if ( ! is_array( $values ) || array() === $values ) {
+			return false;
+		}
+
+		foreach ( $values as $value ) {
+			if ( ! is_scalar( $value ) || '1' !== (string) $value ) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/**
@@ -345,7 +382,7 @@ final class PostData {
 	 * Returns the image whose camera data represents the post.
 	 *
 	 * The first image of the post that has camera data, only if the camera
-	 * data of the post is shown (hej_microblog_show_exif()).
+	 * data of the post is shown (hejmicroblog_show_exif()).
 	 *
 	 * @since 0.4.0
 	 *
@@ -447,13 +484,13 @@ final class PostData {
 		 * Filters the label of the comments link of a micro post.
 		 *
 		 * @since 0.6.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string  $label Plain text.
 		 * @param int     $count Number of comments.
 		 * @param WP_Post $post  Post.
 		 */
-		return (string) apply_filters( 'hej_microblog_comments_label', $label, $count, $post );
+		return (string) apply_filters( 'hejmicroblog_comments_label', $label, $count, $post );
 	}
 
 	/**

@@ -7,9 +7,9 @@
  * every option of the submitted group and resets the ones missing from the
  * request, so one group for all tabs would reset the values of the tabs not
  * shown. Sections, the page's own included, are added on the action
- * hej_microblog_settings_sections, which fires once per available tab:
+ * hejmicroblog_settings_sections, which fires once per available tab:
  *
- *     add_action( 'hej_microblog_settings_sections', function ( $tab, $page, $group ) {
+ *     add_action( 'hejmicroblog_settings_sections', function ( $tab, $page, $group ) {
  *         if ( 'general' !== $tab ) {
  *             return;
  *         }
@@ -30,12 +30,12 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Admin;
+namespace HejChris\HejMicroblog\Admin;
 
-use HejChris\Microblog\Assets;
-use HejChris\Microblog\Fediverse\ActivityPub;
-use HejChris\Microblog\Options;
-use HejChris\Microblog\PostType;
+use HejChris\HejMicroblog\Assets;
+use HejChris\HejMicroblog\Fediverse\ActivityPub;
+use HejChris\HejMicroblog\Options;
+use HejChris\HejMicroblog\PostType;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -103,12 +103,12 @@ final class SettingsPage {
 	public const array TABS = array( self::TAB_GENERAL, self::TAB_SEARCH, self::TAB_FEDIVERSE, self::TAB_ADVANCED );
 
 	/**
-	 * Prefix of the option groups, one per tab (hej_micro_settings_general, …).
+	 * Prefix of the option groups, one per tab (hejmicroblog_settings_general, …).
 	 *
 	 * @since 1.0.0-beta.2
 	 * @var string
 	 */
-	private const string GROUP_PREFIX = 'hej_micro_settings_';
+	private const string GROUP_PREFIX = 'hejmicroblog_settings_';
 
 	/**
 	 * Handle of the page's stylesheet.
@@ -116,7 +116,7 @@ final class SettingsPage {
 	 * @since 1.0.0-beta.2
 	 * @var string
 	 */
-	private const string STYLE = 'hej-micro-settings';
+	private const string STYLE = 'hejmicroblog-settings';
 
 	/**
 	 * Stylesheet, relative to the plugin folder.
@@ -132,7 +132,7 @@ final class SettingsPage {
 	 * @since 1.0.0-beta.2
 	 * @var string
 	 */
-	private const string SECTION_BASE = 'hej_micro_general';
+	private const string SECTION_BASE = 'hejmicroblog_general';
 
 	/**
 	 * ID of the section "Uninstall".
@@ -140,7 +140,7 @@ final class SettingsPage {
 	 * @since 1.0.0-beta.2
 	 * @var string
 	 */
-	private const string SECTION_UNINSTALL = 'hej_micro_uninstall';
+	private const string SECTION_UNINSTALL = 'hejmicroblog_uninstall';
 
 	/**
 	 * ID of the checkbox "Delete content".
@@ -148,7 +148,7 @@ final class SettingsPage {
 	 * @since 1.0.0-beta.2
 	 * @var string
 	 */
-	private const string DELETE_DATA_ID = 'hej-micro-delete-data';
+	private const string DELETE_DATA_ID = 'hej-microblog-delete-data';
 
 	/**
 	 * Registers the hooks.
@@ -162,9 +162,9 @@ final class SettingsPage {
 		add_action( 'admin_menu', array( self::class, 'add_page' ) );
 		add_action( 'admin_init', array( self::class, 'register_settings' ) );
 		add_action( 'admin_enqueue_scripts', array( self::class, 'enqueue' ) );
-		add_action( 'hej_microblog_settings_sections', array( self::class, 'add_base_section' ), 5, 3 );
-		add_action( 'hej_microblog_settings_sections', array( self::class, 'add_uninstall_section' ), 10, 3 );
-		add_filter( 'plugin_action_links_' . plugin_basename( HEJ_MICROBLOG_FILE ), array( self::class, 'action_links' ) );
+		add_action( 'hejmicroblog_settings_sections', array( self::class, 'add_base_section' ), 5, 3 );
+		add_action( 'hejmicroblog_settings_sections', array( self::class, 'add_uninstall_section' ), 10, 3 );
+		add_filter( 'plugin_action_links_' . plugin_basename( HEJMICROBLOG_FILE ), array( self::class, 'action_links' ) );
 	}
 
 	/**
@@ -318,14 +318,14 @@ final class SettingsPage {
 			 * group are saved by that tab's form only.
 			 *
 			 * @since 0.1.0
-			 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+			 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 			 *                     Fires once per tab; new first parameter $tab, $page and $group are per tab.
 			 *
 			 * @param string $tab   Tab: general, search, fediverse or advanced.
 			 * @param string $page  Page slug of the tab for add_settings_section() and add_settings_field().
 			 * @param string $group Option group of the tab for register_setting().
 			 */
-			do_action( 'hej_microblog_settings_sections', $tab, self::page( $tab ), self::group( $tab ) );
+			do_action( 'hejmicroblog_settings_sections', $tab, self::page( $tab ), self::group( $tab ) );
 		}
 	}
 
@@ -348,7 +348,7 @@ final class SettingsPage {
 
 		// No heading: the tab already says it.
 		add_settings_section( self::SECTION_BASE, '', '__return_null', (string) $page );
-		add_settings_field( 'hej_micro_slug_info', __( 'Microblog base', 'hej-microblog' ), array( self::class, 'render_slug' ), (string) $page, self::SECTION_BASE );
+		add_settings_field( 'hejmicroblog_slug_info', __( 'Microblog base', 'hej-microblog' ), array( self::class, 'render_slug' ), (string) $page, self::SECTION_BASE );
 	}
 
 	/**
@@ -403,7 +403,7 @@ final class SettingsPage {
 			self::TAB_ADVANCED  => __( 'Advanced', 'hej-microblog' ),
 		);
 		?>
-		<div class="wrap hej-micro-settings">
+		<div class="wrap hej-microblog-settings">
 			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
 			<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e( 'Settings sections', 'hej-microblog' ); ?>">
 				<?php foreach ( self::tabs() as $tab ) : ?>

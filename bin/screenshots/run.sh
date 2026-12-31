@@ -136,7 +136,7 @@ start() {
 
 	# The seed must have made the micro posts, and the plugin must have cleaned their photos.
 	local count
-	count="$(get "${SITE}wp-json/wp/v2/hej_micro?per_page=50&_fields=id" | grep -o '"id"' | wc -l | tr -d ' ')"
+	count="$(get "${SITE}wp-json/wp/v2/hejmicroblog?per_page=50&_fields=id" | grep -o '"id"' | wc -l | tr -d ' ')"
 	[ "$count" -gt 0 ] || { cat "$LOG" >&2; echo "The seed made no micro posts." >&2; exit 1; }
 	echo "$count micro posts"
 }

@@ -20,7 +20,7 @@
  * - seopress_titles_desc: if empty and the post has no description of its
  *   own (_seopress_titles_desc), the generated description.
  * - seopress_social_og_thumb / seopress_social_twitter_card_thumb: the
- *   source comes from SocialImage::source() (option hej_micro_social_image).
+ *   source comes from SocialImage::source() (option hejmicroblog_social_image).
  *   The value SEOPress passes in is captured at the lowest priority, the
  *   decision runs at the highest one, so other filters in between (Image
  *   Socialiser uses 10) cannot change the result: "first_image" returns the
@@ -39,16 +39,16 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Seo;
+namespace HejChris\HejMicroblog\Seo;
 
 defined( 'ABSPATH' ) || exit;
 
-use HejChris\Microblog\FallbackTitle;
-use HejChris\Microblog\Formats;
-use HejChris\Microblog\Media\PostImages;
-use HejChris\Microblog\Options;
-use HejChris\Microblog\Output\PostData;
-use HejChris\Microblog\PostType;
+use HejChris\HejMicroblog\FallbackTitle;
+use HejChris\HejMicroblog\Formats;
+use HejChris\HejMicroblog\Media\PostImages;
+use HejChris\HejMicroblog\Options;
+use HejChris\HejMicroblog\Output\PostData;
+use HejChris\HejMicroblog\PostType;
 use WP_Post;
 
 /**

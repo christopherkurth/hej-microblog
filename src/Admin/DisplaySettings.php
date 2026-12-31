@@ -2,7 +2,7 @@
 /**
  * Section "Display" on Settings → Microblog, tab "General".
  *
- * Hooks into hej_microblog_settings_sections of the settings page.
+ * Hooks into hejmicroblog_settings_sections of the settings page.
  *
  * @package hej-microblog
  * @since   0.2.0
@@ -12,9 +12,9 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Admin;
+namespace HejChris\HejMicroblog\Admin;
 
-use HejChris\Microblog\Options;
+use HejChris\HejMicroblog\Options;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -31,7 +31,7 @@ final class DisplaySettings {
 	 * @since 0.2.0
 	 * @var string
 	 */
-	private const string SECTION = 'hej_micro_display';
+	private const string SECTION = 'hejmicroblog_display';
 
 	/**
 	 * ID of the checkbox.
@@ -39,7 +39,7 @@ final class DisplaySettings {
 	 * @since 0.2.0
 	 * @var string
 	 */
-	private const string FIELD_ID = 'hej-micro-show-exif';
+	private const string FIELD_ID = 'hej-microblog-show-exif';
 
 	/**
 	 * ID of the checkbox for lists.
@@ -47,7 +47,7 @@ final class DisplaySettings {
 	 * @since 0.4.0
 	 * @var string
 	 */
-	private const string LISTS_FIELD_ID = 'hej-micro-details-in-lists';
+	private const string LISTS_FIELD_ID = 'hej-microblog-details-in-lists';
 
 	/**
 	 * Registers the hooks.
@@ -57,14 +57,14 @@ final class DisplaySettings {
 	 * @return void
 	 */
 	public static function register(): void {
-		add_action( 'hej_microblog_settings_sections', array( self::class, 'add_section' ), 10, 3 );
+		add_action( 'hejmicroblog_settings_sections', array( self::class, 'add_section' ), 10, 3 );
 	}
 
 	/**
 	 * Registers the setting, the section and its fields.
 	 *
 	 * @since 0.2.0
-	 * @since 0.4.0 Added the option hej_micro_details_in_lists.
+	 * @since 0.4.0 Added the option hejmicroblog_details_in_lists.
 	 * @since 1.0.0-beta.2 Only on the tab "General" (parameter $tab).
 	 *
 	 * @param string $tab   Tab.

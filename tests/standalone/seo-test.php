@@ -2,8 +2,8 @@
 /**
  * Unit tests of the indexing rules of HEJ Microblog (no WordPress).
  *
- * Covers HejChris\Microblog\Seo\Robots::resolve() (meta over format
- * default, default noindex) and HejChris\Microblog\Seo\SitemapQuery::plan()
+ * Covers HejChris\HejMicroblog\Seo\Robots::resolve() (meta over format
+ * default, default noindex) and HejChris\HejMicroblog\Seo\SitemapQuery::plan()
  * (all index, all noindex, mixed with "standard", SEOPress exclusion).
  *
  * Run: composer test (or php tests/standalone/seo-test.php).
@@ -17,13 +17,13 @@ declare(strict_types=1);
 // phpcs:disable -- Test script outside of WordPress, never shipped (.distignore).
 
 define( 'ABSPATH', __DIR__ . '/' );
-define( 'HEJ_MICROBLOG_TEST_SRC', dirname( __DIR__, 2 ) . '/src/' );
+define( 'HEJMICROBLOG_TEST_SRC', dirname( __DIR__, 2 ) . '/src/' );
 
 spl_autoload_register(
 	static function ( string $class_name ): void {
-		$prefix = 'HejChris\\Microblog\\';
+		$prefix = 'HejChris\\HejMicroblog\\';
 		if ( str_starts_with( $class_name, $prefix ) ) {
-			$file = HEJ_MICROBLOG_TEST_SRC . str_replace( '\\', '/', substr( $class_name, strlen( $prefix ) ) ) . '.php';
+			$file = HEJMICROBLOG_TEST_SRC . str_replace( '\\', '/', substr( $class_name, strlen( $prefix ) ) ) . '.php';
 			if ( is_readable( $file ) ) {
 				require_once $file;
 			}
@@ -31,14 +31,14 @@ spl_autoload_register(
 	}
 );
 
-use HejChris\Microblog\Seo\Robots;
-use HejChris\Microblog\Seo\SitemapQuery;
+use HejChris\HejMicroblog\Seo\Robots;
+use HejChris\HejMicroblog\Seo\SitemapQuery;
 
 error_reporting( E_ALL );
 set_error_handler(
 	static function ( int $errno, string $message, string $file, int $line ): bool {
 		// Deprecations and warnings of the plugin are test failures.
-		if ( str_starts_with( $file, HEJ_MICROBLOG_TEST_SRC ) ) {
+		if ( str_starts_with( $file, HEJMICROBLOG_TEST_SRC ) ) {
 			fail( sprintf( 'PHP error %d in %s:%d: %s', $errno, basename( $file ), $line, $message ) );
 		}
 		return false;
@@ -106,13 +106,13 @@ $all = array_fill_keys( array_merge( array( 'standard' ), $formats ), 'index' );
 $plan = SitemapQuery::plan( $all, $formats, false );
 check( SitemapQuery::ALL === $plan['mode'], 'All formats index: mode all' );
 check( array() === $plan['queries'], 'All formats index: no extra queries' );
-check( has_clause( $plan['args']['meta_query'], '_hej_micro_robots', 'NOT EXISTS' ) && has_clause( $plan['args']['meta_query'], '_hej_micro_robots', '!=', 'noindex' ), 'All formats index: meta not noindex' );
+check( has_clause( $plan['args']['meta_query'], '_hejmicroblog_robots', 'NOT EXISTS' ) && has_clause( $plan['args']['meta_query'], '_hejmicroblog_robots', '!=', 'noindex' ), 'All formats index: meta not noindex' );
 check( ! has_clause( $plan['args']['meta_query'], '_seopress_robots_index', '!=', 'yes' ), 'Without SEOPress: no SEOPress clause' );
 check( ! isset( $plan['args']['tax_query'] ), 'All formats index: no tax_query' );
 
 $plan = SitemapQuery::plan( array(), $formats, false );
 check( SitemapQuery::NONE === $plan['mode'], 'No settings: mode none' );
-check( has_clause( $plan['args']['meta_query'], '_hej_micro_robots', '=', 'index' ), 'No settings: only meta index' );
+check( has_clause( $plan['args']['meta_query'], '_hejmicroblog_robots', '=', 'index' ), 'No settings: only meta index' );
 
 $plan = SitemapQuery::plan( array( 'image' => 'index', 'standard' => 'index' ), $formats, true );
 check( SitemapQuery::MIXED === $plan['mode'], 'Mixed: mode mixed' );
@@ -121,8 +121,8 @@ $tax = $plan['queries'][0]['tax_query'];
 check( 'OR' === ( $tax['relation'] ?? '' ), 'Mixed: formats OR without format' );
 check( array( 'post-format-image' ) === ( $tax[0]['terms'] ?? null ) && 'IN' === ( $tax[0]['operator'] ?? '' ), 'Mixed: index formats as terms' );
 check( 'NOT EXISTS' === ( $tax[1]['operator'] ?? '' ), 'Mixed: "standard" as NOT EXISTS' );
-check( has_clause( $plan['queries'][0]['meta_query'], '_hej_micro_robots', '!=', 'noindex' ), 'Mixed A: meta not noindex' );
-check( has_clause( $plan['queries'][1]['meta_query'], '_hej_micro_robots', '=', 'index' ), 'Mixed B: meta index' );
+check( has_clause( $plan['queries'][0]['meta_query'], '_hejmicroblog_robots', '!=', 'noindex' ), 'Mixed A: meta not noindex' );
+check( has_clause( $plan['queries'][1]['meta_query'], '_hejmicroblog_robots', '=', 'index' ), 'Mixed B: meta index' );
 check( ! isset( $plan['queries'][1]['tax_query'] ), 'Mixed B: any format' );
 check( has_clause( $plan['queries'][0]['meta_query'], '_seopress_robots_index', '!=', 'yes' ) && has_clause( $plan['queries'][1]['meta_query'], '_seopress_robots_index', '!=', 'yes' ), 'With SEOPress: checkbox excluded in both queries' );
 

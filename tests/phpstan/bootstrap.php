@@ -7,6 +7,6 @@
 
 declare(strict_types=1);
 
-define( 'HEJ_MICROBLOG_VERSION', '0.0.0' );
-define( 'HEJ_MICROBLOG_FILE', __DIR__ . '/../../hej-microblog.php' );
-define( 'HEJ_MICROBLOG_DIR', dirname( __DIR__, 2 ) );
+define( 'HEJMICROBLOG_VERSION', '0.0.0' );
+define( 'HEJMICROBLOG_FILE', __DIR__ . '/../../hej-microblog.php' );
+define( 'HEJMICROBLOG_DIR', dirname( __DIR__, 2 ) );

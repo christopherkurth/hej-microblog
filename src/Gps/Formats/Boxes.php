@@ -11,9 +11,9 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Gps\Formats;
+namespace HejChris\HejMicroblog\Gps\Formats;
 
-use HejChris\Microblog\Gps\Reader;
+use HejChris\HejMicroblog\Gps\Reader;
 use RuntimeException;
 
 defined( 'ABSPATH' ) || exit;

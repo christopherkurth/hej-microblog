@@ -7,7 +7,7 @@
  *
  *   wp --require=tests/wordpress/fse-bootstrap.php eval-file tests/wordpress/render-test.php
  *
- * The constant HEJ_MICROBLOG_TEST_THEME selects the block theme (default
+ * The constant HEJMICROBLOG_TEST_THEME selects the block theme (default
  * twentytwentyfive). tests/wordpress/run.sh loads this file in every pass.
  *
  * @package hej-microblog
@@ -23,7 +23,7 @@ if ( ! class_exists( 'WP_CLI' ) ) {
 }
 
 // Read when the hooks run: --exec may define the constant after this file.
-$hmr_theme = static fn(): string => defined( 'HEJ_MICROBLOG_TEST_THEME' ) ? (string) HEJ_MICROBLOG_TEST_THEME : 'twentytwentyfive';
+$hmr_theme = static fn(): string => defined( 'HEJMICROBLOG_TEST_THEME' ) ? (string) HEJMICROBLOG_TEST_THEME : 'twentytwentyfive';
 
 WP_CLI::add_wp_hook( 'stylesheet', $hmr_theme, 99 );
 WP_CLI::add_wp_hook( 'template', $hmr_theme, 99 );

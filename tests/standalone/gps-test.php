@@ -25,8 +25,8 @@ require __DIR__ . '/bootstrap.php';
 require dirname( __DIR__ ) . '/fixtures/images.php';
 require dirname( __DIR__ ) . '/fixtures/movie.php';
 
-use HejChris\Microblog\Gps\FileProcessor;
-use HejChris\Microblog\Gps\Formats\Isobmff;
+use HejChris\HejMicroblog\Gps\FileProcessor;
+use HejChris\HejMicroblog\Gps\Formats\Isobmff;
 
 list( $GLOBALS['lat'], $GLOBALS['lng'] )                   = random_coordinates();
 list( $GLOBALS['embedded_lat'], $GLOBALS['embedded_lng'] ) = random_coordinates();
@@ -71,7 +71,7 @@ foreach ( array_slice( $argv, 1 ) as $arg ) {
 
 test_start( 'Location data of images' );
 
-$dir = sys_get_temp_dir() . '/hej-micro-gps-test-' . bin2hex( random_bytes( 4 ) );
+$dir = sys_get_temp_dir() . '/hej-microblog-gps-test-' . bin2hex( random_bytes( 4 ) );
 mkdir( $dir );
 $processor = new FileProcessor();
 
@@ -223,7 +223,7 @@ $result = $processor->strip( $path );
 check( '' === $result['error'] && $result['changed'], 'strip without error (' . $result['error'] . ')' );
 check( ! $processor->inspect( $path )->has_location(), 'no location after strip' );
 check( pixels_equal( $png_meta, (string) file_get_contents( $path ) ), 'decoded pixels identical' );
-check( '' === \HejChris\Microblog\Gps\Formats\Png::validate( (string) file_get_contents( $path ) ), 'chunk CRCs valid' );
+check( '' === \HejChris\HejMicroblog\Gps\Formats\Png::validate( (string) file_get_contents( $path ) ), 'chunk CRCs valid' );
 
 section( 'HEIC and AVIF (via ImageMagick)' );
 $magick = trim( (string) shell_exec( 'command -v magick 2>/dev/null' ) );

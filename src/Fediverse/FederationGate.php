@@ -18,7 +18,7 @@
  * Only switches "not disabled" to "disabled" for published posts: the
  * Delete of a post that becomes non-public is never blocked.
  *
- * Option hej_micro_hold_federation_on_gps_failure (default on). Only active
+ * Option hejmicroblog_hold_federation_on_gps_failure (default on). Only active
  * if ActivityPub federates micro posts; otherwise nothing is held back.
  *
  * @package hej-microblog
@@ -28,13 +28,13 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Fediverse;
+namespace HejChris\HejMicroblog\Fediverse;
 
-use HejChris\Microblog\Media\AttachmentGps;
-use HejChris\Microblog\Media\AttachmentMeta;
-use HejChris\Microblog\Media\PostImages;
-use HejChris\Microblog\Options;
-use HejChris\Microblog\PostType;
+use HejChris\HejMicroblog\Media\AttachmentGps;
+use HejChris\HejMicroblog\Media\AttachmentMeta;
+use HejChris\HejMicroblog\Media\PostImages;
+use HejChris\HejMicroblog\Options;
+use HejChris\HejMicroblog\PostType;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -121,11 +121,11 @@ final class FederationGate {
 		 * Filters whether the federation of a micro post is held back.
 		 *
 		 * @since 0.6.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool    $held Default: ActivityPub federates micro posts, the option is on and an image or video still has location data or was not checked.
 		 * @param WP_Post $post Micro post.
 		 */
-		return (bool) apply_filters( 'hej_microblog_hold_federation', $held, $post );
+		return (bool) apply_filters( 'hejmicroblog_hold_federation', $held, $post );
 	}
 }

@@ -3,19 +3,19 @@
  * Option names, defaults and getters.
  *
  * All options are stored per site (no network options). Every option name
- * starts with hej_micro_, uninstall.php removes them by this prefix.
+ * starts with hejmicroblog_, uninstall.php removes them by this prefix.
  *
  * @package hej-microblog
  * @since   0.1.0
- * @since   0.2.0 Added the option hej_micro_show_exif.
- * @since   0.4.0 Added the option hej_micro_details_in_lists.
- * @since   0.5.0 Added the options hej_micro_in_main_feed, hej_micro_robots, hej_micro_robots_archive and hej_micro_social_image.
- * @since   0.6.0 Added the option hej_micro_hold_federation_on_gps_failure.
+ * @since   0.2.0 Added the option hejmicroblog_show_exif.
+ * @since   0.4.0 Added the option hejmicroblog_details_in_lists.
+ * @since   0.5.0 Added the options hejmicroblog_in_main_feed, hejmicroblog_robots, hejmicroblog_robots_archive and hejmicroblog_social_image.
+ * @since   0.6.0 Added the option hejmicroblog_hold_federation_on_gps_failure.
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog;
+namespace HejChris\HejMicroblog;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -32,7 +32,7 @@ final class Options {
 	 * @since 0.1.0
 	 * @var string
 	 */
-	public const string SLUG = 'hej_micro_slug';
+	public const string SLUG = 'hejmicroblog_slug';
 
 	/**
 	 * Default URL base.
@@ -48,7 +48,7 @@ final class Options {
 	 * @since 0.1.0
 	 * @var string
 	 */
-	public const string DELETE_DATA = 'hej_micro_delete_data_on_uninstall';
+	public const string DELETE_DATA = 'hejmicroblog_delete_data_on_uninstall';
 
 	/**
 	 * Whether camera data (EXIF) is shown by default (Settings → Microblog).
@@ -56,7 +56,7 @@ final class Options {
 	 * @since 0.2.0
 	 * @var string
 	 */
-	public const string SHOW_EXIF = 'hej_micro_show_exif';
+	public const string SHOW_EXIF = 'hejmicroblog_show_exif';
 
 	/**
 	 * Whether camera data and location are shown in lists and archives (Settings → Microblog).
@@ -64,7 +64,7 @@ final class Options {
 	 * @since 0.4.0
 	 * @var string
 	 */
-	public const string DETAILS_IN_LISTS = 'hej_micro_details_in_lists';
+	public const string DETAILS_IN_LISTS = 'hejmicroblog_details_in_lists';
 
 	/**
 	 * Whether micro posts are included in the main feed (Settings → Microblog).
@@ -72,7 +72,7 @@ final class Options {
 	 * @since 0.5.0
 	 * @var string
 	 */
-	public const string IN_MAIN_FEED = 'hej_micro_in_main_feed';
+	public const string IN_MAIN_FEED = 'hejmicroblog_in_main_feed';
 
 	/**
 	 * Indexing defaults per post format (Settings → Microblog): format slug
@@ -81,7 +81,7 @@ final class Options {
 	 * @since 0.5.0
 	 * @var string
 	 */
-	public const string ROBOTS = 'hej_micro_robots';
+	public const string ROBOTS = 'hejmicroblog_robots';
 
 	/**
 	 * Indexing of the microblog archive and the format archives: "index" or "noindex".
@@ -89,7 +89,7 @@ final class Options {
 	 * @since 0.5.0
 	 * @var string
 	 */
-	public const string ROBOTS_ARCHIVE = 'hej_micro_robots_archive';
+	public const string ROBOTS_ARCHIVE = 'hejmicroblog_robots_archive';
 
 	/**
 	 * Indexing value: may be indexed.
@@ -113,7 +113,7 @@ final class Options {
 	 * @since 0.5.0
 	 * @var string
 	 */
-	public const string SOCIAL_IMAGE = 'hej_micro_social_image';
+	public const string SOCIAL_IMAGE = 'hejmicroblog_social_image';
 
 	/**
 	 * Social image: first image of the post, Image Socialiser for posts without an image (default).
@@ -146,7 +146,7 @@ final class Options {
 	 * @since 0.6.0
 	 * @var string
 	 */
-	public const string HOLD_FEDERATION = 'hej_micro_hold_federation_on_gps_failure';
+	public const string HOLD_FEDERATION = 'hejmicroblog_hold_federation_on_gps_failure';
 
 	/**
 	 * Plugin version and slug of the last rewrite flush ("<version>|<slug>").
@@ -154,7 +154,7 @@ final class Options {
 	 * @since 0.1.0
 	 * @var string
 	 */
-	public const string REWRITE_STATE = 'hej_micro_rewrite_state';
+	public const string REWRITE_STATE = 'hejmicroblog_rewrite_state';
 
 	/**
 	 * Returns the URL base of the microblog.
@@ -195,7 +195,7 @@ final class Options {
 	/**
 	 * Whether camera data (EXIF) is shown by default.
 	 *
-	 * Micro posts can override this with the meta _hej_micro_show_exif.
+	 * Micro posts can override this with the meta _hejmicroblog_show_exif.
 	 *
 	 * @since 0.2.0
 	 *

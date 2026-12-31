@@ -1,0 +1,52 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "HEJ Microblog tests: migrate",
+		"description": "Throwaway site for tests/wordpress/run.sh: bin/migrate-prefix.php with invented data of 1.0.0-beta.2. Mounts: as in the other passes, and bin -> /bin-src.",
+		"author": "hej-microblog"
+	},
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "latest"
+	},
+	"steps": [
+		{
+			"step": "mkdir",
+			"path": "/wordpress/wp-content/mu-plugins"
+		},
+		{
+			"step": "cp",
+			"fromPath": "/tests/guard.php",
+			"toPath": "/wordpress/wp-content/mu-plugins/hej-microblog-tests-guard.php"
+		},
+		{
+			"step": "setSiteLanguage",
+			"language": "en_US"
+		},
+		{
+			"step": "installTheme",
+			"themeData": {
+				"resource": "wordpress.org/themes",
+				"slug": "twentytwentyfive"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "setSiteOptions",
+			"options": {
+				"permalink_structure": "/%postname%/",
+				"blog_public": "1"
+			}
+		},
+		{
+			"step": "activatePlugin",
+			"pluginPath": "hej-microblog/hej-microblog.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --skip-plugins=hej-microblog --require=/tests/log-bootstrap.php --exec='define( \"HEJMICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJMICROBLOG_TEST_LOG\", \"/output/migrate.log\" );' eval-file /tests/migrate-test.php"
+		}
+	]
+}

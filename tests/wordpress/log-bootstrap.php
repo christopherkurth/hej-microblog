@@ -1,7 +1,7 @@
 <?php
 /**
  * WP-CLI bootstrap of tests/wordpress/run.sh: copies everything WP-CLI logs
- * into the file named by the constant HEJ_MICROBLOG_TEST_LOG.
+ * into the file named by the constant HEJMICROBLOG_TEST_LOG.
  *
  * The Playground CLI shows the output of a blueprint step only when the step
  * fails; with this copy run.sh can show the result of every pass.
@@ -28,8 +28,8 @@ WP_CLI::set_logger(
 		 */
 		protected function write( $handle, $str ) {
 			// Checked here: --exec may define the constant after this file.
-			if ( defined( 'HEJ_MICROBLOG_TEST_LOG' ) ) {
-				file_put_contents( (string) HEJ_MICROBLOG_TEST_LOG, $str, FILE_APPEND );
+			if ( defined( 'HEJMICROBLOG_TEST_LOG' ) ) {
+				file_put_contents( (string) HEJMICROBLOG_TEST_LOG, $str, FILE_APPEND );
 			}
 			parent::write( $handle, $str );
 		}

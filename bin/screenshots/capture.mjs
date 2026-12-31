@@ -33,7 +33,7 @@ if ( ! base || ! user || ! pass || ! raw ) {
 
 // Notices of WordPress itself are not what the screenshots are about; the plugin's stay.
 const adminCss = `
-	.notice:not([class*="hej-micro"]), .update-nag, #wp-admin-bar-updates, #wp-admin-bar-comments,
+	.notice:not([class*="hej-microblog"]), .update-nag, #wp-admin-bar-updates, #wp-admin-bar-comments,
 	#wp-admin-bar-new-content, #screen-meta-links, #footer-upgrade { display: none !important; }
 `;
 
@@ -158,14 +158,14 @@ async function editor( sidebar ) {
 				editorStore.toggleEditorPanelEnabled( panel );
 			}
 		}
-		const microblog = 'hej-micro-sidebar/hej-micro-sidebar';
+		const microblog = 'hej-microblog-sidebar/hej-microblog-sidebar';
 		if ( ! select( 'core/editor' ).isEditorPanelOpened( microblog ) ) {
 			editorStore.toggleEditorPanelOpened( microblog );
 		}
 	}, sidebar );
 	// A guide or modal that was already open.
 	await page.keyboard.press( 'Escape' );
-	await page.locator( '.hej-micro-format-bar' ).waitFor();
+	await page.locator( '.hej-microblog-format-bar' ).waitFor();
 }
 
 /**
@@ -188,7 +188,8 @@ await Promise.all( [
 
 // The micro posts of the seed, newest first, to find them by format and text.
 const response = await page.request.get(
-	base + 'wp-json/wp/v2/hej_micro?per_page=50&_fields=id,link,format,content'
+	base +
+		'wp-json/wp/v2/hejmicroblog?per_page=50&_fields=id,link,format,content'
 );
 const posts = await response.json();
 
@@ -213,7 +214,7 @@ function find( format, text ) {
 const steps = {
 	// 1. A new status post in the block editor, with the format bar above the canvas.
 	1: async () => {
-		await admin( 'wp-admin/post-new.php?post_type=hej_micro' );
+		await admin( 'wp-admin/post-new.php?post_type=hejmicroblog' );
 		await editor( true );
 		const paragraph = canvas()
 			.locator( '[data-type="core/paragraph"]' )
@@ -232,7 +233,7 @@ const steps = {
 			.locator( '.editor-sidebar__panel-tabs [role="tab"]' )
 			.first()
 			.click();
-		await page.locator( '.hej-micro-sidebar' ).waitFor();
+		await page.locator( '.hej-microblog-sidebar' ).waitFor();
 		await page.mouse.move( 1140, 900 );
 		await page.evaluate( () =>
 			window.wp.data.dispatch( 'core/block-editor' ).clearSelectedBlock()
@@ -252,10 +253,10 @@ const steps = {
 		const post = find( 'image', 'First real hike' );
 		await admin( `wp-admin/post.php?post=${ post.id }&action=edit` );
 		await editor( true );
-		const list = page.locator( '.hej-micro-gps-list' );
+		const list = page.locator( '.hej-microblog-gps-list' );
 		await list.waitFor();
 		await page
-			.locator( '.hej-micro-sidebar' )
+			.locator( '.hej-microblog-sidebar' )
 			.evaluate( ( panel ) =>
 				panel.scrollIntoView( { block: 'start' } )
 			);
@@ -267,13 +268,13 @@ const steps = {
 	3: async () => {
 		await front( base + 'micro/' );
 		await settled();
-		await top( page.locator( '.hej-micro-feed' ), 24 );
+		await top( page.locator( '.hej-microblog-feed' ), 24 );
 		// The page goes on below the fold: entries that would be cut off are hidden, so the
 		// picture ends after a whole entry.
 		await page.evaluate( () => {
 			let cut = false;
 			for ( const entry of document.querySelectorAll(
-				'.hej-micro-feed .hej-micro-entry'
+				'.hej-microblog-feed .hej-microblog-entry'
 			) ) {
 				cut =
 					cut ||
@@ -291,13 +292,13 @@ const steps = {
 	4: async () => {
 		const post = find( 'gallery', 'coast path' );
 		await front( post.link );
-		const slider = page.locator( '[data-hej-micro-slider]' );
+		const slider = page.locator( '[data-hej-microblog-slider]' );
 		await top( slider, 120 );
 		// The second slide, so the counter and the dots show that it is a slider.
-		await slider.locator( '[data-hej-micro-slider-next]' ).click();
+		await slider.locator( '[data-hej-microblog-slider-next]' ).click();
 		await page.waitForFunction( () =>
 			document
-				.querySelector( '.hej-micro-slider__counter' )
+				.querySelector( '.hej-microblog-slider__counter' )
 				?.textContent.startsWith( '2' )
 		);
 		await page.mouse.move( 1200, 900 );
@@ -308,18 +309,18 @@ const steps = {
 	5: async () => {
 		const post = find( 'image', 'perfectly still' );
 		await front( post.link );
-		await page.locator( '.hej-micro-camera' ).first().waitFor();
+		await page.locator( '.hej-microblog-camera' ).first().waitFor();
 		await shot( 5 );
 	},
 
 	// 6. The admin list with the format column and filter; the menu item is current.
 	6: async () => {
-		await admin( 'wp-admin/edit.php?post_type=hej_micro' );
+		await admin( 'wp-admin/edit.php?post_type=hejmicroblog' );
 		// Not over a row, which would show its action links.
 		await page.mouse.move( 640, 110 );
 		await shot( 6 );
 		await page
-			.locator( '#menu-posts-hej_micro' )
+			.locator( '#menu-posts-hejmicroblog' )
 			.screenshot( { path: path.join( raw, 'menu-icon-current.png' ) } );
 	},
 
@@ -345,7 +346,7 @@ for ( const [ n, step ] of Object.entries( steps ) ) {
 if ( ! only.length ) {
 	await admin( 'wp-admin/index.php' );
 	await settled();
-	const item = page.locator( '#menu-posts-hej_micro' );
+	const item = page.locator( '#menu-posts-hejmicroblog' );
 	await page.mouse.move( 900, 900 );
 	await item.screenshot( {
 		path: path.join( raw, 'menu-icon-normal.png' ),

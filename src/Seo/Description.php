@@ -12,9 +12,9 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Seo;
+namespace HejChris\HejMicroblog\Seo;
 
-use HejChris\Microblog\FallbackTitle;
+use HejChris\HejMicroblog\FallbackTitle;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -50,12 +50,12 @@ final class Description {
 		 * Filters the maximum length of the meta description of a micro post.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param int     $length Characters. Default 160.
 		 * @param WP_Post $post   Micro post.
 		 */
-		$length = (int) apply_filters( 'hej_microblog_meta_description_length', self::LENGTH, $post );
+		$length = (int) apply_filters( 'hejmicroblog_meta_description_length', self::LENGTH, $post );
 
 		$description = self::shorten( $text, $length > 0 ? $length : self::LENGTH );
 
@@ -63,12 +63,12 @@ final class Description {
 		 * Filters the meta description of a micro post.
 		 *
 		 * @since 0.5.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param string  $description Plain text.
 		 * @param WP_Post $post        Micro post.
 		 */
-		$filtered = apply_filters( 'hej_microblog_meta_description', $description, $post );
+		$filtered = apply_filters( 'hejmicroblog_meta_description', $description, $post );
 
 		return is_string( $filtered ) ? $filtered : $description;
 	}

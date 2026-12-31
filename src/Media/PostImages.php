@@ -13,7 +13,7 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Media;
+namespace HejChris\HejMicroblog\Media;
 
 use WP_Post;
 

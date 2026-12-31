@@ -8,9 +8,9 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Gps\Formats;
+namespace HejChris\HejMicroblog\Gps\Formats;
 
-use HejChris\Microblog\Gps\Report;
+use HejChris\HejMicroblog\Gps\Report;
 use RuntimeException;
 
 defined( 'ABSPATH' ) || exit;

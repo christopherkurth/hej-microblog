@@ -1,8 +1,8 @@
 <?php
 /**
- * PSR-4 autoloader for the namespace HejChris\Microblog.
+ * PSR-4 autoloader for the namespace HejChris\HejMicroblog.
  *
- * Maps HejChris\Microblog\Admin\SettingsPage to src/Admin/SettingsPage.php.
+ * Maps HejChris\HejMicroblog\Admin\SettingsPage to src/Admin/SettingsPage.php.
  * The layout is the same as a Composer PSR-4 mapping, so Composer can take
  * over later without moving files.
  *
@@ -12,7 +12,7 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog;
+namespace HejChris\HejMicroblog;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -31,7 +31,7 @@ spl_autoload_register(
 			return;
 		}
 
-		$file = HEJ_MICROBLOG_DIR . '/src/' . str_replace( '\\', '/', $relative ) . '.php';
+		$file = HEJMICROBLOG_DIR . '/src/' . str_replace( '\\', '/', $relative ) . '.php';
 
 		if ( is_readable( $file ) ) {
 			require_once $file;

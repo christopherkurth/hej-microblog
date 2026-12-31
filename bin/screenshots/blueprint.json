@@ -40,7 +40,7 @@
 		},
 		{
 			"step": "wp-cli",
-			"command": "wp --user=admin --exec='define( \"HEJ_MICROBLOG_SCREENSHOTS_PLAYGROUND\", true );' eval-file /screenshots/seed.php --use-include"
+			"command": "wp --user=admin --exec='define( \"HEJMICROBLOG_SCREENSHOTS_PLAYGROUND\", true );' eval-file /screenshots/seed.php --use-include"
 		}
 	]
 }

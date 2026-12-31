@@ -40,11 +40,11 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Gps\Formats;
+namespace HejChris\HejMicroblog\Gps\Formats;
 
-use HejChris\Microblog\Gps\Reader;
-use HejChris\Microblog\Gps\Report;
-use HejChris\Microblog\Gps\Xmp;
+use HejChris\HejMicroblog\Gps\Reader;
+use HejChris\HejMicroblog\Gps\Report;
+use HejChris\HejMicroblog\Gps\Xmp;
 use RuntimeException;
 
 defined( 'ABSPATH' ) || exit;

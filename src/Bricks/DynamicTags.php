@@ -2,31 +2,31 @@
 /**
  * Bricks dynamic data tags of the group "Microblog".
  *
- * {micro_format}, {micro_format_label}, {micro_format_icon},
- * {micro_format_url}, {micro_title}, {micro_camera}, {micro_camera_body},
- * {micro_camera_lens}, {micro_camera_exposure}, {micro_location},
- * {micro_comments_url}, {micro_comments_label}.
+ * {hejmicroblog_format}, {hejmicroblog_format_label}, {hejmicroblog_format_icon},
+ * {hejmicroblog_format_url}, {hejmicroblog_title}, {hejmicroblog_camera}, {hejmicroblog_camera_body},
+ * {hejmicroblog_camera_lens}, {hejmicroblog_camera_exposure}, {hejmicroblog_location},
+ * {hejmicroblog_comments_url}, {hejmicroblog_comments_label}.
  *
  * Values are escaped here: text with esc_html, the URL with esc_url (raw in
- * the link context, Bricks escapes the attribute). {micro_format_icon} is a
+ * the link context, Bricks escapes the attribute). {hejmicroblog_format_icon} is a
  * sanitized inline SVG and is not escaped. Without a micro post or without
  * data the tag renders as ''. Camera data only if it is shown
- * (hej_microblog_show_exif()), the location only if it is public; both only on
+ * (hejmicroblog_show_exif()), the location only if it is public; both only on
  * the page of the micro post or with the option for lists
- * (hej_microblog_show_details()). The comments tags work everywhere (e.g. a
+ * (hejmicroblog_show_details()). The comments tags work everywhere (e.g. a
  * link "Write a comment" in the archive).
  *
  * @package hej-microblog
  * @since   0.4.0
- * @since   0.6.0 Added {micro_comments_url} and {micro_comments_label}.
+ * @since   0.6.0 Added {hejmicroblog_comments_url} and {hejmicroblog_comments_label}.
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Bricks;
+namespace HejChris\HejMicroblog\Bricks;
 
-use HejChris\Microblog\Display;
-use HejChris\Microblog\Output\PostData;
+use HejChris\HejMicroblog\Display;
+use HejChris\HejMicroblog\Output\PostData;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -39,20 +39,20 @@ defined( 'ABSPATH' ) || exit;
 final class DynamicTags {
 
 	/**
-	 * Tags with details (camera data, location), see hej_microblog_show_details().
+	 * Tags with details (camera data, location), see hejmicroblog_show_details().
 	 *
 	 * @since 0.4.0
 	 * @var string[]
 	 */
-	private const array DETAIL_TAGS = array( 'micro_camera', 'micro_camera_body', 'micro_camera_lens', 'micro_camera_exposure', 'micro_location' );
+	private const array DETAIL_TAGS = array( 'hejmicroblog_camera', 'hejmicroblog_camera_body', 'hejmicroblog_camera_lens', 'hejmicroblog_camera_exposure', 'hejmicroblog_location' );
 
 	/**
-	 * Pattern of a tag in content, e.g. {micro_format} or {micro_format:anything}.
+	 * Pattern of a tag in content, e.g. {hejmicroblog_format} or {hejmicroblog_format:anything}.
 	 *
 	 * @since 0.4.0
 	 * @var string
 	 */
-	private const string PATTERN = '/\{(micro_[a-z_]+)(?::[^{}]*)?\}/';
+	private const string PATTERN = '/\{(hejmicroblog_[a-z_]+)(?::[^{}]*)?\}/';
 
 	/**
 	 * Returns the tag names with their labels.
@@ -64,18 +64,18 @@ final class DynamicTags {
 	 */
 	public static function tags(): array {
 		return array(
-			'micro_format'          => __( 'Post format (slug)', 'hej-microblog' ),
-			'micro_format_label'    => __( 'Post format label', 'hej-microblog' ),
-			'micro_format_icon'     => __( 'Post format icon (SVG)', 'hej-microblog' ),
-			'micro_format_url'      => __( 'Post format archive URL', 'hej-microblog' ),
-			'micro_title'           => __( 'Fallback title', 'hej-microblog' ),
-			'micro_camera'          => __( 'Camera data', 'hej-microblog' ),
-			'micro_camera_body'     => __( 'Camera', 'hej-microblog' ),
-			'micro_camera_lens'     => __( 'Lens', 'hej-microblog' ),
-			'micro_camera_exposure' => __( 'Exposure (focal length, aperture, shutter speed, ISO)', 'hej-microblog' ),
-			'micro_location'        => __( 'Location', 'hej-microblog' ),
-			'micro_comments_url'    => __( 'Comments URL (#comments, #respond without comments)', 'hej-microblog' ),
-			'micro_comments_label'  => __( 'Comments label ("Write a comment", "3 comments")', 'hej-microblog' ),
+			'hejmicroblog_format'          => __( 'Post format (slug)', 'hej-microblog' ),
+			'hejmicroblog_format_label'    => __( 'Post format label', 'hej-microblog' ),
+			'hejmicroblog_format_icon'     => __( 'Post format icon (SVG)', 'hej-microblog' ),
+			'hejmicroblog_format_url'      => __( 'Post format archive URL', 'hej-microblog' ),
+			'hejmicroblog_title'           => __( 'Fallback title', 'hej-microblog' ),
+			'hejmicroblog_camera'          => __( 'Camera data', 'hej-microblog' ),
+			'hejmicroblog_camera_body'     => __( 'Camera', 'hej-microblog' ),
+			'hejmicroblog_camera_lens'     => __( 'Lens', 'hej-microblog' ),
+			'hejmicroblog_camera_exposure' => __( 'Exposure (focal length, aperture, shutter speed, ISO)', 'hej-microblog' ),
+			'hejmicroblog_location'        => __( 'Location', 'hej-microblog' ),
+			'hejmicroblog_comments_url'    => __( 'Comments URL (#comments, #respond without comments)', 'hej-microblog' ),
+			'hejmicroblog_comments_label'  => __( 'Comments label ("Write a comment", "3 comments")', 'hej-microblog' ),
 		);
 	}
 
@@ -140,7 +140,7 @@ final class DynamicTags {
 	 * @return mixed
 	 */
 	public static function render_content( $content, $post = null, $context = 'text' ) {
-		if ( ! is_string( $content ) || ! str_contains( $content, '{micro_' ) ) {
+		if ( ! is_string( $content ) || ! str_contains( $content, '{hejmicroblog_' ) ) {
 			return $content;
 		}
 
@@ -179,45 +179,45 @@ final class DynamicTags {
 		$format = PostData::format( $post );
 
 		switch ( $name ) {
-			case 'micro_format':
+			case 'hejmicroblog_format':
 				// "standard" without a format, like data-micro-format of the templates.
 				return esc_html( $format );
 
-			case 'micro_format_label':
+			case 'hejmicroblog_format_label':
 				return esc_html( PostData::format_label( $format ) );
 
-			case 'micro_format_icon':
+			case 'hejmicroblog_format_icon':
 				// Sanitized inline SVG (wp_kses in Formats), must not be escaped.
 				return PostData::format_icon( $format );
 
-			case 'micro_format_url':
+			case 'hejmicroblog_format_url':
 				$url = PostData::format_url( $format );
 				return 'link' === $context ? esc_url_raw( $url ) : esc_url( $url );
 
-			case 'micro_title':
+			case 'hejmicroblog_title':
 				return esc_html( PostData::title( $post ) );
 
-			case 'micro_camera':
+			case 'hejmicroblog_camera':
 				return esc_html( PostData::camera( $post ) );
 
-			case 'micro_camera_body':
+			case 'hejmicroblog_camera_body':
 				return esc_html( PostData::camera( $post, 'body' ) );
 
-			case 'micro_camera_lens':
+			case 'hejmicroblog_camera_lens':
 				return esc_html( PostData::camera( $post, 'lens' ) );
 
-			case 'micro_camera_exposure':
+			case 'hejmicroblog_camera_exposure':
 				return esc_html( PostData::camera( $post, 'exposure' ) );
 
-			case 'micro_location':
+			case 'hejmicroblog_location':
 				$location = PostData::location( $post );
 				return null === $location ? '' : esc_html( $location['text'] );
 
-			case 'micro_comments_url':
+			case 'hejmicroblog_comments_url':
 				$url = PostData::comments_url( $post );
 				return 'link' === $context ? esc_url_raw( $url ) : esc_url( $url );
 
-			case 'micro_comments_label':
+			case 'hejmicroblog_comments_label':
 				return esc_html( PostData::comments_label( $post ) );
 		}
 

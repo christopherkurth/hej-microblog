@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 'cli' === PHP_SAPI || exit( 1 );
 
-const HEJ_MICROBLOG_I18N_DOMAIN = 'hej-microblog';
+const HEJMICROBLOG_I18N_DOMAIN = 'hej-microblog';
 
 /**
  * Decodes a quoted PO string ("…" with C escapes).
@@ -34,7 +34,7 @@ const HEJ_MICROBLOG_I18N_DOMAIN = 'hej-microblog';
  * @param string $quoted The string with its quotes.
  * @return string
  */
-function hej_microblog_i18n_unquote( string $quoted ): string {
+function hejmicroblog_i18n_unquote( string $quoted ): string {
 	$inner = substr( trim( $quoted ), 1, -1 );
 
 	return strtr(
@@ -56,7 +56,7 @@ function hej_microblog_i18n_unquote( string $quoted ): string {
  * @return array<string, array{translations: string[], references: string[]}> Keyed like the MO
  *     key: msgctxt EOT msgid (without the plural).
  */
-function hej_microblog_i18n_read_po( string $file ): array {
+function hejmicroblog_i18n_read_po( string $file ): array {
 	$lines   = file( $file, FILE_IGNORE_NEW_LINES );
 	$entries = array();
 	$entry   = null;
@@ -127,7 +127,7 @@ function hej_microblog_i18n_read_po( string $file ): array {
 			}
 			$entry          ??= $new();
 			$entry['started'] = true;
-			$value            = hej_microblog_i18n_unquote( $match[3] );
+			$value            = hejmicroblog_i18n_unquote( $match[3] );
 
 			if ( 'msgctxt' === $match[1] ) {
 				$entry['msgctxt'] = $value;
@@ -147,7 +147,7 @@ function hej_microblog_i18n_read_po( string $file ): array {
 
 		// Continuation of the previous string.
 		if ( null !== $entry && str_starts_with( $line, '"' ) ) {
-			$value = hej_microblog_i18n_unquote( $line );
+			$value = hejmicroblog_i18n_unquote( $line );
 
 			if ( 'msgctxt' === $field ) {
 				$entry['msgctxt'] .= $value;
@@ -170,7 +170,7 @@ function hej_microblog_i18n_read_po( string $file ): array {
  * @param string $file Path.
  * @return array<string, string[]>|null Translations by key (msgctxt EOT msgid), null if unreadable.
  */
-function hej_microblog_i18n_read_mo( string $file ): ?array {
+function hejmicroblog_i18n_read_mo( string $file ): ?array {
 	$data = file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- CLI script without WordPress.
 
 	if ( false === $data || strlen( $data ) < 28 ) {
@@ -216,7 +216,7 @@ function hej_microblog_i18n_read_mo( string $file ): ?array {
  * @param array<string, string[]> $actual   From the compiled file.
  * @return string[] Differences, readable.
  */
-function hej_microblog_i18n_diff( array $expected, array $actual ): array {
+function hejmicroblog_i18n_diff( array $expected, array $actual ): array {
 	$problems = array();
 	$label    = static fn( string $key ): string => '"' . str_replace( "\4", '" (context) "', $key ) . '"';
 
@@ -244,98 +244,98 @@ function hej_microblog_i18n_diff( array $expected, array $actual ): array {
  * @param string[] $problems Differences.
  * @return void
  */
-function hej_microblog_i18n_report( string $file, string $po, string $fix, array $problems ): void {
+function hejmicroblog_i18n_report( string $file, string $po, string $fix, array $problems ): void {
 	fwrite( STDERR, "{$file} does not match {$po} (" . count( $problems ) . " differences): run {$fix}.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- CLI output.
 	foreach ( array_slice( $problems, 0, 5 ) as $problem ) {
 		fwrite( STDERR, "  - {$problem}\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- CLI output.
 	}
 }
 
-$hej_microblog_i18n_root = $argv[1] ?? dirname( __DIR__ );
-if ( ! is_dir( $hej_microblog_i18n_root ) || ! chdir( $hej_microblog_i18n_root ) ) {
-	fwrite( STDERR, "No such folder: {$hej_microblog_i18n_root}\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- CLI output.
+$hejmicroblog_i18n_root = $argv[1] ?? dirname( __DIR__ );
+if ( ! is_dir( $hejmicroblog_i18n_root ) || ! chdir( $hejmicroblog_i18n_root ) ) {
+	fwrite( STDERR, "No such folder: {$hejmicroblog_i18n_root}\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- CLI output.
 	exit( 2 );
 }
 
-$hej_microblog_i18n_status = 0;
-$hej_microblog_i18n_files  = glob( 'languages/' . HEJ_MICROBLOG_I18N_DOMAIN . '-*.po' );
+$hejmicroblog_i18n_status = 0;
+$hejmicroblog_i18n_files  = glob( 'languages/' . HEJMICROBLOG_I18N_DOMAIN . '-*.po' );
 
-foreach ( false === $hej_microblog_i18n_files ? array() : $hej_microblog_i18n_files as $hej_microblog_i18n_po ) {
-	$hej_microblog_i18n_base    = substr( $hej_microblog_i18n_po, 0, -3 );
-	$hej_microblog_i18n_entries = hej_microblog_i18n_read_po( $hej_microblog_i18n_po );
-	$hej_microblog_i18n_php     = array();
-	foreach ( $hej_microblog_i18n_entries as $hej_microblog_i18n_key => $hej_microblog_i18n_entry ) {
-		$hej_microblog_i18n_refs = $hej_microblog_i18n_entry['references'];
-		if ( array() === $hej_microblog_i18n_refs || array() !== array_filter( $hej_microblog_i18n_refs, static fn( string $reference ): bool => ! str_ends_with( $reference, '.js' ) ) ) {
-			$hej_microblog_i18n_php[ $hej_microblog_i18n_key ] = $hej_microblog_i18n_entry['translations'];
+foreach ( false === $hejmicroblog_i18n_files ? array() : $hejmicroblog_i18n_files as $hejmicroblog_i18n_po ) {
+	$hejmicroblog_i18n_base    = substr( $hejmicroblog_i18n_po, 0, -3 );
+	$hejmicroblog_i18n_entries = hejmicroblog_i18n_read_po( $hejmicroblog_i18n_po );
+	$hejmicroblog_i18n_php     = array();
+	foreach ( $hejmicroblog_i18n_entries as $hejmicroblog_i18n_key => $hejmicroblog_i18n_entry ) {
+		$hejmicroblog_i18n_refs = $hejmicroblog_i18n_entry['references'];
+		if ( array() === $hejmicroblog_i18n_refs || array() !== array_filter( $hejmicroblog_i18n_refs, static fn( string $reference ): bool => ! str_ends_with( $reference, '.js' ) ) ) {
+			$hejmicroblog_i18n_php[ $hejmicroblog_i18n_key ] = $hejmicroblog_i18n_entry['translations'];
 		}
 	}
 
 	// .mo
-	$hej_microblog_i18n_mo = hej_microblog_i18n_read_mo( $hej_microblog_i18n_base . '.mo' );
-	if ( null === $hej_microblog_i18n_mo ) {
-		fwrite( STDERR, "{$hej_microblog_i18n_base}.mo is missing or unreadable: run wp i18n make-mo languages.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- CLI output.
-		$hej_microblog_i18n_status = 1;
+	$hejmicroblog_i18n_mo = hejmicroblog_i18n_read_mo( $hejmicroblog_i18n_base . '.mo' );
+	if ( null === $hejmicroblog_i18n_mo ) {
+		fwrite( STDERR, "{$hejmicroblog_i18n_base}.mo is missing or unreadable: run wp i18n make-mo languages.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- CLI output.
+		$hejmicroblog_i18n_status = 1;
 	} else {
-		$hej_microblog_i18n_problems = hej_microblog_i18n_diff( $hej_microblog_i18n_php, $hej_microblog_i18n_mo );
-		if ( array() !== $hej_microblog_i18n_problems ) {
-			hej_microblog_i18n_report( $hej_microblog_i18n_base . '.mo', $hej_microblog_i18n_po, 'wp i18n make-mo languages', $hej_microblog_i18n_problems );
-			$hej_microblog_i18n_status = 1;
+		$hejmicroblog_i18n_problems = hejmicroblog_i18n_diff( $hejmicroblog_i18n_php, $hejmicroblog_i18n_mo );
+		if ( array() !== $hejmicroblog_i18n_problems ) {
+			hejmicroblog_i18n_report( $hejmicroblog_i18n_base . '.mo', $hejmicroblog_i18n_po, 'wp i18n make-mo languages', $hejmicroblog_i18n_problems );
+			$hejmicroblog_i18n_status = 1;
 		}
 	}
 
 	// Script JSON, one per referenced script.
-	$hej_microblog_i18n_scripts = array();
-	foreach ( $hej_microblog_i18n_entries as $hej_microblog_i18n_key => $hej_microblog_i18n_entry ) {
-		foreach ( $hej_microblog_i18n_entry['references'] as $hej_microblog_i18n_reference ) {
-			if ( str_ends_with( $hej_microblog_i18n_reference, '.js' ) ) {
-				$hej_microblog_i18n_scripts[ $hej_microblog_i18n_reference ][ $hej_microblog_i18n_key ] = $hej_microblog_i18n_entry['translations'];
+	$hejmicroblog_i18n_scripts = array();
+	foreach ( $hejmicroblog_i18n_entries as $hejmicroblog_i18n_key => $hejmicroblog_i18n_entry ) {
+		foreach ( $hejmicroblog_i18n_entry['references'] as $hejmicroblog_i18n_reference ) {
+			if ( str_ends_with( $hejmicroblog_i18n_reference, '.js' ) ) {
+				$hejmicroblog_i18n_scripts[ $hejmicroblog_i18n_reference ][ $hejmicroblog_i18n_key ] = $hejmicroblog_i18n_entry['translations'];
 			}
 		}
 	}
 
 	// JSON files of this locale that no script with strings in the .po needs any more.
-	$hej_microblog_i18n_needed = array_map( static fn( string $script ): string => $hej_microblog_i18n_base . '-' . md5( $script ) . '.json', array_keys( $hej_microblog_i18n_scripts ) );
-	$hej_microblog_i18n_found  = glob( $hej_microblog_i18n_base . '-*.json' );
-	foreach ( array_diff( false === $hej_microblog_i18n_found ? array() : $hej_microblog_i18n_found, $hej_microblog_i18n_needed ) as $hej_microblog_i18n_stale ) {
-		fwrite( STDERR, "{$hej_microblog_i18n_stale} belongs to no script with strings in {$hej_microblog_i18n_po}: remove it and run wp i18n make-json languages.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- CLI output.
-		$hej_microblog_i18n_status = 1;
+	$hejmicroblog_i18n_needed = array_map( static fn( string $script ): string => $hejmicroblog_i18n_base . '-' . md5( $script ) . '.json', array_keys( $hejmicroblog_i18n_scripts ) );
+	$hejmicroblog_i18n_found  = glob( $hejmicroblog_i18n_base . '-*.json' );
+	foreach ( array_diff( false === $hejmicroblog_i18n_found ? array() : $hejmicroblog_i18n_found, $hejmicroblog_i18n_needed ) as $hejmicroblog_i18n_stale ) {
+		fwrite( STDERR, "{$hejmicroblog_i18n_stale} belongs to no script with strings in {$hejmicroblog_i18n_po}: remove it and run wp i18n make-json languages.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- CLI output.
+		$hejmicroblog_i18n_status = 1;
 	}
 
-	foreach ( $hej_microblog_i18n_scripts as $hej_microblog_i18n_script => $hej_microblog_i18n_expected ) {
-		$hej_microblog_i18n_json = $hej_microblog_i18n_base . '-' . md5( $hej_microblog_i18n_script ) . '.json';
+	foreach ( $hejmicroblog_i18n_scripts as $hejmicroblog_i18n_script => $hejmicroblog_i18n_expected ) {
+		$hejmicroblog_i18n_json = $hejmicroblog_i18n_base . '-' . md5( $hejmicroblog_i18n_script ) . '.json';
 
-		if ( ! is_file( $hej_microblog_i18n_script ) ) {
-			fwrite( STDERR, "{$hej_microblog_i18n_po} references {$hej_microblog_i18n_script}, which does not exist: update the .pot and .po.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- CLI output.
-			$hej_microblog_i18n_status = 1;
+		if ( ! is_file( $hejmicroblog_i18n_script ) ) {
+			fwrite( STDERR, "{$hejmicroblog_i18n_po} references {$hejmicroblog_i18n_script}, which does not exist: update the .pot and .po.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- CLI output.
+			$hejmicroblog_i18n_status = 1;
 			continue;
 		}
 
-		$hej_microblog_i18n_raw  = is_file( $hej_microblog_i18n_json ) ? file_get_contents( $hej_microblog_i18n_json ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- CLI script without WordPress.
-		$hej_microblog_i18n_data = false === $hej_microblog_i18n_raw ? null : json_decode( $hej_microblog_i18n_raw, true );
+		$hejmicroblog_i18n_raw  = is_file( $hejmicroblog_i18n_json ) ? file_get_contents( $hejmicroblog_i18n_json ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- CLI script without WordPress.
+		$hejmicroblog_i18n_data = false === $hejmicroblog_i18n_raw ? null : json_decode( $hejmicroblog_i18n_raw, true );
 
-		if ( ! is_array( $hej_microblog_i18n_data ) || ! isset( $hej_microblog_i18n_data['locale_data']['messages'] ) || ! is_array( $hej_microblog_i18n_data['locale_data']['messages'] ) ) {
-			fwrite( STDERR, "{$hej_microblog_i18n_json} ({$hej_microblog_i18n_script}) is missing or unreadable: run wp i18n make-json languages.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- CLI output.
-			$hej_microblog_i18n_status = 1;
+		if ( ! is_array( $hejmicroblog_i18n_data ) || ! isset( $hejmicroblog_i18n_data['locale_data']['messages'] ) || ! is_array( $hejmicroblog_i18n_data['locale_data']['messages'] ) ) {
+			fwrite( STDERR, "{$hejmicroblog_i18n_json} ({$hejmicroblog_i18n_script}) is missing or unreadable: run wp i18n make-json languages.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- CLI output.
+			$hejmicroblog_i18n_status = 1;
 			continue;
 		}
 
-		$hej_microblog_i18n_actual = $hej_microblog_i18n_data['locale_data']['messages'];
-		unset( $hej_microblog_i18n_actual[''] );
+		$hejmicroblog_i18n_actual = $hejmicroblog_i18n_data['locale_data']['messages'];
+		unset( $hejmicroblog_i18n_actual[''] );
 
-		$hej_microblog_i18n_problems = hej_microblog_i18n_diff( $hej_microblog_i18n_expected, $hej_microblog_i18n_actual );
-		if ( ( $hej_microblog_i18n_data['source'] ?? '' ) !== $hej_microblog_i18n_script ) {
-			$hej_microblog_i18n_problems[] = 'source is "' . ( $hej_microblog_i18n_data['source'] ?? '' ) . '", not "' . $hej_microblog_i18n_script . '"';
+		$hejmicroblog_i18n_problems = hejmicroblog_i18n_diff( $hejmicroblog_i18n_expected, $hejmicroblog_i18n_actual );
+		if ( ( $hejmicroblog_i18n_data['source'] ?? '' ) !== $hejmicroblog_i18n_script ) {
+			$hejmicroblog_i18n_problems[] = 'source is "' . ( $hejmicroblog_i18n_data['source'] ?? '' ) . '", not "' . $hejmicroblog_i18n_script . '"';
 		}
-		if ( array() !== $hej_microblog_i18n_problems ) {
-			hej_microblog_i18n_report( $hej_microblog_i18n_json . " ({$hej_microblog_i18n_script})", $hej_microblog_i18n_po, 'wp i18n make-json languages', $hej_microblog_i18n_problems );
-			$hej_microblog_i18n_status = 1;
+		if ( array() !== $hejmicroblog_i18n_problems ) {
+			hejmicroblog_i18n_report( $hejmicroblog_i18n_json . " ({$hejmicroblog_i18n_script})", $hejmicroblog_i18n_po, 'wp i18n make-json languages', $hejmicroblog_i18n_problems );
+			$hejmicroblog_i18n_status = 1;
 		}
 	}
 }
 
-if ( 0 === $hej_microblog_i18n_status ) {
+if ( 0 === $hejmicroblog_i18n_status ) {
 	echo 'Translations match their .po files.', "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI output.
 }
 
-exit( $hej_microblog_i18n_status ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Exit code.
+exit( $hejmicroblog_i18n_status ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Exit code.

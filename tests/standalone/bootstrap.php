@@ -17,15 +17,15 @@ declare(strict_types=1);
 if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' );
 }
-if ( ! defined( 'HEJ_MICROBLOG_TEST_SRC' ) ) {
-	define( 'HEJ_MICROBLOG_TEST_SRC', dirname( __DIR__, 2 ) . '/src/' );
+if ( ! defined( 'HEJMICROBLOG_TEST_SRC' ) ) {
+	define( 'HEJMICROBLOG_TEST_SRC', dirname( __DIR__, 2 ) . '/src/' );
 }
 
 spl_autoload_register(
 	static function ( string $class_name ): void {
-		$prefix = 'HejChris\\Microblog\\';
+		$prefix = 'HejChris\\HejMicroblog\\';
 		if ( str_starts_with( $class_name, $prefix ) ) {
-			$file = HEJ_MICROBLOG_TEST_SRC . str_replace( '\\', '/', substr( $class_name, strlen( $prefix ) ) ) . '.php';
+			$file = HEJMICROBLOG_TEST_SRC . str_replace( '\\', '/', substr( $class_name, strlen( $prefix ) ) ) . '.php';
 			if ( is_readable( $file ) ) {
 				require_once $file;
 			}
@@ -37,7 +37,7 @@ error_reporting( E_ALL );
 set_error_handler(
 	static function ( int $errno, string $message, string $file, int $line ): bool {
 		// Deprecations and warnings of the plugin are test failures, unless silenced on purpose (@).
-		if ( str_starts_with( $file, HEJ_MICROBLOG_TEST_SRC ) && 0 !== ( error_reporting() & $errno ) ) {
+		if ( str_starts_with( $file, HEJMICROBLOG_TEST_SRC ) && 0 !== ( error_reporting() & $errno ) ) {
 			fail( sprintf( 'PHP error %d in %s:%d: %s', $errno, basename( $file ), $line, $message ) );
 		}
 		return false;

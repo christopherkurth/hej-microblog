@@ -1,0 +1,68 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "HEJ Microblog tests: hej-location",
+		"description": "Throwaway site for tests/wordpress/run.sh: HEJ Microblog with the unchanged release ZIP of HEJ Location. Mounts: as in the other passes, and the unpacked ZIP -> /wordpress/wp-content/plugins/hej-location.",
+		"author": "hej-microblog"
+	},
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "latest"
+	},
+	"steps": [
+		{
+			"step": "mkdir",
+			"path": "/wordpress/wp-content/mu-plugins"
+		},
+		{
+			"step": "cp",
+			"fromPath": "/tests/guard.php",
+			"toPath": "/wordpress/wp-content/mu-plugins/hej-microblog-tests-guard.php"
+		},
+		{
+			"step": "setSiteLanguage",
+			"language": "en_US"
+		},
+		{
+			"step": "installTheme",
+			"themeData": {
+				"resource": "wordpress.org/themes",
+				"slug": "twentytwentyfive"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "setSiteOptions",
+			"options": {
+				"permalink_structure": "/%postname%/",
+				"blog_public": "1"
+			}
+		},
+		{
+			"step": "activatePlugin",
+			"pluginPath": "hej-location/hej-location.php"
+		},
+		{
+			"step": "activatePlugin",
+			"pluginPath": "hej-microblog/hej-microblog.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp eval 'update_option( \"hejlocation_settings\", array( \"post_types\" => array( \"post\", \"hejmicroblog\" ) ) );'"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --require=/tests/log-bootstrap.php --exec='define( \"HEJMICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJMICROBLOG_TEST_LOG\", \"/output/hej-location-enabled.log\" ); define( \"HEJMICROBLOG_TEST_STAGE\", \"enabled\" );' eval-file /tests/location-test.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp eval 'update_option( \"hejlocation_settings\", array( \"post_types\" => array( \"post\" ) ) );'"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --require=/tests/log-bootstrap.php --exec='define( \"HEJMICROBLOG_TESTS_PLAYGROUND\", true ); define( \"HEJMICROBLOG_TEST_LOG\", \"/output/hej-location-disabled.log\" ); define( \"HEJMICROBLOG_TEST_STAGE\", \"disabled\" );' eval-file /tests/location-test.php"
+		}
+	]
+}

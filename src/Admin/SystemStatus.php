@@ -14,10 +14,10 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Admin;
+namespace HejChris\HejMicroblog\Admin;
 
-use HejChris\Microblog\Gps\FileProcessor;
-use HejChris\Microblog\PostType;
+use HejChris\HejMicroblog\Gps\FileProcessor;
+use HejChris\HejMicroblog\PostType;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -34,7 +34,7 @@ final class SystemStatus {
 	 * @since 0.3.0
 	 * @var string
 	 */
-	public const string ACTIVATION_TRANSIENT = 'hej_micro_activation_check';
+	public const string ACTIVATION_TRANSIENT = 'hejmicroblog_activation_check';
 
 	/**
 	 * Registers the hooks.
@@ -110,11 +110,11 @@ final class SystemStatus {
 		 * Filters the checks of the system status.
 		 *
 		 * @since 0.3.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param array<string, array{label: string, ok: bool, required: bool, message: string}> $checks Checks.
 		 */
-		$filtered = apply_filters( 'hej_microblog_system_status', $checks );
+		$filtered = apply_filters( 'hejmicroblog_system_status', $checks );
 
 		return is_array( $filtered ) ? $filtered : $checks;
 	}
@@ -150,7 +150,7 @@ final class SystemStatus {
 	 */
 	public static function render_section(): void {
 		echo '<p>' . esc_html__( 'What the removal of location data from images and videos of micro posts needs on this server.', 'hej-microblog' ) . '</p>';
-		echo '<ul class="hej-micro-status">';
+		echo '<ul class="hej-microblog-status">';
 
 		foreach ( self::checks() as $check ) {
 			if ( ! empty( $check['ok'] ) ) {

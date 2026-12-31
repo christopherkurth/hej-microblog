@@ -10,7 +10,7 @@
  * unchanged.
  *
  * - Support: not added by HEJ Microblog. The filter
- *   hej_microblog_activitypub_support (default false) can add it in code.
+ *   hejmicroblog_activitypub_support (default false) can add it in code.
  * - Object type: always "Note" (activitypub_post_object_type), so no name
  *   and no summary; the content template has no [ap_title]
  *   (activitypub_object_content_template).
@@ -35,11 +35,11 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Fediverse;
+namespace HejChris\HejMicroblog\Fediverse;
 
-use HejChris\Microblog\Display;
-use HejChris\Microblog\Output\PostData;
-use HejChris\Microblog\PostType;
+use HejChris\HejMicroblog\Display;
+use HejChris\HejMicroblog\Output\PostData;
+use HejChris\HejMicroblog\PostType;
 use WP_Comment;
 use WP_Post;
 
@@ -140,11 +140,11 @@ final class ActivityPub {
 		 * to federate micro posts regardless of that selection.
 		 *
 		 * @since 0.6.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param bool $support Default false.
 		 */
-		if ( self::is_active() && true === apply_filters( 'hej_microblog_activitypub_support', false ) ) {
+		if ( self::is_active() && true === apply_filters( 'hejmicroblog_activitypub_support', false ) ) {
 			add_post_type_support( PostType::NAME, 'activitypub' );
 		}
 	}
@@ -297,9 +297,10 @@ final class ActivityPub {
 	}
 
 	/**
-	 * Location of a micro post only if it is public.
+	 * Location of a micro post only if it is public, never of a post with a password.
 	 *
 	 * @since 0.6.0
+	 * @since 1.0.0-rc.1 Null for posts with a password.
 	 *
 	 * @param mixed $place Place object of ActivityPub.
 	 * @param mixed $post  Post.
@@ -310,7 +311,9 @@ final class ActivityPub {
 			return $place;
 		}
 
-		$location = PostData::location( $post );
+		// Not post_password_required(): it is false for an author who saves in the editor (REST),
+		// but nobody on another server has entered the password.
+		$location = '' === (string) $post->post_password ? PostData::location( $post ) : null;
 
 		if ( null === $location || null === $location['latitude'] || null === $location['longitude'] ) {
 			return null;
@@ -330,12 +333,12 @@ final class ActivityPub {
 		 * Filters the ActivityStreams Place of a micro post (only public locations).
 		 *
 		 * @since 0.6.0
-		 * @since 1.0.0-beta.2 Renamed to the prefix hej_microblog_ (old name in CHANGELOG.md).
+		 * @since 1.0.0-rc.1 Renamed to the prefix hejmicroblog_ (old name in CHANGELOG.md).
 		 *
 		 * @param array<string, mixed>|null $place Place with type, latitude, longitude and name; null for none.
 		 * @param WP_Post                   $post  Micro post.
 		 */
-		return apply_filters( 'hej_microblog_activitypub_location', $micro_place, $post );
+		return apply_filters( 'hejmicroblog_activitypub_location', $micro_place, $post );
 	}
 
 	/**

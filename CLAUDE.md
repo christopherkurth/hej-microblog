@@ -10,29 +10,29 @@ Git Updater integration.
 
 ## Architecture
 
-- Bootstrap `hej-microblog.php`: constants `HEJ_MICROBLOG_VERSION` (literal, checked by
-  `bin/check-version.sh`), `HEJ_MICROBLOG_FILE`, `HEJ_MICROBLOG_DIR`; `includes/autoload.php`
-  (PSR-4 for `HejChris\Microblog\` from `src/`, no Composer at runtime), `includes/functions.php`
-  (public `hej_microblog_*()` functions), activation/deactivation (`Lifecycle`), then `Plugin::boot()`.
+- Bootstrap `hej-microblog.php`: constants `HEJMICROBLOG_VERSION` (literal, checked by
+  `bin/check-version.sh`), `HEJMICROBLOG_FILE`, `HEJMICROBLOG_DIR`; `includes/autoload.php`
+  (PSR-4 for `HejChris\HejMicroblog\` from `src/`, no Composer at runtime), `includes/functions.php`
+  (public `hejmicroblog_*()` functions), activation/deactivation (`Lifecycle`), then `Plugin::boot()`.
 - `Plugin::boot()` is the one place that wires components. Every class registers its own hooks in a
   static `register()`; admin-only classes are booted inside `is_admin()`.
-- Data model (stable, see "Stability" in readme.md): post type `hej_micro` (`PostType::NAME`),
-  timestamp slugs locked after publishing (`PostSlug`, meta `_hej_micro_slug_locked`), post meta
-  `_hej_micro_*` (`PostMeta`), Geodata `geo_*` (`Location\GeoMeta`, registered only if nobody else
-  did), attachment meta `_hej_micro_gps*`, options `hej_micro_*` (`Options`, per site).
+- Data model (stable, see "Stability" in readme.md): post type `hejmicroblog` (`PostType::NAME`),
+  timestamp slugs locked after publishing (`PostSlug`, meta `_hejmicroblog_slug_locked`), post meta
+  `_hejmicroblog_*` (`PostMeta`), Geodata `geo_*` (`Location\GeoMeta`, registered only if nobody else
+  did), attachment meta `_hejmicroblog_gps*`, options `hejmicroblog_*` (`Options`, per site).
 - URLs: base `Options::get_slug()` (default `micro`); `Rewrite` adds `/<base>/<format>/` with feeds
-  and pagination and restores `post_type=hej_micro` after core's `_post_format_request()`.
+  and pagination and restores `post_type=hejmicroblog` after core's `_post_format_request()`.
   `Rewrite::maybe_flush()` (init 99) regenerates the rules once whenever `<version>|<slug>` changes
-  (option `hej_micro_rewrite_state`). Keep it: updates run no activation hook.
+  (option `hejmicroblog_rewrite_state`). Keep it: updates run no activation hook.
 - Assets: `Assets::path()` / `Assets::url()` (`plugins_url()`) / `Assets::version()` (mtime).
   `assets/js/` is plain JavaScript with the WordPress globals, no build step.
 - I18n: `I18n::load()` calls `load_plugin_textdomain()` on `after_setup_theme`; scripts get
-  `wp_set_script_translations( …, HEJ_MICROBLOG_DIR . '/languages' )`.
+  `wp_set_script_translations( …, HEJMICROBLOG_DIR . '/languages' )`.
 - Location data of photos and videos (`Gps\*`, `Media\AttachmentGps`): removed in place without
-  re-encoding, on `add_attachment`, `wp_generate_attachment_metadata` and `save_post_hej_micro` (priority 5,
-  before ActivityPub schedules federation). Values are stored privately in `_hej_micro_gps`, never
+  re-encoding, on `add_attachment`, `wp_generate_attachment_metadata` and `save_post_hejmicroblog` (priority 5,
+  before ActivityPub schedules federation). Values are stored privately in `_hejmicroblog_gps`, never
   output; only "Use location from photo" (`Location\FromImage`, REST) copies them into `geo_*`, and
-  only while `Location\LocationUi::enabled()` (filter `hej_microblog_location_ui`, one decision for
+  only while `Location\LocationUi::enabled()` (filter `hejmicroblog_location_ui`, one decision for
   panel and REST route).
 - `src/Gps` works without WordPress. Images: `Formats\Jpeg`, `Png`, `Webp`, `Isobmff` (HEIC/AVIF).
   Videos: `Formats\Movie` (MP4/MOV/3GP, streams through a `Gps\Reader`: `FileReader` or
@@ -45,9 +45,17 @@ Git Updater integration.
   becomes `unexpected_error` (never escapes, temporary file deleted). Position tracks are reported
   (`location_track`), not removed. `PostImages::ids()` stays images only (SEO, social image, camera
   data); `PostImages::media_ids()` adds videos for the GPS hooks, the federation gate and WP-CLI.
-- HEJ Location (`Location\HejLocation`): answers `hej_location_attachment_gps` (priority 10) with
-  `{ lat, lng, captured_at }` from `hej_microblog_get_attachment_gps()`, keeps an earlier answer,
-  `null` without data. HEJ Location hides the location panel through `hej_microblog_location_ui`.
+- HEJ Location (`Location\HejLocation`, 1.0.4 or later): `is_responsible()` = HEJ Location registered
+  `_hejlocation_exact` for micro posts, i.e. they are enabled there. Then `LocationUi::enabled()` is
+  false before its filter is asked, and nothing of this plugin writes `geo_*`. `GeoMeta` registers on
+  init 30, after HEJ Location (25). `has_location()`: a post that still has its location while the
+  type is not enabled gets no photo button (`FromImage` answers 409). HEJ Location knows nothing of this
+  plugin's post type, so the decision is made here. Answers `hejlocation_attachment_gps` (priority 10)
+  with `{ lat, lng, captured_at }` from `hejmicroblog_get_attachment_gps()`, keeps an earlier answer,
+  `null` without data.
+- A location goes out only through `Output\PostData::location()`: nothing while the password is
+  required (before any filter), and every `geo_public` row must be `1`. ActivityPub gets none for a
+  post with a password.
 - Output: `Output\RenderContext` (`single`, `list`, `feed`, `federation`; syndication contexts get
   plain markup), `Output\PostData` is the one API for blocks (`blocks/`, `Blocks\*`), Bricks
   (`Bricks\*`, loaded from `includes/bricks.php` on `after_setup_theme` only if Bricks is active)
@@ -58,26 +66,30 @@ Git Updater integration.
   `SEOPRESS_VERSION`), ActivityPub (`Fediverse\*`, constant `ACTIVITYPUB_PLUGIN_VERSION`; federation
   is chosen only in the ActivityPub settings), Image Socialiser (`Seo\ImageSocialiser`), Bricks.
   PHPStan knows them through the stubs in `tests/phpstan/`.
-- REST `hej-micro/v1` (`Rest\GpsController`, `Rest\LocationController`; for the plugin's own editor,
-  not a public API). WP-CLI `wp hej-micro gps …`, `wp hej-micro image-socialiser sync-titles`.
-- `uninstall.php` removes all `hej_micro_*` options on every site; content only where the site
-  enabled `hej_micro_delete_data_on_uninstall`.
+- REST `hej-microblog/v1` (`Rest\GpsController`, `Rest\LocationController`; for the plugin's own editor,
+  not a public API). WP-CLI `wp hej-microblog gps …`, `wp hej-microblog image-socialiser sync-titles`.
+- `uninstall.php` removes all `hejmicroblog_*` options on every site; content only where the site
+  enabled `hejmicroblog_delete_data_on_uninstall`.
 
 ## Rules
 
 - No functional changes unless asked: post type, meta keys, options, public functions, REST routes
   and URLs stay as they are.
-- Since 1.0.0-beta.2 hooks and public functions are `hej_microblog_…` (no slash, no aliases for the
-  old names; table in CHANGELOG.md). Stored data and interfaces keep the short names: post type
-  `hej_micro` (and core hooks such as `save_post_hej_micro`), meta `_hej_micro_…`, options
-  `hej_micro_…`, blocks and REST `hej-micro/…`, REST error codes `hej_micro_…`, `wp hej-micro`, Bricks
-  tags `{micro_…}` and condition `hej_micro_post_format`, CSS classes, handles, URLs, template slugs.
-  Option and function names look alike (`hej_micro_show_exif` option vs. `hej_microblog_show_exif()`):
-  never search and replace blindly.
+- Names since 1.0.0-rc.1, no aliases for older ones (table in CHANGELOG.md):
+  - `hejmicroblog_…` for functions, hooks, options, transients, settings groups, columns, error codes;
+    `_hejmicroblog_…` for meta; `hejmicroblog` for the post type (so `save_post_hejmicroblog`) and the
+    Bricks group; `{hejmicroblog_…}` for Bricks tags, `hejmicroblog_post_format` for the condition.
+  - `HEJMICROBLOG_…` for constants, `HejChris\HejMicroblog\` as namespace, `hejmicroblog…` for JS
+    globals, `hejmicroblog-…` for script and style handles.
+  - `hej-microblog` for blocks (`hej-microblog/format`), REST `hej-microblog/v1`, `wp hej-microblog`,
+    CSS classes, custom properties, element IDs and `registerPlugin()` names.
+  - Not prefixed on purpose: `geo_*`, the URL base `micro`, timestamp slugs, `data-micro-format`.
+  - Names of different kinds may be equal (`hejmicroblog_show_exif` is an option, a filter and a
+    function): never search and replace blindly.
+- Old names appear only in CHANGELOG.md, the older entries of readme.txt, `bin/migrate-prefix.php`
+  and its test. Whoever renames stored data again extends the script and its test.
 - PHP 8.3+, WordPress 6.7+. `declare(strict_types=1);` in every PHP file.
-- Namespace `HejChris\Microblog\`, PSR-4 class files in `src/` named like the class
-  (`SettingsPage.php`). Prefixes: functions, hooks and globals `hej_microblog_`, options `hej_micro_`,
-  post meta `_hej_micro_`, constants `HEJ_MICROBLOG_`. Exception: `geo_*`.
+- PSR-4 class files in `src/` are named like the class (`SettingsPage.php`).
 - Slug and text domain `hej-microblog`. Display name "HEJ Microblog".
 - WPCS 3: tabs, Yoda conditions, long `array()`, full docblocks with `@since`. New or changed
   elements get `@since 1.0.0-rc.1` until the version is raised.
@@ -103,7 +115,8 @@ The exact WP-CLI command (PHP binary, `--url`) and which sites hold real data ar
 - `composer test` — tests without WordPress (`tests/standalone/`: location data removal of images
   and videos (`gps-test.php`, `video-test.php`), indexing rules; job `tests` in `lint.yml`). `composer test:playground` (`tests/wordpress/run.sh`,
   `HEJ_TESTS_ONLY=core`) — render tests with WP-CLI in throwaway Playground sites (`core`: plugin
-  alone; `integrations`: SEOPress, ActivityPub, de_DE); `render-test.php` refuses to run elsewhere,
+  alone; `integrations`: SEOPress, ActivityPub, de_DE; `hej-location`: HEJ Location 1.0.4 from
+  `.cache/`; `migrate`, `migrate-network`: `bin/migrate-prefix.php`), all at the same time; `render-test.php` refuses to run elsewhere,
   never point it at a real site. Plain PHP scripts with their own check functions, no framework.
   Test data is invented (coordinates drawn at runtime); keep it that way. Test files are built in PHP
   at runtime (`tests/fixtures/`, no binary files in the repository); random values come from one
@@ -131,6 +144,11 @@ The exact WP-CLI command (PHP binary, `--url`) and which sites hold real data ar
   `bin/check-version.sh <version>`; Plugin Check:
   `wp plugin check "$PWD/dist/hej-microblog" --slug=hej-microblog`.
 
+- `bin/migrate-prefix.php` — moves the data of 1.0.0-beta.2 and older to the new names (readme.md,
+  "Update from 1.0.0-beta.2 or older"). Dry run by default. Never start it with `run` on a site with
+  real data; that is up to the user. It stops at the first database error, and running it again must
+  go on from there: keep every step independent of the others.
+
 After every change to PHP files run `composer lint` and `composer analyse`, after changes to
 `assets/` the JS/CSS lint, and fix everything before reporting a task as done.
 
@@ -138,7 +156,7 @@ After every change to PHP files run `composer lint` and `composer analyse`, afte
 
 - `.distignore` is the one rule for what ships (`bin/build-release.sh` locally and in CI, and so
   SVN `trunk/`). New dev-only files go there.
-- Versions: plugin header, `HEJ_MICROBLOG_VERSION`, `readme.txt` Stable tag, `package.json` and both
+- Versions: plugin header, `HEJMICROBLOG_VERSION`, `readme.txt` Stable tag, `package.json` and both
   fields of `package-lock.json`; `bin/check-version.sh` must pass, and `CHANGELOG.md` needs the
   section (it is the release text). `readme.txt` gets a shortened changelog entry and an upgrade notice.
 - Tags are annotated, without `v`, pushed by the user. `release.yml` makes a GitHub release: a version

@@ -13,10 +13,10 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Output;
+namespace HejChris\HejMicroblog\Output;
 
-use HejChris\Microblog\Assets;
-use HejChris\Microblog\PostType;
+use HejChris\HejMicroblog\Assets;
+use HejChris\HejMicroblog\PostType;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -33,7 +33,7 @@ final class FrontendAssets {
 	 * @since 0.4.0
 	 * @var string
 	 */
-	public const string STYLE = 'hej-micro-frontend';
+	public const string STYLE = 'hejmicroblog-frontend';
 
 	/**
 	 * Handle of the slider script.
@@ -41,7 +41,7 @@ final class FrontendAssets {
 	 * @since 0.4.0
 	 * @var string
 	 */
-	public const string SLIDER_SCRIPT = 'hej-micro-slider';
+	public const string SLIDER_SCRIPT = 'hejmicroblog-slider';
 
 	/**
 	 * Stylesheet, relative to the plugin folder.

@@ -8,7 +8,7 @@
  *
  * Runs only in the throwaway WordPress Playground of tests/wordpress/run.sh
  * (composer test:playground), never on a site with real data: without the
- * constant HEJ_MICROBLOG_TESTS_PLAYGROUND and the SQLite database of the
+ * constant HEJMICROBLOG_TESTS_PLAYGROUND and the SQLite database of the
  * Playground it refuses to start.
  *
  * Creates micro posts and attachments without files (known image_meta),
@@ -37,21 +37,21 @@
 
 // phpcs:disable -- Test script, never shipped (.distignore).
 
-use HejChris\Microblog\Bricks\Conditions;
-use HejChris\Microblog\Display;
-use HejChris\Microblog\Output\ContentFilters;
-use HejChris\Microblog\Media\AttachmentGps;
-use HejChris\Microblog\Output\CameraData;
-use HejChris\Microblog\Output\PostData;
-use HejChris\Microblog\PostType;
+use HejChris\HejMicroblog\Bricks\Conditions;
+use HejChris\HejMicroblog\Display;
+use HejChris\HejMicroblog\Output\ContentFilters;
+use HejChris\HejMicroblog\Media\AttachmentGps;
+use HejChris\HejMicroblog\Output\CameraData;
+use HejChris\HejMicroblog\Output\PostData;
+use HejChris\HejMicroblog\PostType;
 
-if ( ! defined( 'WP_CLI' ) || ! defined( 'HEJ_MICROBLOG_VERSION' ) ) {
+if ( ! defined( 'WP_CLI' ) || ! defined( 'HEJMICROBLOG_VERSION' ) ) {
 	fwrite( STDERR, "Run with WP-CLI (wp eval-file) with HEJ Microblog active.\n" );
 	exit( 1 );
 }
 
 // The tests write posts, users, comments and options: never on a real site.
-if ( ! defined( 'HEJ_MICROBLOG_TESTS_PLAYGROUND' ) || ! ( defined( 'SQLITE_DB_DROPIN_VERSION' ) || ( defined( 'DB_ENGINE' ) && 'sqlite' === DB_ENGINE ) ) ) {
+if ( ! defined( 'HEJMICROBLOG_TESTS_PLAYGROUND' ) || ! ( defined( 'SQLITE_DB_DROPIN_VERSION' ) || ( defined( 'DB_ENGINE' ) && 'sqlite' === DB_ENGINE ) ) ) {
 	fwrite( STDERR, "The render tests run only in the WordPress Playground of tests/wordpress/run.sh (composer test:playground).\n" );
 	exit( 1 );
 }
@@ -63,7 +63,7 @@ $GLOBALS['hmr_cleanup']  = array();
 // Details context of the checks: 'single' (like the page of the post, default
 // for the output checks), 'list', or null for the real context of the request.
 $GLOBALS['hmr_context'] = Display::CONTEXT_SINGLE;
-add_filter( 'hej_microblog_details_context', static fn( $context ) => $GLOBALS['hmr_context'] ?? $context, 100 );
+add_filter( 'hejmicroblog_details_context', static fn( $context ) => $GLOBALS['hmr_context'] ?? $context, 100 );
 
 function hmr_check( bool $condition, string $message, string $detail = '' ): void {
 	if ( $condition ) {
@@ -93,7 +93,7 @@ function hmr_section( string $title ): void {
 // Never touch real uploads: the GPS removal is not part of these tests.
 remove_action( 'add_attachment', array( AttachmentGps::class, 'on_add_attachment' ), 1 );
 remove_filter( 'wp_generate_attachment_metadata', array( AttachmentGps::class, 'on_generate_metadata' ), 1 );
-remove_action( 'save_post_hej_micro', array( AttachmentGps::class, 'on_save_micro' ), 5 );
+remove_action( 'save_post_hejmicroblog', array( AttachmentGps::class, 'on_save_micro' ), 5 );
 kses_remove_filters();
 
 register_shutdown_function(
@@ -111,7 +111,7 @@ register_shutdown_function(
 function hmr_attachment( string $name, array $meta, int $width, int $height ): int {
 	$id = wp_insert_attachment(
 		array(
-			'post_title'     => 'hej-micro render test ' . $name,
+			'post_title'     => 'hej-microblog render test ' . $name,
 			'post_mime_type' => 'image/jpeg',
 			'post_status'    => 'inherit',
 		)
@@ -128,12 +128,12 @@ function hmr_attachment( string $name, array $meta, int $width, int $height ): i
 	return $id;
 }
 
-function hmr_post( string $content, string $format = '', array $meta = array(), string $type = 'hej_micro' ): WP_Post {
+function hmr_post( string $content, string $format = '', array $meta = array(), string $type = 'hejmicroblog' ): WP_Post {
 	$id = wp_insert_post(
 		array(
 			'post_type'    => $type,
 			'post_status'  => 'publish',
-			'post_title'   => 'hej_micro' === $type ? '' : 'Render test',
+			'post_title'   => 'hejmicroblog' === $type ? '' : 'Render test',
 			'post_content' => $content,
 			'meta_input'   => $meta,
 		)
@@ -259,9 +259,9 @@ $gallery_post = hmr_post(
 	'<!-- wp:paragraph --><p>Gallery test</p><!-- /wp:paragraph -->' . "\n\n"
 	. hmr_gallery( array( hmr_image( $cam_fixed, 'Caption A' ), hmr_image( $cam_lens, 'Caption B' ), hmr_image( $cam_phone ) ), 'Gallery caption', true ),
 	'gallery',
-	array( '_hej_micro_show_exif' => 'show' )
+	array( '_hejmicroblog_show_exif' => 'show' )
 );
-$hidden_post   = hmr_post( hmr_image( $cam_fixed, 'Hidden caption' ), 'image', array( '_hej_micro_show_exif' => 'hide' ) );
+$hidden_post   = hmr_post( hmr_image( $cam_fixed, 'Hidden caption' ), 'image', array( '_hejmicroblog_show_exif' => 'hide' ) );
 $default_post  = hmr_post( hmr_image( $cam_phone ), 'image' );
 $portrait_post = hmr_post( hmr_gallery( array( hmr_image( $cam_lens ), hmr_image( $cam_fixed ) ) ), 'gallery' );
 $fallback_post = hmr_post( hmr_gallery( array( hmr_image( $plain ), hmr_image( $cam_fixed ) ) ), 'gallery' );
@@ -300,69 +300,95 @@ $drop_iso  = static function ( array $parts ): array {
 	return $parts;
 };
 $separator = static fn(): string => ' | ';
-add_filter( 'hej_microblog_camera_data_parts', $drop_iso );
-add_filter( 'hej_microblog_camera_data_separator', $separator );
+add_filter( 'hejmicroblog_camera_data_parts', $drop_iso );
+add_filter( 'hejmicroblog_camera_data_separator', $separator );
 CameraData::flush();
 hmr_same( 'Northlight NL-X200 | 23 mm | f/2.8 | 1/250 s', CameraData::line( $cam_fixed ), 'Filters camera_data_parts and camera_data_separator' );
-remove_filter( 'hej_microblog_camera_data_parts', $drop_iso );
-remove_filter( 'hej_microblog_camera_data_separator', $separator );
+remove_filter( 'hejmicroblog_camera_data_parts', $drop_iso );
+remove_filter( 'hejmicroblog_camera_data_separator', $separator );
 CameraData::flush();
 
 hmr_same( 'Northlight NL-X200 · 23 mm · f/2.8 · 1/250 s · ISO 400', PostData::camera( $gallery_post ), 'Post camera data: first image with camera data (shown)' );
 hmr_same( '', PostData::camera( $hidden_post ), 'Post camera data hidden (meta hide)' );
 hmr_same( '', PostData::camera( $default_post ), 'Post camera data hidden by default (option off)' );
-add_filter( 'pre_option_hej_micro_show_exif', '__return_true' );
+add_filter( 'pre_option_hejmicroblog_show_exif', '__return_true' );
 hmr_contains( 'Pocketlens P15', PostData::camera( $default_post ), 'Post camera data shown when the option is on' );
-remove_filter( 'pre_option_hej_micro_show_exif', '__return_true' );
-hmr_same( '', hej_microblog_get_camera_data( $cam_fixed, $hidden_post ), 'hej_microblog_get_camera_data() respects the post' );
-hmr_contains( 'NL-X200', hej_microblog_get_camera_data( $cam_fixed ), 'hej_microblog_get_camera_data() without a post' );
+remove_filter( 'pre_option_hejmicroblog_show_exif', '__return_true' );
+hmr_same( '', hejmicroblog_get_camera_data( $cam_fixed, $hidden_post ), 'hejmicroblog_get_camera_data() respects the post' );
+hmr_contains( 'NL-X200', hejmicroblog_get_camera_data( $cam_fixed ), 'hejmicroblog_get_camera_data() without a post' );
 
 /*
  * Location.
  */
 hmr_section( 'Location' );
-$location = hej_microblog_get_location( $location_post );
+$location = hejmicroblog_get_location( $location_post );
 hmr_same( $hmr_place, $location['text'] ?? null, 'Public location with address' );
 hmr_same( (float) $hmr_lat, $location['latitude'] ?? null, 'Latitude' );
-$location = hej_microblog_get_location( $coords_post );
+$location = hejmicroblog_get_location( $coords_post );
 hmr_same( $hmr_coordinates, $location['text'] ?? null, 'Public location without address: coordinates' );
-hmr_same( null, hej_microblog_get_location( $private_post ), 'geo_public 0: private' );
-hmr_same( null, hej_microblog_get_location( $unset_post ), 'geo_public missing: private' );
-hmr_same( null, hej_microblog_get_location( $regular_post ), 'No micro post: null' );
+hmr_same( null, hejmicroblog_get_location( $private_post ), 'geo_public 0: private' );
+hmr_same( null, hejmicroblog_get_location( $unset_post ), 'geo_public missing: private' );
+hmr_same( null, hejmicroblog_get_location( $regular_post ), 'No micro post: null' );
+
+// geo_public: every row must be 1, and there must be one.
+foreach ( array( array( '1', '0' ), array( '0', '1' ), array( '1', '' ), array( '1', 'true' ), array( 'true' ), array( '1 ' ) ) as $hmr_rows ) {
+	$rows_post = hmr_post( 'Rows', 'status', array( 'geo_address' => 'Contradicting place' ) );
+	foreach ( $hmr_rows as $hmr_row ) {
+		$GLOBALS['wpdb']->insert( $GLOBALS['wpdb']->postmeta, array( 'post_id' => $rows_post->ID, 'meta_key' => 'geo_public', 'meta_value' => $hmr_row ) );
+	}
+	wp_cache_delete( $rows_post->ID, 'post_meta' );
+	hmr_same( null, hejmicroblog_get_location( $rows_post ), 'geo_public rows ' . wp_json_encode( $hmr_rows ) . ': private' );
+}
+$rows_post = hmr_post( 'Rows', 'status', array( 'geo_address' => $hmr_place, 'geo_public' => '1' ) );
+add_post_meta( $rows_post->ID, 'geo_public', '1' );
+hmr_same( $hmr_place, hejmicroblog_get_location( $rows_post )['text'] ?? null, 'geo_public rows 1 and 1: public' );
+
+// Password: no location until it was entered, whatever the filters say.
+$password_post = hmr_post( 'Protected', 'status', array( 'geo_address' => $hmr_place, 'geo_public' => '1', 'geo_latitude' => $hmr_lat, 'geo_longitude' => $hmr_lng ) );
+wp_update_post( array( 'ID' => $password_post->ID, 'post_password' => 'example' ) );
+$password_post = get_post( $password_post->ID );
+add_filter( 'hejmicroblog_location_public', '__return_true' );
+hmr_same( null, hejmicroblog_get_location( $password_post ), 'Password required: no location, also with the filter' );
+hmr_same( '', trim( hmr_render( $password_post, '<!-- wp:hej-microblog/location /-->' ) ), 'Password required: location block empty' );
+hmr_same( '', \HejChris\HejMicroblog\Bricks\DynamicTags::value( 'hejmicroblog_location', $password_post ), 'Password required: {hejmicroblog_location} empty' );
+remove_filter( 'hejmicroblog_location_public', '__return_true' );
+add_filter( 'post_password_required', '__return_false' );
+hmr_same( $hmr_place, hejmicroblog_get_location( $password_post )['text'] ?? null, 'Password entered: location' );
+remove_filter( 'post_password_required', '__return_false' );
 
 /*
  * Images in content: camera line, u-photo.
  */
 hmr_section( 'Images in content' );
 $html = hmr_render( $hidden_post );
-hmr_not_contains( 'hej-micro-camera', $html, 'Camera line hidden (meta hide)' );
+hmr_not_contains( 'hej-microblog-camera', $html, 'Camera line hidden (meta hide)' );
 hmr_contains( 'u-photo', $html, 'u-photo on the image' );
 hmr_contains( 'Hidden caption', $html, 'Caption kept' );
 
-add_filter( 'pre_option_hej_micro_show_exif', '__return_true' );
+add_filter( 'pre_option_hejmicroblog_show_exif', '__return_true' );
 $html = hmr_render( $default_post );
-hmr_contains( '<p class="hej-micro-camera">Pocketlens P15', $html, 'Camera line with the option on' );
-add_filter( 'hej_microblog_auto_camera_data', '__return_false' );
+hmr_contains( '<p class="hej-microblog-camera">Pocketlens P15', $html, 'Camera line with the option on' );
+add_filter( 'hejmicroblog_auto_camera_data', '__return_false' );
 $html = hmr_render( $default_post );
-hmr_not_contains( 'hej-micro-camera', $html, 'Filter auto_camera_data false' );
-remove_filter( 'hej_microblog_auto_camera_data', '__return_false' );
-remove_filter( 'pre_option_hej_micro_show_exif', '__return_true' );
+hmr_not_contains( 'hej-microblog-camera', $html, 'Filter auto_camera_data false' );
+remove_filter( 'hejmicroblog_auto_camera_data', '__return_false' );
+remove_filter( 'pre_option_hejmicroblog_show_exif', '__return_true' );
 
 /*
  * Gallery slider.
  */
 hmr_section( 'Gallery slider' );
-wp_dequeue_script( 'hej-micro-slider' );
+wp_dequeue_script( 'hejmicroblog-slider' );
 $html = hmr_render( $gallery_post );
 hmr_contains( 'role="region"', $html, 'Region' );
 hmr_contains( 'aria-roledescription="carousel"', $html, 'Roledescription carousel' );
 hmr_contains( 'aria-label="Gallery, 3 images"', $html, 'Region label' );
-hmr_contains( 'data-hej-micro-slider', $html, 'Data attribute' );
-hmr_check( 1 === preg_match( '/<figure(?=[^>]*data-hej-micro-slider)[^>]*\sclass="([^"]*)"/', $html, $m ) && str_contains( $m[1], 'hej-micro-slider' ) && ! preg_match( '/(^|\s)wp-block-gallery(\s|$)/', $m[1] ) && ! str_contains( $m[1], 'has-nested-images' ) && ! str_contains( $m[1], 'columns-' ), 'Slider classes without the core gallery grid classes', $m[1] ?? $html );
+hmr_contains( 'data-hej-microblog-slider', $html, 'Data attribute' );
+hmr_check( 1 === preg_match( '/<figure(?=[^>]*data-hej-microblog-slider)[^>]*\sclass="([^"]*)"/', $html, $m ) && str_contains( $m[1], 'hej-microblog-slider' ) && ! preg_match( '/(^|\s)wp-block-gallery(\s|$)/', $m[1] ) && ! str_contains( $m[1], 'has-nested-images' ) && ! str_contains( $m[1], 'columns-' ), 'Slider classes without the core gallery grid classes', $m[1] ?? $html );
 hmr_contains( 'margin-top:0', $html, 'Existing inline style kept' );
-hmr_contains( '--hej-micro-slider-aspect-ratio:3 / 2', $html, 'Aspect ratio from the first image (3000×2000)' );
-hmr_same( 3, substr_count( $html, 'class="wp-block-image size-large hej-micro-slider__slide"' ), 'Three slides' );
-preg_match_all( '/<figure[^>]*hej-micro-slider__slide[^>]*>/', $html, $slides );
+hmr_contains( '--hej-microblog-slider-aspect-ratio:3 / 2', $html, 'Aspect ratio from the first image (3000×2000)' );
+hmr_same( 3, substr_count( $html, 'class="wp-block-image size-large hej-microblog-slider__slide"' ), 'Three slides' );
+preg_match_all( '/<figure[^>]*hej-microblog-slider__slide[^>]*>/', $html, $slides );
 foreach ( array( '1 of 3', '2 of 3', '3 of 3' ) as $index => $label ) {
 	$slide = $slides[0][ $index ] ?? '';
 	hmr_check( str_contains( $slide, 'role="group"' ) && str_contains( $slide, 'aria-roledescription="slide"' ) && str_contains( $slide, 'aria-label="' . $label . '"' ), 'Slide ' . $label . ': group with roledescription and label', $slide );
@@ -372,148 +398,148 @@ hmr_same( 3, count( $images[0] ), 'Three images' );
 hmr_contains( 'loading="eager"', $images[0][0] ?? '', 'First image eager' );
 hmr_contains( 'loading="lazy"', $images[0][1] ?? '', 'Second image lazy' );
 hmr_contains( 'loading="lazy"', $images[0][2] ?? '', 'Third image lazy' );
-hmr_same( 3, substr_count( $html, '<p class="hej-micro-camera">' ), 'Camera line per slide' );
-hmr_check( 1 === preg_match( '#Caption A</figcaption><p class="hej-micro-camera">Northlight NL-X200#', $html ), 'Camera line after the caption of the image', $html );
+hmr_same( 3, substr_count( $html, '<p class="hej-microblog-camera">' ), 'Camera line per slide' );
+hmr_check( 1 === preg_match( '#Caption A</figcaption><p class="hej-microblog-camera">Northlight NL-X200#', $html ), 'Camera line after the caption of the image', $html );
 $track_end = strpos( $html, '</div><figcaption class="blocks-gallery-caption' );
 hmr_check( false !== $track_end, 'Gallery caption after the track', $html );
-hmr_check( false !== $track_end && strpos( $html, 'hej-micro-slider__controls' ) > $track_end, 'Controls after the gallery caption' );
-hmr_contains( '<div class="hej-micro-slider__controls" hidden>', $html, 'Controls hidden without script' );
-hmr_same( 3, substr_count( $html, 'class="hej-micro-slider__dot"' ), 'Three dots' );
-hmr_contains( 'aria-current="true"><span class="hej-micro-visually-hidden">Show image 1</span>', $html, 'First dot current' );
-hmr_contains( '<span class="hej-micro-visually-hidden">Previous image</span>', $html, 'Previous button with text' );
-hmr_contains( '<span class="hej-micro-visually-hidden">Next image</span>', $html, 'Next button with text' );
+hmr_check( false !== $track_end && strpos( $html, 'hej-microblog-slider__controls' ) > $track_end, 'Controls after the gallery caption' );
+hmr_contains( '<div class="hej-microblog-slider__controls" hidden>', $html, 'Controls hidden without script' );
+hmr_same( 3, substr_count( $html, 'class="hej-microblog-slider__dot"' ), 'Three dots' );
+hmr_contains( 'aria-current="true"><span class="hej-microblog-visually-hidden">Show image 1</span>', $html, 'First dot current' );
+hmr_contains( '<span class="hej-microblog-visually-hidden">Previous image</span>', $html, 'Previous button with text' );
+hmr_contains( '<span class="hej-microblog-visually-hidden">Next image</span>', $html, 'Next button with text' );
 hmr_contains( 'aria-live="polite"', $html, 'Live region' );
 hmr_contains( 'data-template="Image %1$s of %2$s"', $html, 'Status template' );
 hmr_contains( '1 / 3', $html, 'Counter' );
-hmr_check( wp_script_is( 'hej-micro-slider', 'enqueued' ), 'Slider script enqueued while rendering' );
-hmr_check( wp_style_is( 'hej-micro-frontend', 'enqueued' ), 'Stylesheet enqueued while rendering' );
+hmr_check( wp_script_is( 'hejmicroblog-slider', 'enqueued' ), 'Slider script enqueued while rendering' );
+hmr_check( wp_style_is( 'hejmicroblog-frontend', 'enqueued' ), 'Stylesheet enqueued while rendering' );
 
-hmr_contains( '--hej-micro-slider-aspect-ratio:3 / 4', hmr_render( $portrait_post ), 'Portrait first image (1500×2000): 3 / 4' );
-hmr_contains( '--hej-micro-slider-aspect-ratio:4 / 3', hmr_render( $fallback_post ), 'No dimensions: fallback 4 / 3' );
-hmr_contains( '--hej-micro-slider-aspect-ratio:9 / 16', hmr_render( $attr_post ), 'Dimensions from the img attributes: 9 / 16' );
+hmr_contains( '--hej-microblog-slider-aspect-ratio:3 / 4', hmr_render( $portrait_post ), 'Portrait first image (1500×2000): 3 / 4' );
+hmr_contains( '--hej-microblog-slider-aspect-ratio:4 / 3', hmr_render( $fallback_post ), 'No dimensions: fallback 4 / 3' );
+hmr_contains( '--hej-microblog-slider-aspect-ratio:9 / 16', hmr_render( $attr_post ), 'Dimensions from the img attributes: 9 / 16' );
 
 $ratio = static fn(): string => '4 / 5';
-add_filter( 'hej_microblog_gallery_slider_aspect_ratio', $ratio );
-hmr_contains( '--hej-micro-slider-aspect-ratio:4 / 5', hmr_render( $gallery_post ), 'Filter gallery_slider_aspect_ratio' );
-remove_filter( 'hej_microblog_gallery_slider_aspect_ratio', $ratio );
+add_filter( 'hejmicroblog_gallery_slider_aspect_ratio', $ratio );
+hmr_contains( '--hej-microblog-slider-aspect-ratio:4 / 5', hmr_render( $gallery_post ), 'Filter gallery_slider_aspect_ratio' );
+remove_filter( 'hejmicroblog_gallery_slider_aspect_ratio', $ratio );
 $no_ratio = static fn(): string => '';
-add_filter( 'hej_microblog_gallery_slider_aspect_ratio', $no_ratio );
-hmr_not_contains( '--hej-micro-slider-aspect-ratio', hmr_render( $gallery_post ), 'Filter gallery_slider_aspect_ratio empty: no inline value' );
-remove_filter( 'hej_microblog_gallery_slider_aspect_ratio', $no_ratio );
+add_filter( 'hejmicroblog_gallery_slider_aspect_ratio', $no_ratio );
+hmr_not_contains( '--hej-microblog-slider-aspect-ratio', hmr_render( $gallery_post ), 'Filter gallery_slider_aspect_ratio empty: no inline value' );
+remove_filter( 'hejmicroblog_gallery_slider_aspect_ratio', $no_ratio );
 $bad_ratio = static fn(): string => '1/2;color:red';
-add_filter( 'hej_microblog_gallery_slider_aspect_ratio', $bad_ratio );
+add_filter( 'hejmicroblog_gallery_slider_aspect_ratio', $bad_ratio );
 hmr_not_contains( 'color:red', hmr_render( $gallery_post ), 'Invalid ratio is rejected' );
-remove_filter( 'hej_microblog_gallery_slider_aspect_ratio', $bad_ratio );
+remove_filter( 'hejmicroblog_gallery_slider_aspect_ratio', $bad_ratio );
 
-add_filter( 'hej_microblog_gallery_slider', '__return_false' );
+add_filter( 'hejmicroblog_gallery_slider', '__return_false' );
 $html = hmr_render( $gallery_post );
-hmr_not_contains( 'hej-micro-slider', $html, 'Filter gallery_slider false: no slider' );
+hmr_not_contains( 'hej-microblog-slider', $html, 'Filter gallery_slider false: no slider' );
 hmr_contains( 'has-nested-images', $html, 'Filter gallery_slider false: core gallery kept' );
-remove_filter( 'hej_microblog_gallery_slider', '__return_false' );
+remove_filter( 'hejmicroblog_gallery_slider', '__return_false' );
 
-hmr_not_contains( 'hej-micro-slider', hmr_render( $single_post ), 'Gallery with one image stays a gallery' );
+hmr_not_contains( 'hej-microblog-slider', hmr_render( $single_post ), 'Gallery with one image stays a gallery' );
 $html = hmr_render( $regular_post );
-hmr_not_contains( 'hej-micro-slider', $html, 'Regular post: no slider' );
+hmr_not_contains( 'hej-microblog-slider', $html, 'Regular post: no slider' );
 hmr_not_contains( 'u-photo', $html, 'Regular post: no microformats' );
 
 /*
  * Blocks.
  */
 hmr_section( 'Blocks' );
-$html = hmr_render( $gallery_post, '<!-- wp:hej-micro/format /-->' );
-hmr_contains( 'hej-micro-format--gallery', $html, 'Format block class' );
+$html = hmr_render( $gallery_post, '<!-- wp:hej-microblog/format /-->' );
+hmr_contains( 'hej-microblog-format--gallery', $html, 'Format block class' );
 hmr_contains( '<svg', $html, 'Format block icon' );
 hmr_contains( '>Gallery</span>', $html, 'Format block label' );
-hmr_contains( 'href="' . esc_url( hej_microblog_get_format_url( 'gallery' ) ) . '"', $html, 'Format block link' );
-hmr_contains( '/' . hej_microblog_get_slug() . '/gallery/', hej_microblog_get_format_url( 'gallery' ), 'Format archive URL' );
-$html = hmr_render( $gallery_post, '<!-- wp:hej-micro/format {"display":"icon","isLink":false} /-->' );
-hmr_contains( 'hej-micro-format__label hej-micro-visually-hidden', $html, 'Format block icon only: label visually hidden' );
+hmr_contains( 'href="' . esc_url( hejmicroblog_get_format_url( 'gallery' ) ) . '"', $html, 'Format block link' );
+hmr_contains( '/' . hejmicroblog_get_slug() . '/gallery/', hejmicroblog_get_format_url( 'gallery' ), 'Format archive URL' );
+$html = hmr_render( $gallery_post, '<!-- wp:hej-microblog/format {"display":"icon","isLink":false} /-->' );
+hmr_contains( 'hej-microblog-format__label hej-microblog-visually-hidden', $html, 'Format block icon only: label visually hidden' );
 hmr_not_contains( '<a ', $html, 'Format block without link' );
-hmr_same( '', hmr_render( $regular_post, '<!-- wp:hej-micro/format /-->' ), 'Format block empty for other post types' );
+hmr_same( '', hmr_render( $regular_post, '<!-- wp:hej-microblog/format /-->' ), 'Format block empty for other post types' );
 
-hmr_contains( '<p class="hej-micro-camera wp-block-hej-micro-camera-data">Northlight NL-X200', hmr_render( $gallery_post, '<!-- wp:hej-micro/camera-data /-->' ), 'Camera data block' );
-hmr_same( '', trim( hmr_render( $hidden_post, '<!-- wp:hej-micro/camera-data /-->' ) ), 'Camera data block empty when hidden' );
+hmr_contains( '<p class="hej-microblog-camera wp-block-hej-microblog-camera-data">Northlight NL-X200', hmr_render( $gallery_post, '<!-- wp:hej-microblog/camera-data /-->' ), 'Camera data block' );
+hmr_same( '', trim( hmr_render( $hidden_post, '<!-- wp:hej-microblog/camera-data /-->' ) ), 'Camera data block empty when hidden' );
 
-$html = hmr_render( $location_post, '<!-- wp:hej-micro/location /-->' );
+$html = hmr_render( $location_post, '<!-- wp:hej-microblog/location /-->' );
 hmr_contains( '<span class="p-location h-geo"><span class="p-name">' . $hmr_place . '</span><data class="p-latitude" value="' . $hmr_lat . '"></data><data class="p-longitude" value="' . $hmr_lng . '"></data></span>', $html, 'Location block with microformats' );
-hmr_contains( $hmr_coordinates, hmr_render( $location_post, '<!-- wp:hej-micro/location {"display":"coordinates"} /-->' ), 'Location block coordinates' );
-hmr_same( '', trim( hmr_render( $private_post, '<!-- wp:hej-micro/location /-->' ) ), 'Location block empty when private' );
+hmr_contains( $hmr_coordinates, hmr_render( $location_post, '<!-- wp:hej-microblog/location {"display":"coordinates"} /-->' ), 'Location block coordinates' );
+hmr_same( '', trim( hmr_render( $private_post, '<!-- wp:hej-microblog/location /-->' ) ), 'Location block empty when private' );
 
-$html = hmr_render( $gallery_post, '<!-- wp:hej-micro/format-nav /-->' );
-hmr_contains( '<nav class="hej-micro-format-nav wp-block-hej-micro-format-nav" aria-label="Post formats">', $html, 'Format navigation' );
-hmr_contains( 'hej-micro-format-nav__item--all', $html, 'Format navigation item All' );
-hmr_contains( 'hej-micro-format-nav__item--gallery', $html, 'Format navigation item Gallery' );
-$html = hmr_render( $gallery_post, '<!-- wp:hej-micro/format-nav {"onlyWithPosts":true,"showAll":false,"showIcons":false} /-->' );
-hmr_contains( 'hej-micro-format-nav__item--gallery', $html, 'Only formats with posts: gallery' );
-hmr_not_contains( 'hej-micro-format-nav__item--chat', $html, 'Only formats with posts: no chat' );
+$html = hmr_render( $gallery_post, '<!-- wp:hej-microblog/format-nav /-->' );
+hmr_contains( '<nav class="hej-microblog-format-nav wp-block-hej-microblog-format-nav" aria-label="Post formats">', $html, 'Format navigation' );
+hmr_contains( 'hej-microblog-format-nav__item--all', $html, 'Format navigation item All' );
+hmr_contains( 'hej-microblog-format-nav__item--gallery', $html, 'Format navigation item Gallery' );
+$html = hmr_render( $gallery_post, '<!-- wp:hej-microblog/format-nav {"onlyWithPosts":true,"showAll":false,"showIcons":false} /-->' );
+hmr_contains( 'hej-microblog-format-nav__item--gallery', $html, 'Only formats with posts: gallery' );
+hmr_not_contains( 'hej-microblog-format-nav__item--chat', $html, 'Only formats with posts: no chat' );
 hmr_not_contains( '<svg', $html, 'Format navigation without icons' );
 
 /*
  * Requests: archive titles, query flags, templates.
  */
 hmr_section( 'Requests' );
-$slug       = hej_microblog_get_slug();
-$micro_name = get_post_type_object( 'hej_micro' )->labels->name;
+$slug       = hejmicroblog_get_slug();
+$micro_name = get_post_type_object( 'hejmicroblog' )->labels->name;
 
 hmr_request( $slug . '/image/' );
-hmr_check( is_post_type_archive( 'hej_micro' ), '/' . $slug . '/image/ is a post type archive' );
+hmr_check( is_post_type_archive( 'hejmicroblog' ), '/' . $slug . '/image/ is a post type archive' );
 hmr_check( is_tax( 'post_format' ), '/' . $slug . '/image/ is a post format query' );
-hmr_same( 'hej_micro', get_query_var( 'post_type' ), '/' . $slug . '/image/ only queries micro posts' );
-hmr_check( array() === array_filter( $GLOBALS['wp_query']->posts, static fn( $p ): bool => 'hej_micro' !== $p->post_type ), '/' . $slug . '/image/ lists no regular posts' );
+hmr_same( 'hejmicroblog', get_query_var( 'post_type' ), '/' . $slug . '/image/ only queries micro posts' );
+hmr_check( array() === array_filter( $GLOBALS['wp_query']->posts, static fn( $p ): bool => 'hejmicroblog' !== $p->post_type ), '/' . $slug . '/image/ lists no regular posts' );
 hmr_same( 'Micro posts: Image', get_the_archive_title(), 'Archive title of the format archive' );
-$html = do_blocks( '<!-- wp:hej-micro/format-nav /-->' );
-hmr_contains( 'hej-micro-format-nav__item--image is-active"><a class="hej-micro-format-nav__link" href="' . esc_url( hej_microblog_get_format_url( 'image' ) ) . '" aria-current="page"', $html, 'Format navigation marks the current format' );
+$html = do_blocks( '<!-- wp:hej-microblog/format-nav /-->' );
+hmr_contains( 'hej-microblog-format-nav__item--image is-active"><a class="hej-microblog-format-nav__link" href="' . esc_url( hejmicroblog_get_format_url( 'image' ) ) . '" aria-current="page"', $html, 'Format navigation marks the current format' );
 
 /*
  * Details (camera data, location) only on the page of the micro post.
  */
 hmr_section( 'Details: single and lists' );
 $GLOBALS['hmr_context'] = null;
-add_filter( 'pre_option_hej_micro_show_exif', '__return_true' );
+add_filter( 'pre_option_hejmicroblog_show_exif', '__return_true' );
 
 hmr_request( $slug . '/' );
 hmr_same( 'list', Display::details_context( $default_post ), 'Archive: list context' );
 $html = hmr_render( $default_post );
-hmr_not_contains( 'hej-micro-camera', $html, 'List: no camera line at images' );
+hmr_not_contains( 'hej-microblog-camera', $html, 'List: no camera line at images' );
 hmr_contains( 'u-photo', $html, 'List: image kept' );
 $html = hmr_render( $gallery_post );
-hmr_contains( 'hej-micro-slider', $html, 'List: gallery slider kept' );
-hmr_not_contains( 'hej-micro-camera', $html, 'List: no camera lines in the slider' );
+hmr_contains( 'hej-microblog-slider', $html, 'List: gallery slider kept' );
+hmr_not_contains( 'hej-microblog-camera', $html, 'List: no camera lines in the slider' );
 hmr_contains( 'Caption A', $html, 'List: captions kept' );
-hmr_same( '', trim( hmr_render( $gallery_post, '<!-- wp:hej-micro/camera-data /-->' ) ), 'List: camera data block empty' );
-hmr_same( '', trim( hmr_render( $location_post, '<!-- wp:hej-micro/location /-->' ) ), 'List: location block empty' );
-hmr_contains( 'hej-micro-format--gallery', hmr_render( $gallery_post, '<!-- wp:hej-micro/format /-->' ), 'List: format block kept' );
-hmr_check( ! hej_microblog_show_details( $gallery_post ), 'hej_microblog_show_details() false in lists' );
-hmr_same( 'Northlight NL-X200 · 23 mm · f/2.8 · 1/250 s · ISO 400', hej_microblog_get_camera_data( $cam_fixed, $gallery_post ), 'Data function hej_microblog_get_camera_data() ignores the context' );
+hmr_same( '', trim( hmr_render( $gallery_post, '<!-- wp:hej-microblog/camera-data /-->' ) ), 'List: camera data block empty' );
+hmr_same( '', trim( hmr_render( $location_post, '<!-- wp:hej-microblog/location /-->' ) ), 'List: location block empty' );
+hmr_contains( 'hej-microblog-format--gallery', hmr_render( $gallery_post, '<!-- wp:hej-microblog/format /-->' ), 'List: format block kept' );
+hmr_check( ! hejmicroblog_show_details( $gallery_post ), 'hejmicroblog_show_details() false in lists' );
+hmr_same( 'Northlight NL-X200 · 23 mm · f/2.8 · 1/250 s · ISO 400', hejmicroblog_get_camera_data( $cam_fixed, $gallery_post ), 'Data function hejmicroblog_get_camera_data() ignores the context' );
 
 $show_args = null;
 $spy       = static function ( $show, $post, $context ) use ( &$show_args ) {
 	$show_args = array( $show, $post->ID, $context );
 	return $show;
 };
-add_filter( 'hej_microblog_show_details', $spy, 10, 3 );
-hej_microblog_show_details( $default_post );
-remove_filter( 'hej_microblog_show_details', $spy, 10 );
+add_filter( 'hejmicroblog_show_details', $spy, 10, 3 );
+hejmicroblog_show_details( $default_post );
+remove_filter( 'hejmicroblog_show_details', $spy, 10 );
 hmr_same( array( false, $default_post->ID, 'list' ), $show_args, 'Filter show_details gets $show, $post, $context' );
 
-add_filter( 'pre_option_hej_micro_details_in_lists', '__return_true' );
-hmr_contains( '<p class="hej-micro-camera">Pocketlens P15', hmr_render( $default_post ), 'List with the option: camera line' );
-hmr_contains( $hmr_place, hmr_render( $location_post, '<!-- wp:hej-micro/location /-->' ), 'List with the option: location block' );
-hmr_check( hej_microblog_show_details( $gallery_post ), 'hej_microblog_show_details() true with the option' );
-remove_filter( 'pre_option_hej_micro_details_in_lists', '__return_true' );
+add_filter( 'pre_option_hejmicroblog_details_in_lists', '__return_true' );
+hmr_contains( '<p class="hej-microblog-camera">Pocketlens P15', hmr_render( $default_post ), 'List with the option: camera line' );
+hmr_contains( $hmr_place, hmr_render( $location_post, '<!-- wp:hej-microblog/location /-->' ), 'List with the option: location block' );
+hmr_check( hejmicroblog_show_details( $gallery_post ), 'hejmicroblog_show_details() true with the option' );
+remove_filter( 'pre_option_hejmicroblog_details_in_lists', '__return_true' );
 
 $home_path = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
 hmr_request( substr( (string) wp_parse_url( get_permalink( $default_post ), PHP_URL_PATH ), strlen( $home_path ) ) );
-hmr_check( is_singular( 'hej_micro' ) && get_queried_object_id() === $default_post->ID, 'Single request of the image post' );
+hmr_check( is_singular( 'hejmicroblog' ) && get_queried_object_id() === $default_post->ID, 'Single request of the image post' );
 hmr_same( 'single', Display::details_context( $default_post ), 'Single: single context' );
-hmr_contains( '<p class="hej-micro-camera">Pocketlens P15', hmr_render( $default_post ), 'Single: camera line' );
+hmr_contains( '<p class="hej-microblog-camera">Pocketlens P15', hmr_render( $default_post ), 'Single: camera line' );
 hmr_same( 'list', Display::details_context( $location_post ), 'Other micro post on a single page: list' );
-hmr_same( '', trim( hmr_render( $location_post, '<!-- wp:hej-micro/location /-->' ) ), 'Other micro post on a single page: no location' );
-add_filter( 'hej_microblog_show_details', '__return_false' );
-hmr_not_contains( 'hej-micro-camera', hmr_render( $default_post ), 'Filter show_details false hides the camera line on the single page' );
-remove_filter( 'hej_microblog_show_details', '__return_false' );
+hmr_same( '', trim( hmr_render( $location_post, '<!-- wp:hej-microblog/location /-->' ) ), 'Other micro post on a single page: no location' );
+add_filter( 'hejmicroblog_show_details', '__return_false' );
+hmr_not_contains( 'hej-microblog-camera', hmr_render( $default_post ), 'Filter show_details false hides the camera line on the single page' );
+remove_filter( 'hejmicroblog_show_details', '__return_false' );
 
-remove_filter( 'pre_option_hej_micro_show_exif', '__return_true' );
+remove_filter( 'pre_option_hejmicroblog_show_exif', '__return_true' );
 $GLOBALS['hmr_context'] = Display::CONTEXT_SINGLE;
 
 /*
@@ -535,8 +561,8 @@ hmr_check( ContentFilters::is_empty_paragraph( "<p>\u{00A0}<br/></p>" ) && ! Con
 hmr_section( 'Format selectors' );
 hmr_check( in_array( 'format-gallery', get_post_class( '', $gallery_post ), true ), 'post_class(): format-gallery' );
 hmr_check( in_array( 'format-standard', get_post_class( '', $standard_post ), true ), 'post_class(): format-standard without format' );
-hmr_check( 1 === preg_match( '/<figure(?=[^>]*data-hej-micro-slider)[^>]*data-micro-format="gallery"/', hmr_render( $gallery_post ) ), 'Slider: data-micro-format' );
-$entry = '<!-- wp:group {"tagName":"article","className":"h-entry hej-micro-entry"} --><article class="wp-block-group h-entry hej-micro-entry">x</article><!-- /wp:group -->';
+hmr_check( 1 === preg_match( '/<figure(?=[^>]*data-hej-microblog-slider)[^>]*data-micro-format="gallery"/', hmr_render( $gallery_post ) ), 'Slider: data-micro-format' );
+$entry = '<!-- wp:group {"tagName":"article","className":"h-entry hej-microblog-entry"} --><article class="wp-block-group h-entry hej-microblog-entry">x</article><!-- /wp:group -->';
 $html  = hmr_render( $gallery_post, $entry );
 hmr_check( 1 === preg_match( '/<article(?=[^>]*\bformat-gallery\b)[^>]*data-micro-format="gallery"/', $html ), 'Entry group: format-gallery and data-micro-format', $html );
 hmr_contains( 'data-micro-format="standard"', hmr_render( $standard_post, $entry ), 'Entry group: standard' );
@@ -548,7 +574,7 @@ foreach ( array( 'single-format-gallery' => $gallery_post, 'single-format-standa
 }
 
 hmr_request( $slug . '/' );
-hmr_check( is_post_type_archive( 'hej_micro' ) && ! is_tax( 'post_format' ), '/' . $slug . '/ is the post type archive' );
+hmr_check( is_post_type_archive( 'hejmicroblog' ) && ! is_tax( 'post_format' ), '/' . $slug . '/ is the post type archive' );
 hmr_same( $micro_name, get_the_archive_title(), 'Archive title of the microblog: name of the post type' );
 
 $fse = wp_is_block_theme();
@@ -556,7 +582,7 @@ $fse = wp_is_block_theme();
 if ( $fse ) {
 	hmr_section( 'FSE (' . get_stylesheet() . ')' );
 
-	foreach ( array( $slug . '/' => 'archive-hej_micro', $slug . '/image/' => 'archive-hej_micro' ) as $path => $expected ) {
+	foreach ( array( $slug . '/' => 'archive-hejmicroblog', $slug . '/image/' => 'archive-hejmicroblog' ) as $path => $expected ) {
 		hmr_request( $path );
 		$GLOBALS['_wp_current_template_id'] = null;
 		get_post_type_archive_template();
@@ -573,7 +599,7 @@ if ( $fse ) {
 			hmr_check( 1 === preg_match( '/class="[^"]*\be-content\b/', $html ), 'Archive template: e-content' );
 			hmr_contains( 'dt-published', $html, 'Archive template: dt-published' );
 			hmr_contains( 'u-url', $html, 'Archive template: u-url' );
-			hmr_contains( 'hej-micro-format-nav', $html, 'Archive template: format navigation' );
+			hmr_contains( 'hej-microblog-format-nav', $html, 'Archive template: format navigation' );
 			hmr_check( 1 === preg_match( '/<li[^>]*class="[^"]*\bformat-image\b/', $html ), 'Archive template: format-image from post_class()' );
 			hmr_check( 1 === preg_match( '/<article[^>]*data-micro-format="image"/', $html ), 'Archive template: data-micro-format on the entry' );
 		}
@@ -582,18 +608,18 @@ if ( $fse ) {
 	$GLOBALS['hmr_context'] = null;
 	$home                   = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
 	hmr_request( substr( (string) wp_parse_url( get_permalink( $gallery_post ), PHP_URL_PATH ), strlen( $home ) ) );
-	hmr_check( is_singular( 'hej_micro' ), 'Single request' );
+	hmr_check( is_singular( 'hejmicroblog' ), 'Single request' );
 	$GLOBALS['_wp_current_template_id'] = null;
 	get_single_template();
 	$id = (string) $GLOBALS['_wp_current_template_id'];
-	hmr_check( str_ends_with( $id, '//single-hej_micro' ), 'Single micro post uses single-hej_micro', $id );
+	hmr_check( str_ends_with( $id, '//single-hejmicroblog' ), 'Single micro post uses single-hejmicroblog', $id );
 	the_post();
 	$html = get_the_block_template_html();
 	hmr_check( 1 === preg_match( '/<article[^>]*class="[^"]*\bh-entry\b/', $html ), 'Single template: article.h-entry', $html );
-	hmr_contains( 'hej-micro-slider', $html, 'Single template: gallery slider in the post content' );
-	hmr_contains( 'hej-micro-format--gallery', $html, 'Single template: format block' );
+	hmr_contains( 'hej-microblog-slider', $html, 'Single template: gallery slider in the post content' );
+	hmr_contains( 'hej-microblog-format--gallery', $html, 'Single template: format block' );
 	hmr_check( 1 === preg_match( '/<article(?=[^>]*\bformat-gallery\b)[^>]*data-micro-format="gallery"/', $html ), 'Single template: format-gallery and data-micro-format on the article' );
-	hmr_contains( 'hej-micro-camera', $html, 'Single template: camera lines (single context)' );
+	hmr_contains( 'hej-microblog-camera', $html, 'Single template: camera lines (single context)' );
 	$GLOBALS['hmr_context'] = Display::CONTEXT_SINGLE;
 } else {
 	WP_CLI::log( '  (no block theme: FSE checks skipped, load tests/wordpress/fse-bootstrap.php with --require)' );
@@ -608,24 +634,24 @@ if ( defined( 'BRICKS_VERSION' ) && function_exists( 'bricks_render_dynamic_data
 
 	$tag = static fn( string $content, WP_Post $post, string $context = 'text' ): string => (string) bricks_render_dynamic_data( $content, $post->ID, $context );
 
-	hmr_same( 'gallery', $tag( '{micro_format}', $gallery_post ), '{micro_format}' );
-	hmr_same( 'standard', $tag( '{micro_format}', $standard_post ), '{micro_format} standard without format' );
-	hmr_same( 'Gallery', $tag( '{micro_format_label}', $gallery_post ), '{micro_format_label}' );
-	hmr_contains( '<svg', $tag( '{micro_format_icon}', $gallery_post ), '{micro_format_icon} unescaped SVG' );
-	hmr_same( hej_microblog_get_format_url( 'gallery' ), $tag( '{micro_format_url}', $gallery_post, 'link' ), '{micro_format_url} in link context' );
-	hmr_same( 'Cats &amp; dogs at the river', $tag( '{micro_title}', $location_post ), '{micro_title} escaped' );
-	hmr_same( 'Northlight NL-X200 · 23 mm · f/2.8 · 1/250 s · ISO 400', $tag( '{micro_camera}', $gallery_post ), '{micro_camera}' );
-	hmr_same( 'Northlight NL-X200', $tag( '{micro_camera_body}', $gallery_post ), '{micro_camera_body}' );
-	hmr_same( '', $tag( '{micro_camera_lens}', $gallery_post ), '{micro_camera_lens} empty for a fixed lens' );
-	hmr_same( '23 mm · f/2.8 · 1/250 s · ISO 400', $tag( '{micro_camera_exposure}', $gallery_post ), '{micro_camera_exposure}' );
-	hmr_same( '', $tag( '{micro_camera}', $hidden_post ), '{micro_camera} hidden' );
-	hmr_same( $hmr_place, $tag( '{micro_location}', $location_post ), '{micro_location}' );
-	hmr_same( '', $tag( '{micro_location}', $private_post ), '{micro_location} private' );
-	hmr_same( '', $tag( '{micro_format}', $regular_post ), 'Tags empty for other post types' );
-	hmr_same( 'Format: Gallery (gallery)', $tag( 'Format: {micro_format_label} ({micro_format})', $gallery_post ), 'Tags inside text' );
+	hmr_same( 'gallery', $tag( '{hejmicroblog_format}', $gallery_post ), '{hejmicroblog_format}' );
+	hmr_same( 'standard', $tag( '{hejmicroblog_format}', $standard_post ), '{hejmicroblog_format} standard without format' );
+	hmr_same( 'Gallery', $tag( '{hejmicroblog_format_label}', $gallery_post ), '{hejmicroblog_format_label}' );
+	hmr_contains( '<svg', $tag( '{hejmicroblog_format_icon}', $gallery_post ), '{hejmicroblog_format_icon} unescaped SVG' );
+	hmr_same( hejmicroblog_get_format_url( 'gallery' ), $tag( '{hejmicroblog_format_url}', $gallery_post, 'link' ), '{hejmicroblog_format_url} in link context' );
+	hmr_same( 'Cats &amp; dogs at the river', $tag( '{hejmicroblog_title}', $location_post ), '{hejmicroblog_title} escaped' );
+	hmr_same( 'Northlight NL-X200 · 23 mm · f/2.8 · 1/250 s · ISO 400', $tag( '{hejmicroblog_camera}', $gallery_post ), '{hejmicroblog_camera}' );
+	hmr_same( 'Northlight NL-X200', $tag( '{hejmicroblog_camera_body}', $gallery_post ), '{hejmicroblog_camera_body}' );
+	hmr_same( '', $tag( '{hejmicroblog_camera_lens}', $gallery_post ), '{hejmicroblog_camera_lens} empty for a fixed lens' );
+	hmr_same( '23 mm · f/2.8 · 1/250 s · ISO 400', $tag( '{hejmicroblog_camera_exposure}', $gallery_post ), '{hejmicroblog_camera_exposure}' );
+	hmr_same( '', $tag( '{hejmicroblog_camera}', $hidden_post ), '{hejmicroblog_camera} hidden' );
+	hmr_same( $hmr_place, $tag( '{hejmicroblog_location}', $location_post ), '{hejmicroblog_location}' );
+	hmr_same( '', $tag( '{hejmicroblog_location}', $private_post ), '{hejmicroblog_location} private' );
+	hmr_same( '', $tag( '{hejmicroblog_format}', $regular_post ), 'Tags empty for other post types' );
+	hmr_same( 'Format: Gallery (gallery)', $tag( 'Format: {hejmicroblog_format_label} ({hejmicroblog_format})', $gallery_post ), 'Tags inside text' );
 
 	$names = array_column( apply_filters( 'bricks/dynamic_tags_list', array() ), 'name' );
-	hmr_check( in_array( '{micro_camera_exposure}', $names, true ) && in_array( '{micro_format_icon}', $names, true ), 'Tags listed in the builder' );
+	hmr_check( in_array( '{hejmicroblog_camera_exposure}', $names, true ) && in_array( '{hejmicroblog_format_icon}', $names, true ), 'Tags listed in the builder' );
 
 	$options = apply_filters( 'bricks/conditions/options', array() );
 	hmr_check( in_array( Conditions::KEY, array_column( $options, 'key' ), true ), 'Condition listed' );
@@ -654,7 +680,7 @@ if ( defined( 'BRICKS_VERSION' ) && function_exists( 'bricks_render_dynamic_data
 	setup_postdata( $gallery_post );
 	$html = (string) \Bricks\Frontend::render_data(
 		array(
-			$element( 'hmrta1', 'IS-GALLERY {micro_format_label}', '==', 'gallery' ),
+			$element( 'hmrta1', 'IS-GALLERY {hejmicroblog_format_label}', '==', 'gallery' ),
 			$element( 'hmrta2', 'IS-NOT-IMAGE', '!=', 'image' ),
 			$element( 'hmrta3', 'IS-IMAGE', '==', 'image' ),
 			$element( 'hmrta4', 'NOT-GALLERY', '!=', 'gallery' ),
@@ -676,7 +702,7 @@ if ( defined( 'BRICKS_VERSION' ) && function_exists( 'bricks_render_dynamic_data
 				'hasLoop' => true,
 				'query'   => array(
 					'objectType'     => 'post',
-					'post_type'      => array( 'hej_micro' ),
+					'post_type'      => array( 'hejmicroblog' ),
 					'post__in'       => array( $gallery_post->ID, $hidden_post->ID ),
 					'orderby'        => 'post__in',
 					'posts_per_page' => 2,
@@ -688,9 +714,9 @@ if ( defined( 'BRICKS_VERSION' ) && function_exists( 'bricks_render_dynamic_data
 			'name'     => 'text-basic',
 			'parent'   => 'hmrlp1',
 			'children' => array(),
-			'settings' => array( 'text' => 'LOOP({micro_format})' ),
+			'settings' => array( 'text' => 'LOOP({hejmicroblog_format})' ),
 		),
-		$element( 'hmrlp3', 'ONLY-GALLERY({micro_format_label})', '==', 'gallery' ),
+		$element( 'hmrlp3', 'ONLY-GALLERY({hejmicroblog_format_label})', '==', 'gallery' ),
 	);
 	$loop[2]['parent'] = 'hmrlp1';
 	$html              = (string) \Bricks\Frontend::render_data( $loop );
@@ -781,20 +807,20 @@ if ( defined( 'BRICKS_VERSION' ) && function_exists( 'bricks_render_dynamic_data
 	$html   = (string) \Bricks\Frontend::render_data( $single );
 	$roots  = $root( 'hmrfa4', $html );
 	hmr_check( $has_format( $roots[0] ?? '', 'gallery' ), 'Format attributes: Post Content on the single page', $roots[0] ?? $html );
-	add_filter( 'hej_microblog_bricks_format_attributes', '__return_false' );
+	add_filter( 'hejmicroblog_bricks_format_attributes', '__return_false' );
 	$roots = $root( 'hmrfa4', (string) \Bricks\Frontend::render_data( $single ) );
 	hmr_check( isset( $roots[0] ) && ! str_contains( $roots[0], 'data-micro-format' ) && ! str_contains( $roots[0], 'format-gallery' ), 'Filter bricks_format_attributes false: no attributes', $roots[0] ?? '' );
-	remove_filter( 'hej_microblog_bricks_format_attributes', '__return_false' );
+	remove_filter( 'hejmicroblog_bricks_format_attributes', '__return_false' );
 	\Bricks\Database::$page_data = $saved_page_data;
 	wp_reset_postdata();
 
 	// Details in lists and in the builder preview.
 	$GLOBALS['hmr_context'] = null;
 	hmr_request( $slug . '/' );
-	hmr_same( '', $tag( '{micro_camera}', $gallery_post ), 'List: {micro_camera} empty' );
-	hmr_same( '', $tag( '{micro_camera_exposure}', $gallery_post ), 'List: {micro_camera_exposure} empty' );
-	hmr_same( '', $tag( '{micro_location}', $location_post ), 'List: {micro_location} empty' );
-	hmr_same( 'gallery', $tag( '{micro_format}', $gallery_post ), 'List: {micro_format} kept' );
+	hmr_same( '', $tag( '{hejmicroblog_camera}', $gallery_post ), 'List: {hejmicroblog_camera} empty' );
+	hmr_same( '', $tag( '{hejmicroblog_camera_exposure}', $gallery_post ), 'List: {hejmicroblog_camera_exposure} empty' );
+	hmr_same( '', $tag( '{hejmicroblog_location}', $location_post ), 'List: {hejmicroblog_location} empty' );
+	hmr_same( 'gallery', $tag( '{hejmicroblog_format}', $gallery_post ), 'List: {hejmicroblog_format} kept' );
 
 	global $wp_query;
 	$saved_page_data = \Bricks\Database::$page_data;
@@ -804,11 +830,11 @@ if ( defined( 'BRICKS_VERSION' ) && function_exists( 'bricks_render_dynamic_data
 	\Bricks\Database::$page_data['original_post_id']   = $template->ID;
 	\Bricks\Database::$page_data['preview_or_post_id'] = $gallery_post->ID;
 	hmr_same( 'single', Display::details_context( $gallery_post ), 'Builder preview of a single template: single for the preview post' );
-	hmr_same( 'Northlight NL-X200', $tag( '{micro_camera_body}', $gallery_post ), 'Builder preview single: {micro_camera_body}' );
+	hmr_same( 'Northlight NL-X200', $tag( '{hejmicroblog_camera_body}', $gallery_post ), 'Builder preview single: {hejmicroblog_camera_body}' );
 	hmr_same( 'list', Display::details_context( $location_post ), 'Builder preview single: other posts (loops) are lists' );
 	update_post_meta( $template->ID, BRICKS_DB_TEMPLATE_TYPE, 'archive' );
 	hmr_same( 'list', Display::details_context( $gallery_post ), 'Builder preview of an archive template: list' );
-	hmr_same( '', $tag( '{micro_camera}', $gallery_post ), 'Builder preview archive: {micro_camera} empty' );
+	hmr_same( '', $tag( '{hejmicroblog_camera}', $gallery_post ), 'Builder preview archive: {hejmicroblog_camera} empty' );
 	\Bricks\Database::$page_data['original_post_id']   = $gallery_post->ID;
 	\Bricks\Database::$page_data['preview_or_post_id'] = $gallery_post->ID;
 	hmr_same( 'single', Display::details_context( $gallery_post ), 'Micro post edited with Bricks: single' );
@@ -825,39 +851,39 @@ if ( defined( 'BRICKS_VERSION' ) && function_exists( 'bricks_render_dynamic_data
  */
 hmr_section( 'Feeds' );
 $GLOBALS['hmr_context'] = null;
-add_filter( 'pre_option_hej_micro_show_exif', '__return_true' );
+add_filter( 'pre_option_hejmicroblog_show_exif', '__return_true' );
 
 $feed_ids = static fn(): array => array_map( static fn( $p ): int => (int) $p->ID, $GLOBALS['wp_query']->posts );
 
-add_filter( 'pre_option_hej_micro_in_main_feed', '__return_zero' );
+add_filter( 'pre_option_hejmicroblog_in_main_feed', '__return_zero' );
 hmr_request( 'feed/' );
 hmr_check( is_feed() && ! is_archive(), '/feed/ is the main feed' );
-hmr_check( ! in_array( 'hej_micro', (array) get_query_var( 'post_type' ), true ), 'Main feed off: no micro posts queried' );
-hmr_check( array() === array_filter( $GLOBALS['wp_query']->posts, static fn( $p ): bool => 'hej_micro' === $p->post_type ), 'Main feed off: no micro posts listed' );
-remove_filter( 'pre_option_hej_micro_in_main_feed', '__return_zero' );
+hmr_check( ! in_array( 'hejmicroblog', (array) get_query_var( 'post_type' ), true ), 'Main feed off: no micro posts queried' );
+hmr_check( array() === array_filter( $GLOBALS['wp_query']->posts, static fn( $p ): bool => 'hejmicroblog' === $p->post_type ), 'Main feed off: no micro posts listed' );
+remove_filter( 'pre_option_hejmicroblog_in_main_feed', '__return_zero' );
 
-add_filter( 'pre_option_hej_micro_in_main_feed', '__return_true' );
+add_filter( 'pre_option_hejmicroblog_in_main_feed', '__return_true' );
 $many = static fn() => 500;
 add_filter( 'pre_option_posts_per_rss', $many );
 hmr_request( 'feed/' );
 remove_filter( 'pre_option_posts_per_rss', $many );
-hmr_same( array( 'post', 'hej_micro' ), get_query_var( 'post_type' ), 'Main feed on: posts and micro posts' );
+hmr_same( array( 'post', 'hejmicroblog' ), get_query_var( 'post_type' ), 'Main feed on: posts and micro posts' );
 $feed_types = array_unique( array_map( static fn( $p ): string => $p->post_type, $GLOBALS['wp_query']->posts ) );
-hmr_check( in_array( 'hej_micro', $feed_types, true ) && in_array( 'post', $feed_types, true ), 'Main feed on: micro posts and posts listed', implode( ', ', $feed_types ) );
+hmr_check( in_array( 'hejmicroblog', $feed_types, true ) && in_array( 'post', $feed_types, true ), 'Main feed on: micro posts and posts listed', implode( ', ', $feed_types ) );
 hmr_request( 'feed/atom/' );
-hmr_same( array( 'post', 'hej_micro' ), get_query_var( 'post_type' ), 'Main feed on: also /feed/atom/' );
+hmr_same( array( 'post', 'hejmicroblog' ), get_query_var( 'post_type' ), 'Main feed on: also /feed/atom/' );
 $category_feed = (string) wp_parse_url( get_category_feed_link( (int) get_option( 'default_category' ) ), PHP_URL_PATH );
 hmr_request( substr( $category_feed, strlen( $home_path ) ) );
 hmr_check( is_category() && is_feed(), 'Category feed request' );
-hmr_check( ! in_array( 'hej_micro', (array) get_query_var( 'post_type' ), true ), 'Main feed on: category feed unchanged' );
+hmr_check( ! in_array( 'hejmicroblog', (array) get_query_var( 'post_type' ), true ), 'Main feed on: category feed unchanged' );
 hmr_request( 'comments/feed/' );
-hmr_check( is_comment_feed() && ! in_array( 'hej_micro', (array) get_query_var( 'post_type' ), true ), 'Main feed on: comment feed unchanged' );
-remove_filter( 'pre_option_hej_micro_in_main_feed', '__return_true' );
+hmr_check( is_comment_feed() && ! in_array( 'hejmicroblog', (array) get_query_var( 'post_type' ), true ), 'Main feed on: comment feed unchanged' );
+remove_filter( 'pre_option_hejmicroblog_in_main_feed', '__return_true' );
 
 // All test posts share one second; without a high limit the order of equal dates decides what is listed.
 add_filter( 'pre_option_posts_per_rss', $many );
 hmr_request( $slug . '/feed/' );
-hmr_check( is_feed() && is_post_type_archive( 'hej_micro' ) && in_array( $gallery_post->ID, $feed_ids(), true ), '/' . $slug . '/feed/ lists micro posts' );
+hmr_check( is_feed() && is_post_type_archive( 'hejmicroblog' ) && in_array( $gallery_post->ID, $feed_ids(), true ), '/' . $slug . '/feed/ lists micro posts' );
 hmr_request( $slug . '/gallery/feed/' );
 hmr_check( is_feed() && in_array( $gallery_post->ID, $feed_ids(), true ) && ! in_array( $default_post->ID, $feed_ids(), true ), '/' . $slug . '/gallery/feed/ lists only gallery micro posts' );
 remove_filter( 'pre_option_posts_per_rss', $many );
@@ -865,19 +891,19 @@ remove_filter( 'pre_option_posts_per_rss', $many );
 hmr_request( 'feed/' );
 hmr_same( 'feed', Display::details_context( $gallery_post ), 'Feed: feed context' );
 hmr_check( Display::is_syndication( 'feed' ) && ! Display::is_syndication( 'single' ), 'Feed is a syndication context' );
-add_filter( 'pre_option_hej_micro_details_in_lists', '__return_true' );
-hmr_check( ! hej_microblog_show_details( $gallery_post ), 'Feed: no details, also with details in lists' );
-remove_filter( 'pre_option_hej_micro_details_in_lists', '__return_true' );
+add_filter( 'pre_option_hejmicroblog_details_in_lists', '__return_true' );
+hmr_check( ! hejmicroblog_show_details( $gallery_post ), 'Feed: no details, also with details in lists' );
+remove_filter( 'pre_option_hejmicroblog_details_in_lists', '__return_true' );
 
 $html = hmr_render( $gallery_post );
-hmr_not_contains( 'hej-micro-slider', $html, 'Feed: no slider markup' );
+hmr_not_contains( 'hej-microblog-slider', $html, 'Feed: no slider markup' );
 hmr_not_contains( '<button', $html, 'Feed: no controls' );
-hmr_not_contains( 'hej-micro-camera', $html, 'Feed: no camera line' );
+hmr_not_contains( 'hej-microblog-camera', $html, 'Feed: no camera line' );
 hmr_not_contains( 'wp-block-gallery', $html, 'Feed: no gallery grid' );
 hmr_same( 3, substr_count( $html, '<img' ), 'Feed: every image of the gallery' );
 hmr_check( 1 === preg_match( '#<figure><img[^>]*>\s*<figcaption>Caption A</figcaption></figure>#', $html ), 'Feed: image with its caption as a plain figure', $html );
 hmr_contains( '<p>Gallery caption</p>', $html, 'Feed: gallery caption as paragraph' );
-hmr_not_contains( 'hej-micro-camera', hmr_render( $default_post ), 'Feed: no camera line at images' );
+hmr_not_contains( 'hej-microblog-camera', hmr_render( $default_post ), 'Feed: no camera line at images' );
 hmr_check( 0 === preg_match( '#<p\b[^>]*></p>#', hmr_render( $para_post ) ), 'Feed: no empty paragraphs' );
 hmr_contains( 'wp-block-gallery', hmr_render( $regular_post ), 'Feed: galleries of regular posts unchanged' );
 
@@ -888,10 +914,10 @@ setup_postdata( $gallery_post );
 $GLOBALS['wp_query']->in_the_loop = true;
 hmr_same( '0', get_option( 'rss_use_excerpt' ), 'Feed with "Excerpt": full content for micro posts' );
 hmr_same( '', apply_filters( 'the_title_rss', get_the_title() ), 'Feed title of a micro post: empty' );
-$feed_title = static fn( $title, $post ) => hej_microblog_get_fallback_title( $post );
-add_filter( 'hej_microblog_feed_title', $feed_title, 10, 2 );
-hmr_same( hej_microblog_get_fallback_title( $gallery_post ), apply_filters( 'the_title_rss', get_the_title() ), 'Feed title with hej_microblog_feed_title: fallback title' );
-remove_filter( 'hej_microblog_feed_title', $feed_title, 10 );
+$feed_title = static fn( $title, $post ) => hejmicroblog_get_fallback_title( $post );
+add_filter( 'hejmicroblog_feed_title', $feed_title, 10, 2 );
+hmr_same( hejmicroblog_get_fallback_title( $gallery_post ), apply_filters( 'the_title_rss', get_the_title() ), 'Feed title with hejmicroblog_feed_title: fallback title' );
+remove_filter( 'hejmicroblog_feed_title', $feed_title, 10 );
 $GLOBALS['post'] = $regular_post;
 setup_postdata( $regular_post );
 hmr_same( '1', (string) get_option( 'rss_use_excerpt' ), 'Feed with "Excerpt": regular posts keep the excerpt' );
@@ -900,37 +926,37 @@ $GLOBALS['wp_query']->in_the_loop = false;
 update_option( 'rss_use_excerpt', $saved_excerpt );
 wp_reset_postdata();
 
-remove_filter( 'pre_option_hej_micro_show_exif', '__return_true' );
+remove_filter( 'pre_option_hejmicroblog_show_exif', '__return_true' );
 
 /*
  * Stage 5: indexing.
  */
 hmr_section( 'Robots' );
 $status_post   = $location_post;
-$override_post = hmr_post( '<!-- wp:paragraph --><p>Index me</p><!-- /wp:paragraph -->', 'status', array( '_hej_micro_robots' => 'index' ) );
-$noindex_post  = hmr_post( hmr_image( $cam_fixed ), 'image', array( '_hej_micro_robots' => 'noindex' ) );
+$override_post = hmr_post( '<!-- wp:paragraph --><p>Index me</p><!-- /wp:paragraph -->', 'status', array( '_hejmicroblog_robots' => 'index' ) );
+$noindex_post  = hmr_post( hmr_image( $cam_fixed ), 'image', array( '_hejmicroblog_robots' => 'noindex' ) );
 $sp_post       = hmr_post( hmr_image( $cam_lens ), 'image', array( '_seopress_robots_index' => 'yes' ) );
 $seopress      = defined( 'SEOPRESS_VERSION' );
 
-add_filter( 'pre_option_hej_micro_robots', static fn( $pre ) => null === $GLOBALS['hmr_robots'] ? $pre : $GLOBALS['hmr_robots'] );
+add_filter( 'pre_option_hejmicroblog_robots', static fn( $pre ) => null === $GLOBALS['hmr_robots'] ? $pre : $GLOBALS['hmr_robots'] );
 $GLOBALS['hmr_robots'] = null;
 $archive_option = static fn() => 'noindex';
 
 $GLOBALS['hmr_robots'] = array();
-hmr_check( ! hej_microblog_is_indexable( $default_post ) && ! hej_microblog_is_indexable( $standard_post ), 'Default: every format noindex' );
-hmr_check( hej_microblog_is_indexable( $override_post ), 'Post override index wins over format noindex' );
+hmr_check( ! hejmicroblog_is_indexable( $default_post ) && ! hejmicroblog_is_indexable( $standard_post ), 'Default: every format noindex' );
+hmr_check( hejmicroblog_is_indexable( $override_post ), 'Post override index wins over format noindex' );
 $GLOBALS['hmr_robots'] = array( 'image' => 'index' );
-hmr_check( hej_microblog_is_indexable( $default_post ), 'Format image index' );
-hmr_check( ! hej_microblog_is_indexable( $status_post ), 'Format status stays noindex' );
-hmr_check( ! hej_microblog_is_indexable( $noindex_post ), 'Post override noindex wins over format index' );
-hmr_check( $seopress ? ! hej_microblog_is_indexable( $sp_post ) : hej_microblog_is_indexable( $sp_post ), $seopress ? 'SEOPress checkbox noindex wins' : 'SEOPress meta ignored without SEOPress' );
-hmr_check( ! hej_microblog_is_indexable( $regular_post ), 'Regular posts: false' );
+hmr_check( hejmicroblog_is_indexable( $default_post ), 'Format image index' );
+hmr_check( ! hejmicroblog_is_indexable( $status_post ), 'Format status stays noindex' );
+hmr_check( ! hejmicroblog_is_indexable( $noindex_post ), 'Post override noindex wins over format index' );
+hmr_check( $seopress ? ! hejmicroblog_is_indexable( $sp_post ) : hejmicroblog_is_indexable( $sp_post ), $seopress ? 'SEOPress checkbox noindex wins' : 'SEOPress meta ignored without SEOPress' );
+hmr_check( ! hejmicroblog_is_indexable( $regular_post ), 'Regular posts: false' );
 $GLOBALS['hmr_robots'] = array( 'standard' => 'index' );
-hmr_check( hej_microblog_is_indexable( $standard_post ) && ! hej_microblog_is_indexable( $default_post ), 'Without format: own default' );
+hmr_check( hejmicroblog_is_indexable( $standard_post ) && ! hejmicroblog_is_indexable( $default_post ), 'Without format: own default' );
 $indexable_spy = static fn( $indexable, $post ) => $post->ID === $default_post->ID ? true : $indexable;
-add_filter( 'hej_microblog_indexable', $indexable_spy, 10, 2 );
-hmr_check( hej_microblog_is_indexable( $default_post ), 'Filter hej_microblog_indexable' );
-remove_filter( 'hej_microblog_indexable', $indexable_spy, 10 );
+add_filter( 'hejmicroblog_indexable', $indexable_spy, 10, 2 );
+hmr_check( hejmicroblog_is_indexable( $default_post ), 'Filter hejmicroblog_indexable' );
+remove_filter( 'hejmicroblog_indexable', $indexable_spy, 10 );
 
 $robots_tag = static function (): string {
 	ob_start();
@@ -942,7 +968,7 @@ $public      = '0' !== (string) get_option( 'blog_public' );
 
 // Without an SEO plugin: wp_robots.
 $force_core = static fn() => 'core';
-add_filter( 'hej_microblog_seo_mode', $force_core );
+add_filter( 'hejmicroblog_seo_mode', $force_core );
 $GLOBALS['hmr_robots'] = array( 'image' => 'index' );
 hmr_request( $single_path( $status_post ) );
 $tag = $robots_tag();
@@ -957,18 +983,18 @@ hmr_request( $single_path( $noindex_post ) );
 hmr_contains( 'noindex', $robots_tag(), 'wp_robots: post override noindex' );
 hmr_request( $slug . '/' );
 hmr_check( ! str_contains( $robots_tag(), 'noindex' ) || ! $public, 'wp_robots: archive index by default' );
-add_filter( 'pre_option_hej_micro_robots_archive', $archive_option );
+add_filter( 'pre_option_hejmicroblog_robots_archive', $archive_option );
 hmr_contains( 'noindex', $robots_tag(), 'wp_robots: archive noindex' );
 hmr_request( $slug . '/image/' );
 hmr_contains( 'noindex', $robots_tag(), 'wp_robots: format archive noindex' );
-remove_filter( 'pre_option_hej_micro_robots_archive', $archive_option );
-remove_filter( 'hej_microblog_seo_mode', $force_core );
+remove_filter( 'pre_option_hejmicroblog_robots_archive', $archive_option );
+remove_filter( 'hejmicroblog_seo_mode', $force_core );
 
 $force_other = static fn() => 'other';
-add_filter( 'hej_microblog_seo_mode', $force_other );
+add_filter( 'hejmicroblog_seo_mode', $force_other );
 hmr_request( $single_path( $status_post ) );
 hmr_check( ! str_contains( $robots_tag(), 'noindex' ) || ! $public, 'Other SEO plugin: no robots output' );
-remove_filter( 'hej_microblog_seo_mode', $force_other );
+remove_filter( 'hejmicroblog_seo_mode', $force_other );
 
 if ( $seopress && function_exists( 'seopress_load_titles_options' ) ) {
 	hmr_section( 'SEOPress ' . SEOPRESS_VERSION . ': robots' );
@@ -978,7 +1004,7 @@ if ( $seopress && function_exists( 'seopress_load_titles_options' ) ) {
 	}
 
 	hmr_request( $single_path( $status_post ) );
-	hmr_same( 'seopress', \HejChris\Microblog\Seo\Integration::mode(), 'SEOPress mode' );
+	hmr_same( 'seopress', \HejChris\HejMicroblog\Seo\Integration::mode(), 'SEOPress mode' );
 	hmr_not_contains( 'noindex', $robots_tag(), 'SEOPress: no second robots tag from wp_robots' );
 	hmr_same( 'noindex', seopress_titles_noindex_bypass(), 'SEOPress: noindex for a noindex format' );
 	if ( function_exists( 'seopress_titles_advanced_robots_hook' ) ) {
@@ -997,9 +1023,9 @@ if ( $seopress && function_exists( 'seopress_load_titles_options' ) ) {
 	hmr_same( 'noindex', seopress_titles_noindex_bypass(), 'SEOPress: its checkbox noindex wins over format index' );
 	hmr_request( $slug . '/' );
 	hmr_same( '', seopress_titles_noindex_bypass(), 'SEOPress: archive index' );
-	add_filter( 'pre_option_hej_micro_robots_archive', $archive_option );
+	add_filter( 'pre_option_hejmicroblog_robots_archive', $archive_option );
 	hmr_same( 'noindex', seopress_titles_noindex_bypass(), 'SEOPress: archive noindex' );
-	remove_filter( 'pre_option_hej_micro_robots_archive', $archive_option );
+	remove_filter( 'pre_option_hejmicroblog_robots_archive', $archive_option );
 	hmr_request( '' );
 	hmr_same( (string) seopress_titles_noindex_bypass(), (string) apply_filters( 'seopress_titles_noindex_bypass', seopress_titles_noindex_bypass() ), 'SEOPress: other pages unchanged' );
 
@@ -1022,7 +1048,7 @@ if ( $seopress && function_exists( 'seopress_load_titles_options' ) ) {
 	delete_post_meta( $status_post->ID, '_seopress_titles_desc' );
 
 	$og_image = hmr_attachment( 'og', array(), 1200, 800 );
-	update_post_meta( $og_image, '_wp_attached_file', '2026/12/hej-micro-render-test-og.jpg' );
+	update_post_meta( $og_image, '_wp_attached_file', '2026/12/hej-microblog-render-test-og.jpg' );
 	update_post_meta( $og_image, '_wp_attachment_image_alt', 'Alt & text' );
 	$og_post = hmr_post( '<!-- wp:paragraph --><p>Photo text</p><!-- /wp:paragraph -->' . "\n\n" . hmr_image( $og_image ), 'image' );
 	$og_url  = wp_get_attachment_url( $og_image );
@@ -1030,7 +1056,7 @@ if ( $seopress && function_exists( 'seopress_load_titles_options' ) ) {
 	// Setting "first_image": the checks below do not depend on Image Socialiser.
 	$social_option = static fn() => $GLOBALS['hmr_social'];
 	$GLOBALS['hmr_social'] = 'first_image';
-	add_filter( 'pre_option_hej_micro_social_image', $social_option );
+	add_filter( 'pre_option_hejmicroblog_social_image', $social_option );
 
 	hmr_request( $single_path( $og_post ) );
 	$tags = (string) apply_filters( 'seopress_social_og_thumb', '<meta property="og:image" content="https://example.org/site-default.jpg">' );
@@ -1084,7 +1110,7 @@ if ( $seopress && function_exists( 'seopress_load_titles_options' ) ) {
 	$fake_twitter = $fake_tag( 'twitter' );
 	$available    = static fn() => $GLOBALS['hmr_is_available'];
 	$GLOBALS['hmr_is_available'] = true;
-	add_filter( 'hej_microblog_image_socialiser_available', $available );
+	add_filter( 'hejmicroblog_image_socialiser_available', $available );
 
 	$with_image = hmr_post( '<!-- wp:paragraph --><p>With image</p><!-- /wp:paragraph -->' . "\n\n" . hmr_image( $og_image ), 'image' );
 	$no_image   = hmr_post( '<!-- wp:paragraph --><p>Only some words without any image here at all</p><!-- /wp:paragraph -->', 'status' );
@@ -1165,14 +1191,14 @@ if ( $seopress && function_exists( 'seopress_load_titles_options' ) ) {
 	hmr_same( 'x', apply_filters( 'image_socialiser_resolved_image', 'x', $regular_post ), 'Regular posts: Image Socialiser untouched' );
 
 	// Card text.
-	hmr_same( \HejChris\Microblog\FallbackTitle::get( $no_image ), apply_filters( 'image_socialiser_binding_text', '', 'title', $no_image, null ), 'Card text: empty title becomes the fallback title' );
+	hmr_same( \HejChris\HejMicroblog\FallbackTitle::get( $no_image ), apply_filters( 'image_socialiser_binding_text', '', 'title', $no_image, null ), 'Card text: empty title becomes the fallback title' );
 	hmr_same( 'Own card title', apply_filters( 'image_socialiser_binding_text', 'Own card title', 'title', $no_image, null ), 'Card text: own title wins' );
 	hmr_same( '', apply_filters( 'image_socialiser_binding_text', '', 'subtitle', $no_image, null ), 'Card text: other sources unchanged' );
 	hmr_same( '', apply_filters( 'image_socialiser_binding_text', '', 'title', $regular_post, null ), 'Card text: regular posts unchanged' );
 
 	remove_filter( 'seopress_social_og_thumb', $fake_og );
 	remove_filter( 'seopress_social_twitter_card_thumb', $fake_twitter );
-	remove_filter( 'hej_microblog_image_socialiser_available', $available );
+	remove_filter( 'hejmicroblog_image_socialiser_available', $available );
 
 	if ( null !== $real_adapter ) {
 		add_filter( 'seopress_social_og_thumb', array( $real_adapter, 'filter_og_thumb' ) );
@@ -1183,7 +1209,7 @@ if ( $seopress && function_exists( 'seopress_load_titles_options' ) ) {
 	 * Against the real Image Socialiser: its SEOPress adapter and resolver,
 	 * with an image injected via image_socialiser_resolved_image (no rendering).
 	 */
-	if ( null !== $real_adapter && \HejChris\Microblog\Seo\ImageSocialiser::available() ) {
+	if ( null !== $real_adapter && \HejChris\HejMicroblog\Seo\ImageSocialiser::available() ) {
 		hmr_section( 'Image Socialiser ' . IMAGE_SOCIALISER_VERSION . ' (real plugin)' );
 		$inject = static fn( $image, $post ) => $post instanceof WP_Post && PostType::NAME === $post->post_type ? $fake_image : $image;
 		add_filter( 'image_socialiser_resolved_image', $inject, 5, 2 );
@@ -1213,7 +1239,7 @@ if ( $seopress && function_exists( 'seopress_load_titles_options' ) ) {
 		( new \happyhappy\ImageSocialiser\Seo\Seopress_Adapter() )->maybe_emit_fallback();
 		hmr_not_contains( $fake_url, (string) ob_get_clean(), 'first_image: no og:image from the wp_head fallback of Image Socialiser' );
 
-		hmr_same( \HejChris\Microblog\FallbackTitle::get( $no_image ), ( new \happyhappy\ImageSocialiser\Template\Binding( $no_image ) )->get_text( 'title' ), 'Card text through the binding of Image Socialiser' );
+		hmr_same( \HejChris\HejMicroblog\FallbackTitle::get( $no_image ), ( new \happyhappy\ImageSocialiser\Template\Binding( $no_image ) )->get_text( 'title' ), 'Card text through the binding of Image Socialiser' );
 
 		remove_filter( 'image_socialiser_resolved_image', $inject, 5 );
 		$memo->setValue( null, array() );
@@ -1223,13 +1249,13 @@ if ( $seopress && function_exists( 'seopress_load_titles_options' ) ) {
 		WP_CLI::log( '  (Image Socialiser not active: real plugin checks skipped)' );
 	}
 
-	remove_filter( 'pre_option_hej_micro_social_image', $social_option );
+	remove_filter( 'pre_option_hejmicroblog_social_image', $social_option );
 } else {
 	WP_CLI::log( '  (SEOPress with "Titles & Metas" not active: SEOPress checks skipped)' );
 }
 
-hmr_same( 'Short text', \HejChris\Microblog\Seo\Description::shorten( 'Short text', 160 ), 'Description: short text unchanged' );
-$long = \HejChris\Microblog\Seo\Description::shorten( str_repeat( 'Wörter und Sätze, ', 20 ), 160 );
+hmr_same( 'Short text', \HejChris\HejMicroblog\Seo\Description::shorten( 'Short text', 160 ), 'Description: short text unchanged' );
+$long = \HejChris\HejMicroblog\Seo\Description::shorten( str_repeat( 'Wörter und Sätze, ', 20 ), 160 );
 hmr_check( mb_strlen( $long ) <= 160 && 1 === preg_match( '/ \p{L}+…$/u', $long ), 'Description: shortened at a word boundary with …', $long );
 
 /*
@@ -1237,14 +1263,14 @@ hmr_check( mb_strlen( $long ) <= 160 && 1 === preg_match( '/ \p{L}+…$/u', $lon
  */
 hmr_section( 'Image Socialiser: card title field' );
 $is_title   = static fn( WP_Post $p ): string => (string) get_post_meta( $p->ID, '_image_socialiser_title', true );
-$our_title  = static fn( WP_Post $p ): string => (string) get_post_meta( $p->ID, '_hej_micro_is_title', true );
+$our_title  = static fn( WP_Post $p ): string => (string) get_post_meta( $p->ID, '_hejmicroblog_is_title', true );
 $set_text   = static function ( WP_Post $p, string $text ): WP_Post {
 	wp_update_post( array( 'ID' => $p->ID, 'post_content' => '<!-- wp:paragraph --><p>' . $text . '</p><!-- /wp:paragraph -->' ) );
 	return get_post( $p->ID );
 };
 $GLOBALS['hmr_sync'] = true;
 $force_sync = static fn() => $GLOBALS['hmr_sync'];
-add_filter( 'hej_microblog_image_socialiser_sync_title', $force_sync );
+add_filter( 'hejmicroblog_image_socialiser_sync_title', $force_sync );
 
 $card = hmr_post( '<!-- wp:paragraph --><p>First card text of this micro post</p><!-- /wp:paragraph -->', 'status' );
 hmr_same( 'First card text of this micro post', $is_title( $card ), 'Saving fills the card title with the fallback title' );
@@ -1256,7 +1282,7 @@ hmr_same( 'Second card text after an edit', $is_title( $card ), 'Changed text up
 // Block editor: REST writes the old meta value back after save_post.
 $card = $set_text( $card, 'Third card text from the editor' );
 update_post_meta( $card->ID, '_image_socialiser_title', 'Second card text after an edit' );
-\HejChris\Microblog\Seo\ImageSocialiser::on_rest_insert( $card );
+\HejChris\HejMicroblog\Seo\ImageSocialiser::on_rest_insert( $card );
 hmr_same( 'Third card text from the editor', $is_title( $card ), 'Stale value sent back by the editor is replaced' );
 
 update_post_meta( $card->ID, '_image_socialiser_title', '' );
@@ -1272,11 +1298,11 @@ hmr_same( 'Own from the start', $is_title( $own_card ), 'Own card title set on c
 
 $dry = $set_text( hmr_post( '<!-- wp:paragraph --><p>Dry run text</p><!-- /wp:paragraph -->', 'status' ), 'Dry run text changed' );
 update_post_meta( $dry->ID, '_image_socialiser_title', 'Dry run text' );
-hmr_same( 'written', \HejChris\Microblog\Seo\ImageSocialiser::sync_title( $dry, true ), 'Dry run reports a change' );
+hmr_same( 'written', \HejChris\HejMicroblog\Seo\ImageSocialiser::sync_title( $dry, true ), 'Dry run reports a change' );
 hmr_same( 'Dry run text', $is_title( $dry ), 'Dry run writes nothing' );
-hmr_same( 'written', \HejChris\Microblog\Seo\ImageSocialiser::sync_title( $dry ), 'Sync (as in WP-CLI) writes' );
-hmr_same( 'current', \HejChris\Microblog\Seo\ImageSocialiser::sync_title( $dry ), 'Sync again: up to date' );
-hmr_same( 'skipped', \HejChris\Microblog\Seo\ImageSocialiser::sync_title( $regular_post ), 'Regular posts are skipped' );
+hmr_same( 'written', \HejChris\HejMicroblog\Seo\ImageSocialiser::sync_title( $dry ), 'Sync (as in WP-CLI) writes' );
+hmr_same( 'current', \HejChris\HejMicroblog\Seo\ImageSocialiser::sync_title( $dry ), 'Sync again: up to date' );
+hmr_same( 'skipped', \HejChris\HejMicroblog\Seo\ImageSocialiser::sync_title( $regular_post ), 'Regular posts are skipped' );
 
 // Filter switches it off.
 $GLOBALS['hmr_sync'] = false;
@@ -1284,18 +1310,18 @@ $off = hmr_post( '<!-- wp:paragraph --><p>Sync switched off</p><!-- /wp:paragrap
 hmr_same( '', $is_title( $off ), 'Filter off: card title stays empty' );
 $card2 = $set_text( $dry, 'Text changed while sync is off' );
 hmr_same( 'Dry run text changed', $is_title( $card2 ), 'Filter off: existing card title not updated' );
-hmr_same( \HejChris\Microblog\FallbackTitle::get( $off ), apply_filters( 'image_socialiser_binding_text', '', 'title', $off, null ), 'Filter off: card text falls back to the binding filter' );
-remove_filter( 'hej_microblog_image_socialiser_sync_title', $force_sync );
+hmr_same( \HejChris\HejMicroblog\FallbackTitle::get( $off ), apply_filters( 'image_socialiser_binding_text', '', 'title', $off, null ), 'Filter off: card text falls back to the binding filter' );
+remove_filter( 'hejmicroblog_image_socialiser_sync_title', $force_sync );
 
 // Without Image Socialiser (or micro posts not enabled there): default off.
 $no_micro = static fn( $types ) => array_values( array_diff( (array) $types, array( PostType::NAME ) ) );
 add_filter( 'image_socialiser_supported_post_types', $no_micro );
-hmr_check( ! \HejChris\Microblog\Seo\ImageSocialiser::enabled_for_micro(), 'Without Image Socialiser for micro posts: not enabled' );
+hmr_check( ! \HejChris\HejMicroblog\Seo\ImageSocialiser::enabled_for_micro(), 'Without Image Socialiser for micro posts: not enabled' );
 $without = hmr_post( '<!-- wp:paragraph --><p>Without Image Socialiser</p><!-- /wp:paragraph -->', 'status' );
 hmr_same( '', $is_title( $without ), 'Without Image Socialiser: card title stays empty' );
 remove_filter( 'image_socialiser_supported_post_types', $no_micro );
 
-if ( \HejChris\Microblog\Seo\ImageSocialiser::enabled_for_micro() ) {
+if ( \HejChris\HejMicroblog\Seo\ImageSocialiser::enabled_for_micro() ) {
 	$real_card = hmr_post( '<!-- wp:paragraph --><p>Real plugin card text</p><!-- /wp:paragraph -->', 'status' );
 	hmr_same( 'Real plugin card text', $is_title( $real_card ), 'Image Socialiser ' . IMAGE_SOCIALISER_VERSION . ': filled by default' );
 	hmr_same( 'Real plugin card text', ( new \happyhappy\ImageSocialiser\Template\Binding( $real_card ) )->get_title(), 'Image Socialiser: unfiltered get_title() (hash, preview) sees the card title' );
@@ -1310,7 +1336,7 @@ hmr_section( 'Sitemaps' );
 $core_ids = static function (): array {
 	$provider = new WP_Sitemaps_Posts();
 	$ids      = array();
-	foreach ( $provider->get_url_list( 1, 'hej_micro' ) as $entry ) {
+	foreach ( $provider->get_url_list( 1, 'hejmicroblog' ) as $entry ) {
 		$ids[] = url_to_postid( $entry['loc'] );
 	}
 	return $ids;
@@ -1318,12 +1344,12 @@ $core_ids = static function (): array {
 $seopress_ids = static function (): array {
 	$args = apply_filters(
 		'seopress_sitemaps_single_query',
-		array( 'posts_per_page' => 1000, 'post_type' => 'hej_micro', 'post_status' => 'publish', 'has_password' => false, 'fields' => 'ids' ),
-		'hej_micro'
+		array( 'posts_per_page' => 1000, 'post_type' => 'hejmicroblog', 'post_status' => 'publish', 'has_password' => false, 'fields' => 'ids' ),
+		'hejmicroblog'
 	);
 	return array_map( 'intval', get_posts( $args ) );
 };
-$micro_types = static fn(): array => array_keys( (array) apply_filters( 'wp_sitemaps_post_types', array( 'hej_micro' => get_post_type_object( 'hej_micro' ), 'post' => get_post_type_object( 'post' ) ) ) );
+$micro_types = static fn(): array => array_keys( (array) apply_filters( 'wp_sitemaps_post_types', array( 'hejmicroblog' => get_post_type_object( 'hejmicroblog' ), 'post' => get_post_type_object( 'post' ) ) ) );
 
 $posts_by_id = static fn( array $ids ): array => array_values( array_intersect( array( $default_post->ID, $status_post->ID, $override_post->ID, $noindex_post->ID, $sp_post->ID, $standard_post->ID ), $ids ) );
 
@@ -1343,27 +1369,27 @@ foreach (
 	$got_seopress = $posts_by_id( $seopress_ids() );
 	sort( $got_seopress );
 	hmr_same( $expected, $got_seopress, 'SEOPress sitemap query (' . $label . '): only indexable micro posts' );
-	hmr_check( in_array( 'hej_micro', $micro_types(), true ), 'Core sitemap (' . $label . '): post type listed' );
+	hmr_check( in_array( 'hejmicroblog', $micro_types(), true ), 'Core sitemap (' . $label . '): post type listed' );
 }
 
 $GLOBALS['hmr_robots'] = array();
-update_post_meta( $override_post->ID, '_hej_micro_robots', '' );
-$others = get_posts( array( 'post_type' => 'hej_micro', 'post_status' => 'publish', 'fields' => 'ids', 'posts_per_page' => 1, 'meta_key' => '_hej_micro_robots', 'meta_value' => 'index' ) );
+update_post_meta( $override_post->ID, '_hejmicroblog_robots', '' );
+$others = get_posts( array( 'post_type' => 'hejmicroblog', 'post_status' => 'publish', 'fields' => 'ids', 'posts_per_page' => 1, 'meta_key' => '_hejmicroblog_robots', 'meta_value' => 'index' ) );
 if ( array() === $others ) {
-	hmr_check( ! in_array( 'hej_micro', $micro_types(), true ), 'Core sitemap: post type removed without indexable micro posts' );
+	hmr_check( ! in_array( 'hejmicroblog', $micro_types(), true ), 'Core sitemap: post type removed without indexable micro posts' );
 	hmr_check( in_array( 'post', $micro_types(), true ), 'Core sitemap: other post types kept' );
-	$GLOBALS['wp']->query_vars['seopress_cpt'] = 'hej_micro';
-	$filtered = \HejChris\Microblog\Seo\Sitemaps::filter_seopress_option( array( 'seopress_xml_sitemap_post_types_list' => array( 'hej_micro' => array( 'include' => '1' ), 'post' => array( 'include' => '1' ) ) ) );
-	hmr_same( '0', $filtered['seopress_xml_sitemap_post_types_list']['hej_micro']['include'], 'SEOPress sitemap: post type removed without indexable micro posts' );
+	$GLOBALS['wp']->query_vars['seopress_cpt'] = 'hejmicroblog';
+	$filtered = \HejChris\HejMicroblog\Seo\Sitemaps::filter_seopress_option( array( 'seopress_xml_sitemap_post_types_list' => array( 'hejmicroblog' => array( 'include' => '1' ), 'post' => array( 'include' => '1' ) ) ) );
+	hmr_same( '0', $filtered['seopress_xml_sitemap_post_types_list']['hejmicroblog']['include'], 'SEOPress sitemap: post type removed without indexable micro posts' );
 	hmr_same( '1', $filtered['seopress_xml_sitemap_post_types_list']['post']['include'], 'SEOPress sitemap: other post types kept' );
 	unset( $GLOBALS['wp']->query_vars['seopress_cpt'] );
-	$unchanged = \HejChris\Microblog\Seo\Sitemaps::filter_seopress_option( array( 'seopress_xml_sitemap_post_types_list' => array( 'hej_micro' => array( 'include' => '1' ) ) ) );
-	hmr_same( '1', $unchanged['seopress_xml_sitemap_post_types_list']['hej_micro']['include'], 'SEOPress option unchanged outside of sitemap requests' );
+	$unchanged = \HejChris\HejMicroblog\Seo\Sitemaps::filter_seopress_option( array( 'seopress_xml_sitemap_post_types_list' => array( 'hejmicroblog' => array( 'include' => '1' ) ) ) );
+	hmr_same( '1', $unchanged['seopress_xml_sitemap_post_types_list']['hejmicroblog']['include'], 'SEOPress option unchanged outside of sitemap requests' );
 } else {
 	WP_CLI::log( '  (micro posts with indexing "index" exist on this site: removal checks skipped)' );
 }
-update_post_meta( $override_post->ID, '_hej_micro_robots', 'index' );
-hmr_check( in_array( 'hej_micro', $micro_types(), true ), 'Core sitemap: post type back with an indexable micro post' );
+update_post_meta( $override_post->ID, '_hejmicroblog_robots', 'index' );
+hmr_check( in_array( 'hejmicroblog', $micro_types(), true ), 'Core sitemap: post type back with an indexable micro post' );
 
 $GLOBALS['hmr_robots']  = null;
 $GLOBALS['hmr_context'] = Display::CONTEXT_SINGLE;
@@ -1395,23 +1421,23 @@ $hmr_rest = static function ( string $method, string $route, array $params = arr
 };
 
 $gps_image = hmr_attachment( 'gps', array( 'make' => 'NORTHLIGHT', 'camera' => 'NL-X200' ), 4000, 3000 );
-update_post_meta( $gps_image, '_hej_micro_gps', array( 'latitude' => (float) $hmr_gps_raw_lat, 'longitude' => (float) $hmr_gps_raw_lng, 'place' => $hmr_gps_place, 'sources' => array( 'exif' ), 'read_at' => gmdate( 'c' ) ) );
-update_post_meta( $gps_image, '_hej_micro_gps_status', 'removed' );
+update_post_meta( $gps_image, '_hejmicroblog_gps', array( 'latitude' => (float) $hmr_gps_raw_lat, 'longitude' => (float) $hmr_gps_raw_lng, 'place' => $hmr_gps_place, 'sources' => array( 'exif' ), 'read_at' => gmdate( 'c' ) ) );
+update_post_meta( $gps_image, '_hejmicroblog_gps_status', 'removed' );
 $foreign_image = hmr_attachment( 'foreign', array(), 4000, 3000 );
-update_post_meta( $foreign_image, '_hej_micro_gps', array( 'latitude' => 1.5, 'longitude' => 2.5 ) );
+update_post_meta( $foreign_image, '_hejmicroblog_gps', array( 'latitude' => 1.5, 'longitude' => 2.5 ) );
 $geo_post = hmr_post( hmr_image( $gps_image, 'At the river' ), 'image' );
-$route    = '/hej-micro/v1/posts/' . $geo_post->ID . '/location-from-image';
+$route    = '/hej-microblog/v1/posts/' . $geo_post->ID . '/location-from-image';
 
 hmr_section( 'Location from photo: Geodata fields' );
 foreach ( array( 'geo_latitude', 'geo_longitude', 'geo_address', 'geo_public' ) as $key ) {
-	hmr_check( registered_meta_key_exists( 'post', $key, 'hej_micro' ) || registered_meta_key_exists( 'post', $key, '' ), 'Geodata field registered: ' . $key );
+	hmr_check( registered_meta_key_exists( 'post', $key, 'hejmicroblog' ) || registered_meta_key_exists( 'post', $key, '' ), 'Geodata field registered: ' . $key );
 }
-hmr_check( \HejChris\Microblog\Location\GeoMeta::rest_available(), 'Geodata fields available in the REST API' );
-hmr_same( $hmr_gps_lat, \HejChris\Microblog\Location\GeoMeta::sanitize_latitude( str_replace( '.', ',', $hmr_gps_raw_lat ) ), 'Latitude sanitized (comma, 6 decimals)' );
-hmr_same( '', \HejChris\Microblog\Location\GeoMeta::sanitize_latitude( '91' ), 'Latitude out of range' );
-hmr_same( 1, \HejChris\Microblog\Location\GeoMeta::sanitize_public( 'true' ), 'geo_public true → 1' );
-hmr_same( $hmr_gps_address, \HejChris\Microblog\Location\FromImage::place_text( array( 'city' => 'Example Town', 'region' => 'Example Region', 'country' => 'Exampleland' ) ), 'Address from place' );
-hmr_same( 'Sample City, Exampleland', \HejChris\Microblog\Location\FromImage::place_text( array( 'city' => 'Sample City', 'region' => 'sample city', 'country' => 'Exampleland', 'sublocation' => 'Old Quarter' ) ), 'Address without missing and repeated parts' );
+hmr_check( \HejChris\HejMicroblog\Location\GeoMeta::rest_available(), 'Geodata fields available in the REST API' );
+hmr_same( $hmr_gps_lat, \HejChris\HejMicroblog\Location\GeoMeta::sanitize_latitude( str_replace( '.', ',', $hmr_gps_raw_lat ) ), 'Latitude sanitized (comma, 6 decimals)' );
+hmr_same( '', \HejChris\HejMicroblog\Location\GeoMeta::sanitize_latitude( '91' ), 'Latitude out of range' );
+hmr_same( 1, \HejChris\HejMicroblog\Location\GeoMeta::sanitize_public( 'true' ), 'geo_public true → 1' );
+hmr_same( $hmr_gps_address, \HejChris\HejMicroblog\Location\FromImage::place_text( array( 'city' => 'Example Town', 'region' => 'Example Region', 'country' => 'Exampleland' ) ), 'Address from place' );
+hmr_same( 'Sample City, Exampleland', \HejChris\HejMicroblog\Location\FromImage::place_text( array( 'city' => 'Sample City', 'region' => 'sample city', 'country' => 'Exampleland', 'sublocation' => 'Old Quarter' ) ), 'Address without missing and repeated parts' );
 
 hmr_section( 'Location from photo: REST' );
 $response = $hmr_rest( 'POST', $route, array( 'attachment_id' => $gps_image ) );
@@ -1426,37 +1452,37 @@ hmr_same( null, PostData::location( get_post( $geo_post->ID ) ), 'Private locati
 
 $response = $hmr_rest( 'POST', $route, array( 'attachment_id' => $foreign_image ) );
 hmr_same( 400, $response->get_status(), 'Image of another post: 400' );
-hmr_same( 'hej_micro_image_not_in_post', $response->as_error()->get_error_code(), 'Image of another post: error code' );
-$response = $hmr_rest( 'POST', '/hej-micro/v1/posts/' . $regular_post->ID . '/location-from-image', array( 'attachment_id' => $gps_image ) );
+hmr_same( 'hejmicroblog_image_not_in_post', $response->as_error()->get_error_code(), 'Image of another post: error code' );
+$response = $hmr_rest( 'POST', '/hej-microblog/v1/posts/' . $regular_post->ID . '/location-from-image', array( 'attachment_id' => $gps_image ) );
 hmr_same( 404, $response->get_status(), 'Regular post: 404' );
 $response = $hmr_rest( 'POST', $route, array( 'attachment_id' => $geo_post->ID ) );
 hmr_same( 404, $response->get_status(), 'No attachment: 404' );
 
 $address_filter = static fn( $address, $place ) => $place['city'] . ' (filtered)';
-add_filter( 'hej_microblog_location_address', $address_filter, 10, 2 );
+add_filter( 'hejmicroblog_location_address', $address_filter, 10, 2 );
 $data = (array) $hmr_rest( 'POST', $route, array( 'attachment_id' => $gps_image ) )->get_data();
-remove_filter( 'hej_microblog_location_address', $address_filter, 10 );
-hmr_same( 'Example Town (filtered)', $data['address'] ?? null, 'Filter hej_microblog_location_address' );
+remove_filter( 'hejmicroblog_location_address', $address_filter, 10 );
+hmr_same( 'Example Town (filtered)', $data['address'] ?? null, 'Filter hejmicroblog_location_address' );
 
 $saved = 0;
 $saved_action = static function () use ( &$saved ): void {
 	++$saved;
 };
-add_action( 'hej_microblog_location_from_image_saved', $saved_action );
+add_action( 'hejmicroblog_location_from_image_saved', $saved_action );
 foreach ( array( 'geo_latitude', 'geo_longitude', 'geo_address', 'geo_public' ) as $key ) {
 	delete_post_meta( $geo_post->ID, $key );
 }
-add_filter( 'hej_microblog_location_from_image', '__return_false' );
+add_filter( 'hejmicroblog_location_from_image', '__return_false' );
 $response = $hmr_rest( 'POST', $route, array( 'attachment_id' => $gps_image ) );
-remove_filter( 'hej_microblog_location_from_image', '__return_false' );
-hmr_same( 200, $response->get_status(), 'Filter hej_microblog_location_from_image false: 200' );
-hmr_same( '', (string) get_post_meta( $geo_post->ID, 'geo_latitude', true ), 'Filter hej_microblog_location_from_image false: nothing written' );
-hmr_same( 0, $saved, 'Filter hej_microblog_location_from_image false: no saved action' );
+remove_filter( 'hejmicroblog_location_from_image', '__return_false' );
+hmr_same( 200, $response->get_status(), 'Filter hejmicroblog_location_from_image false: 200' );
+hmr_same( '', (string) get_post_meta( $geo_post->ID, 'geo_latitude', true ), 'Filter hejmicroblog_location_from_image false: nothing written' );
+hmr_same( 0, $saved, 'Filter hejmicroblog_location_from_image false: no saved action' );
 $hmr_rest( 'POST', $route, array( 'attachment_id' => $gps_image ) );
-hmr_same( 1, $saved, 'Action hej_microblog_location_from_image_saved' );
-remove_action( 'hej_microblog_location_from_image_saved', $saved_action );
+hmr_same( 1, $saved, 'Action hejmicroblog_location_from_image_saved' );
+remove_action( 'hejmicroblog_location_from_image_saved', $saved_action );
 
-$edit = (array) $hmr_rest( 'GET', '/wp/v2/hej_micro/' . $geo_post->ID, array( 'context' => 'edit' ) )->get_data();
+$edit = (array) $hmr_rest( 'GET', '/wp/v2/hejmicroblog/' . $geo_post->ID, array( 'context' => 'edit' ) )->get_data();
 hmr_same( $hmr_gps_lat, $edit['meta']['geo_latitude'] ?? null, 'REST edit context: geo_latitude for editors' );
 
 $hmr_author = wp_insert_user( array( 'user_login' => 'hmr_author_' . wp_generate_password( 6, false ), 'user_pass' => wp_generate_password(), 'role' => 'author', 'user_email' => 'hmr-' . wp_generate_password( 6, false ) . '@example.org' ) );
@@ -1465,9 +1491,9 @@ if ( ! is_wp_error( $hmr_author ) ) {
 	hmr_same( 403, $hmr_rest( 'POST', $route, array( 'attachment_id' => $gps_image ) )->get_status(), 'Author without rights on the post: 403' );
 	wp_set_current_user( 0 );
 	hmr_same( 401, $hmr_rest( 'POST', $route, array( 'attachment_id' => $gps_image ) )->get_status(), 'Logged out: 401' );
-	$public = (array) $hmr_rest( 'GET', '/wp/v2/hej_micro/' . $geo_post->ID )->get_data();
+	$public = (array) $hmr_rest( 'GET', '/wp/v2/hejmicroblog/' . $geo_post->ID )->get_data();
 	hmr_check( ! array_key_exists( 'geo_latitude', (array) ( $public['meta'] ?? array() ) ) && ! str_contains( (string) wp_json_encode( $public ), $hmr_short( $hmr_gps_lat ) ), 'Public REST response without Geodata fields', (string) wp_json_encode( $public['meta'] ?? null ) );
-	hmr_check( 200 !== $hmr_rest( 'GET', '/hej-micro/v1/images', array( 'ids' => (string) $gps_image ) )->get_status(), 'Image status not public' );
+	hmr_check( 200 !== $hmr_rest( 'GET', '/hej-microblog/v1/images', array( 'ids' => (string) $gps_image ) )->get_status(), 'Image status not public' );
 	wp_set_current_user( $hmr_admin );
 	if ( is_multisite() ) {
 		require_once ABSPATH . 'wp-admin/includes/ms.php';
@@ -1481,7 +1507,7 @@ if ( ! is_wp_error( $hmr_author ) ) {
 }
 
 hmr_section( 'Location from photo: sidebar data' );
-$items = (array) $hmr_rest( 'GET', '/hej-micro/v1/images', array( 'ids' => $gps_image . ',' . $cam_fixed ) )->get_data();
+$items = (array) $hmr_rest( 'GET', '/hej-microblog/v1/images', array( 'ids' => $gps_image . ',' . $cam_fixed ) )->get_data();
 $item  = $items[0] ?? array();
 hmr_same( true, $item['has_coordinates'] ?? null, 'Image status: has_coordinates' );
 hmr_same( $hmr_gps_address, $item['place_label'] ?? null, 'Image status: place name for the selection' );
@@ -1504,20 +1530,20 @@ foreach (
 		array( 'Imagine dragons', '', '', false ),
 	) as $case
 ) {
-	hmr_same( $case[3], \HejChris\Microblog\Media\AltText::needs_attention( $case[0], $case[1], $case[2] ), 'Alternative text "' . $case[0] . '"' );
+	hmr_same( $case[3], \HejChris\HejMicroblog\Media\AltText::needs_attention( $case[0], $case[1], $case[2] ), 'Alternative text "' . $case[0] . '"' );
 }
 
 /*
  * ActivityPub is optional: without the plugin, or while micro posts are not
  * selected in its settings, none of its filters may act.
  */
-$ap_active      = \HejChris\Microblog\Fediverse\ActivityPub::is_active();
-$ap_had_support = post_type_supports( 'hej_micro', 'activitypub' );
+$ap_active      = \HejChris\HejMicroblog\Fediverse\ActivityPub::is_active();
+$ap_had_support = post_type_supports( 'hejmicroblog', 'activitypub' );
 $ap_support     = static function ( bool $on ): void {
 	if ( $on ) {
-		add_post_type_support( 'hej_micro', 'activitypub' );
+		add_post_type_support( 'hejmicroblog', 'activitypub' );
 	} else {
-		remove_post_type_support( 'hej_micro', 'activitypub' );
+		remove_post_type_support( 'hejmicroblog', 'activitypub' );
 	}
 };
 $federate = static function ( WP_Post $post ): string {
@@ -1529,33 +1555,33 @@ $settings_section = static function (): array {
 	global $wp_settings_sections, $wp_settings_fields;
 	require_once ABSPATH . 'wp-admin/includes/template.php';
 	unset( $wp_settings_sections['hmr-settings'], $wp_settings_fields['hmr-settings'] );
-	\HejChris\Microblog\Admin\FediverseSettings::add_section( \HejChris\Microblog\Admin\SettingsPage::TAB_FEDIVERSE, 'hmr-settings', 'hmr-settings-group' );
-	if ( ! isset( $wp_settings_sections['hmr-settings']['hej_micro_fediverse'] ) ) {
+	\HejChris\HejMicroblog\Admin\FediverseSettings::add_section( \HejChris\HejMicroblog\Admin\SettingsPage::TAB_FEDIVERSE, 'hmr-settings', 'hmr-settings-group' );
+	if ( ! isset( $wp_settings_sections['hmr-settings']['hejmicroblog_fediverse'] ) ) {
 		return array();
 	}
 	ob_start();
-	\HejChris\Microblog\Admin\FediverseSettings::render_status();
+	\HejChris\HejMicroblog\Admin\FediverseSettings::render_status();
 	$status = (string) ob_get_clean();
 	unset( $wp_settings_sections['hmr-settings'], $wp_settings_fields['hmr-settings'] );
 	return array( 'status' => $status );
 };
 
-if ( defined( 'HEJ_MICROBLOG_TEST_ACTIVITYPUB' ) && 'off' === HEJ_MICROBLOG_TEST_ACTIVITYPUB ) {
+if ( defined( 'HEJMICROBLOG_TEST_ACTIVITYPUB' ) && 'off' === HEJMICROBLOG_TEST_ACTIVITYPUB ) {
 	hmr_check( ! $ap_active, 'ActivityPub not loaded in this run' );
 }
 $ap_option = $ap_active ? (array) get_option( 'activitypub_support_post_types', array() ) : array();
-hmr_same( in_array( 'hej_micro', $ap_option, true ), $ap_had_support, 'Support of micro posts only from the ActivityPub settings (no default support)' );
+hmr_same( in_array( 'hejmicroblog', $ap_option, true ), $ap_had_support, 'Support of micro posts only from the ActivityPub settings (no default support)' );
 
-hmr_section( $ap_active ? 'ActivityPub ' . \HejChris\Microblog\Fediverse\ActivityPub::version() . ': micro posts not selected' : 'Without ActivityPub' );
+hmr_section( $ap_active ? 'ActivityPub ' . \HejChris\HejMicroblog\Fediverse\ActivityPub::version() . ': micro posts not selected' : 'Without ActivityPub' );
 $ap_support( false );
-\HejChris\Microblog\Fediverse\Attachments::reset();
+\HejChris\HejMicroblog\Fediverse\Attachments::reset();
 $unfederated_held = hmr_post( hmr_image( $gps_image ), 'image' );
-update_post_meta( $gps_image, '_hej_micro_gps_status', 'failed' );
-hmr_check( ! \HejChris\Microblog\Fediverse\ActivityPub::supports_micro(), 'Not federated: supports_micro() false' );
+update_post_meta( $gps_image, '_hejmicroblog_gps_status', 'failed' );
+hmr_check( ! \HejChris\HejMicroblog\Fediverse\ActivityPub::supports_micro(), 'Not federated: supports_micro() false' );
 $html = $federate( $gallery_post );
-hmr_check( ! \HejChris\Microblog\Fediverse\ActivityPub::in_content(), 'Not federated: no content window' );
-hmr_contains( 'hej-micro-slider', $html, 'Not federated: content unchanged (slider)' );
-hmr_contains( 'hej-micro-camera', $html, 'Not federated: content unchanged (camera data line)' );
+hmr_check( ! \HejChris\HejMicroblog\Fediverse\ActivityPub::in_content(), 'Not federated: no content window' );
+hmr_contains( 'hej-microblog-slider', $html, 'Not federated: content unchanged (slider)' );
+hmr_contains( 'hej-microblog-camera', $html, 'Not federated: content unchanged (camera data line)' );
 add_filter( 'activitypub_is_activitypub_request', '__return_true' );
 hmr_same( Display::CONTEXT_SINGLE, Display::details_context( $gallery_post ), 'Not federated: no federation context' );
 remove_filter( 'activitypub_is_activitypub_request', '__return_true' );
@@ -1567,33 +1593,33 @@ hmr_same( $place, apply_filters( 'activitypub_post_location', $place, $unset_pos
 $exif = array( array( '@type' => 'PropertyValue', 'name' => 'Model', 'value' => 'NL-X200' ) );
 apply_filters( 'activitypub_transformer', null, $hidden_post, 'WP_Post' );
 hmr_same( $exif, apply_filters( 'activitypub_image_exif', $exif, array(), $cam_fixed ), 'Not federated: EXIF unchanged' );
-hmr_check( ! \HejChris\Microblog\Fediverse\Attachments::dedupe_now( $gallery_post ), 'Not federated: images not removed' );
+hmr_check( ! \HejChris\HejMicroblog\Fediverse\Attachments::dedupe_now( $gallery_post ), 'Not federated: images not removed' );
 hmr_same( false, (bool) apply_filters( 'activitypub_is_post_disabled', false, $unfederated_held ), 'Not federated: nothing held back' );
-hmr_same( false, hej_microblog_is_federation_held( $unfederated_held ), 'Not federated: hej_microblog_is_federation_held() false' );
-$editor_config = \HejChris\Microblog\Editor\Editor::script_config();
+hmr_same( false, hejmicroblog_is_federation_held( $unfederated_held ), 'Not federated: hejmicroblog_is_federation_held() false' );
+$editor_config = \HejChris\HejMicroblog\Editor\Editor::script_config();
 hmr_check( ! array_key_exists( 'activitypub', $editor_config ), 'Not federated: editor config without ActivityPub', (string) wp_json_encode( $editor_config['activitypub'] ?? null ) );
 hmr_check( isset( $editor_config['altPatterns'] ), 'Not federated: alternative text check stays in the editor config' );
 $section = $settings_section();
 if ( $ap_active ) {
 	hmr_check( array() !== $section, 'Settings: section Fediverse with ActivityPub' );
 	hmr_contains( 'notice-info', $section['status'] ?? '', 'Settings: notice if micro posts are not selected' );
-	hmr_contains( esc_url( \HejChris\Microblog\Fediverse\ActivityPub::settings_url() ), $section['status'] ?? '', 'Settings: link to the ActivityPub settings' );
+	hmr_contains( esc_url( \HejChris\HejMicroblog\Fediverse\ActivityPub::settings_url() ), $section['status'] ?? '', 'Settings: link to the ActivityPub settings' );
 	hmr_check( \Activitypub\is_post_disabled( $unfederated_held ), 'ActivityPub itself skips micro posts that are not selected' );
 } else {
 	hmr_same( array(), $section, 'Settings: no section Fediverse without ActivityPub' );
 }
-update_post_meta( $gps_image, '_hej_micro_gps_status', 'removed' );
+update_post_meta( $gps_image, '_hejmicroblog_gps_status', 'removed' );
 
 if ( $ap_active ) {
 	hmr_section( 'Federation (micro posts selected, ActivityPub hooks simulated)' );
 	$ap_support( true );
-	\HejChris\Microblog\Fediverse\Attachments::reset();
-	hmr_check( \HejChris\Microblog\Fediverse\ActivityPub::supports_micro(), 'Selected: supports_micro() true' );
+	\HejChris\HejMicroblog\Fediverse\Attachments::reset();
+	hmr_check( \HejChris\HejMicroblog\Fediverse\ActivityPub::supports_micro(), 'Selected: supports_micro() true' );
 	hmr_contains( 'Micro posts are federated.', $settings_section()['status'] ?? '', 'Settings: status if micro posts are selected' );
-	$editor_config = \HejChris\Microblog\Editor\Editor::script_config();
+	$editor_config = \HejChris\HejMicroblog\Editor\Editor::script_config();
 	hmr_same( true, $editor_config['activitypub']['supported'] ?? null, 'Selected: editor config with ActivityPub' );
 	$own_single         = new WP_Block_Template();
-	$own_single->slug   = 'single-hej_micro';
+	$own_single->slug   = 'single-hejmicroblog';
 	$own_single->source = 'plugin';
 	$own_single->plugin = 'hej-microblog';
 	$theme_single         = new WP_Block_Template();
@@ -1601,20 +1627,20 @@ if ( $ap_active ) {
 	$theme_single->source = 'theme';
 	hmr_same( array( 'core/x' ), apply_filters( 'hooked_block_types', array( 'activitypub/reactions', 'core/x' ), 'after', 'core/post-content', $own_single ), 'Block hooks: reactions of ActivityPub removed from our single template' );
 	hmr_same( array( 'activitypub/reactions' ), apply_filters( 'hooked_block_types', array( 'activitypub/reactions' ), 'after', 'core/post-content', $theme_single ), 'Block hooks: other templates unchanged' );
-	\HejChris\Microblog\Fediverse\Attachments::reset();
+	\HejChris\HejMicroblog\Fediverse\Attachments::reset();
 	$federate = static function ( WP_Post $post ): string {
 		do_action( 'activitypub_before_get_content', $post );
 		$html = hmr_render( $post );
 		return (string) apply_filters( 'activitypub_the_content', $html, $post );
 	};
-	$max      = \HejChris\Microblog\Fediverse\ActivityPub::max_attachments( $gallery_post->ID );
+	$max      = \HejChris\HejMicroblog\Fediverse\ActivityPub::max_attachments( $gallery_post->ID );
 	$html     = $federate( $gallery_post );
-	hmr_check( ! \HejChris\Microblog\Fediverse\ActivityPub::in_content(), 'Federation: content window closed again' );
+	hmr_check( ! \HejChris\HejMicroblog\Fediverse\ActivityPub::in_content(), 'Federation: content window closed again' );
 	do_action( 'activitypub_before_get_content', $gallery_post );
 	apply_filters( 'activitypub_the_content', '', $regular_post );
-	hmr_check( ! \HejChris\Microblog\Fediverse\ActivityPub::in_content(), 'Federation: content window closed with another global post (wp_reset_postdata in ActivityPub)' );
-	hmr_not_contains( 'hej-micro-slider', $html, 'Federation: no slider' );
-	hmr_not_contains( 'hej-micro-camera', $html, 'Federation: no camera data line' );
+	hmr_check( ! \HejChris\HejMicroblog\Fediverse\ActivityPub::in_content(), 'Federation: content window closed with another global post (wp_reset_postdata in ActivityPub)' );
+	hmr_not_contains( 'hej-microblog-slider', $html, 'Federation: no slider' );
+	hmr_not_contains( 'hej-microblog-camera', $html, 'Federation: no camera data line' );
 	if ( $max >= 3 ) {
 		hmr_check( 0 === preg_match( '/<img\b/', $html ), 'Federation: images of the attachments not in the content', $html );
 		hmr_contains( '<p>Caption A</p>', $html, 'Federation: caption of an attached image kept' );
@@ -1639,7 +1665,7 @@ if ( $ap_active ) {
 	remove_filter( 'activitypub_is_activitypub_request', '__return_true' );
 	hmr_same( Display::CONTEXT_FEDERATION, $context, 'Federation: context while ActivityPub transforms (also REST and cron)' );
 	hmr_contains( 'wp-image-' . $cam_fixed, $html, 'Federation: images stay while ActivityPub collects the attachments' );
-	hmr_not_contains( 'hej-micro-slider', $html, 'Federation: no slider while collecting the attachments' );
+	hmr_not_contains( 'hej-microblog-slider', $html, 'Federation: no slider while collecting the attachments' );
 	hmr_check( ! Display::show_details( $location_post, Display::CONTEXT_FEDERATION ), 'Federation: no details (location, camera data)' );
 	hmr_check( Display::is_syndication( Display::CONTEXT_FEDERATION ), 'Federation is a syndication context' );
 
@@ -1649,6 +1675,7 @@ if ( $ap_active ) {
 	$place = array( 'type' => 'Place', 'latitude' => 1.0, 'longitude' => 2.0 );
 	hmr_same( null, apply_filters( 'activitypub_post_location', $place, $unset_post, $unset_post->ID ), 'ActivityPub location: none without geo_public' );
 	hmr_same( null, apply_filters( 'activitypub_post_location', $place, $private_post, $private_post->ID ), 'ActivityPub location: none with geo_public 0' );
+	hmr_same( null, apply_filters( 'activitypub_post_location', $place, $password_post, $password_post->ID ), 'ActivityPub location: none while the post asks for a password' );
 	hmr_same( array( 'type' => 'Place', 'latitude' => (float) $hmr_lat, 'longitude' => (float) $hmr_lng, 'name' => $hmr_place ), apply_filters( 'activitypub_post_location', $place, $location_post, $location_post->ID ), 'ActivityPub location: public Place' );
 	hmr_same( $place, apply_filters( 'activitypub_post_location', $place, $regular_post, $regular_post->ID ), 'ActivityPub location of regular posts unchanged' );
 	$exif = array( array( '@type' => 'PropertyValue', 'name' => 'Model', 'value' => 'NL-X200' ) );
@@ -1662,21 +1689,21 @@ if ( $ap_active ) {
 	$held_post = hmr_post( hmr_image( $gps_image ), 'image' );
 	$disabled  = static fn( WP_Post $post ): bool => (bool) apply_filters( 'activitypub_is_post_disabled', false, $post );
 	hmr_same( false, $disabled( $held_post ), 'Clean image: federated' );
-	update_post_meta( $gps_image, '_hej_micro_gps_status', 'failed' );
+	update_post_meta( $gps_image, '_hejmicroblog_gps_status', 'failed' );
 	hmr_same( true, $disabled( $held_post ), 'Image failed: held back' );
-	hmr_same( true, hej_microblog_is_federation_held( $held_post ), 'hej_microblog_is_federation_held()' );
-	update_post_meta( $gps_image, '_hej_micro_gps_status', 'pending' );
+	hmr_same( true, hejmicroblog_is_federation_held( $held_post ), 'hejmicroblog_is_federation_held()' );
+	update_post_meta( $gps_image, '_hejmicroblog_gps_status', 'pending' );
 	hmr_same( true, $disabled( $held_post ), 'Image pending: held back' );
-	add_filter( 'pre_option_hej_micro_hold_federation_on_gps_failure', '__return_zero' );
+	add_filter( 'pre_option_hejmicroblog_hold_federation_on_gps_failure', '__return_zero' );
 	hmr_same( false, $disabled( $held_post ), 'Option off: federated' );
-	remove_filter( 'pre_option_hej_micro_hold_federation_on_gps_failure', '__return_zero' );
+	remove_filter( 'pre_option_hejmicroblog_hold_federation_on_gps_failure', '__return_zero' );
 	hmr_same( true, (bool) apply_filters( 'activitypub_is_post_disabled', true, $regular_post ), 'Disabled posts stay disabled' );
-	update_post_meta( $gps_image, '_hej_micro_gps_status', 'removed' );
+	update_post_meta( $gps_image, '_hejmicroblog_gps_status', 'removed' );
 	hmr_same( false, $disabled( $held_post ), 'Image cleaned: federated again' );
 
 	if ( class_exists( '\Activitypub\Transformer\Factory' ) ) {
-		hmr_section( 'ActivityPub ' . \HejChris\Microblog\Fediverse\ActivityPub::version() . ' (transformer, nothing is sent)' );
-		\HejChris\Microblog\Fediverse\Attachments::reset();
+		hmr_section( 'ActivityPub ' . \HejChris\HejMicroblog\Fediverse\ActivityPub::version() . ' (transformer, nothing is sent)' );
+		\HejChris\HejMicroblog\Fediverse\Attachments::reset();
 
 		foreach ( array( $cam_fixed, $cam_lens, $cam_phone, $cam_corp, $plain, $gps_image ) as $id ) {
 			update_post_meta( $id, '_wp_attached_file', 'hmr-test/' . $id . '.jpg' );
@@ -1687,10 +1714,10 @@ if ( $ap_active ) {
 			. '<!-- wp:paragraph --><p></p><!-- /wp:paragraph -->' . "\n\n"
 			. hmr_gallery( array( hmr_image( $cam_fixed, 'Caption A' ), $alt_image, hmr_image( $cam_phone ), hmr_image( $cam_corp ), hmr_image( $plain ) ), 'Gallery caption' ),
 			'gallery',
-			array( '_hej_micro_show_exif' => 'show', 'geo_latitude' => $hmr_gps_lat, 'geo_longitude' => $hmr_gps_lng, 'geo_address' => $hmr_place )
+			array( '_hejmicroblog_show_exif' => 'show', 'geo_latitude' => $hmr_gps_lat, 'geo_longitude' => $hmr_gps_lng, 'geo_address' => $hmr_place )
 		);
 		// The test images have no location status; they count as clean here.
-		add_filter( 'hej_microblog_hold_federation', '__return_false' );
+		add_filter( 'hejmicroblog_hold_federation', '__return_false' );
 
 		$object = static function ( WP_Post $post ): array {
 			$transformer = \Activitypub\Transformer\Factory::get_transformer( get_post( $post->ID ) );
@@ -1705,7 +1732,7 @@ if ( $ap_active ) {
 		hmr_check( empty( $ap['name'] ), 'ActivityPub: no name', (string) wp_json_encode( $ap['name'] ?? null ) );
 		$content = (string) ( $ap['content'] ?? '' );
 		hmr_contains( 'Federated text', $content, 'ActivityPub: content' );
-		hmr_not_contains( 'hej-micro-slider', $content, 'ActivityPub: no slider in the content' );
+		hmr_not_contains( 'hej-microblog-slider', $content, 'ActivityPub: no slider in the content' );
 		hmr_not_contains( 'NL-X200', $content, 'ActivityPub: no camera data line in the content' );
 		hmr_check( 0 === preg_match( '#<p\b[^>]*>\s*</p>#', $content ), 'ActivityPub: no empty paragraphs', $content );
 		$attachments = (array) ( $ap['attachment'] ?? array() );
@@ -1721,12 +1748,12 @@ if ( $ap_active ) {
 		hmr_same( $hmr_place, $ap['location']['name'] ?? null, 'ActivityPub: name of the Place' );
 		hmr_same( (float) $hmr_gps_lat, $ap['location']['latitude'] ?? null, 'ActivityPub: latitude of the Place' );
 
-		remove_filter( 'hej_microblog_hold_federation', '__return_false' );
+		remove_filter( 'hejmicroblog_hold_federation', '__return_false' );
 		$ap_held = hmr_post( hmr_image( $gps_image ), 'image' );
-		update_post_meta( $gps_image, '_hej_micro_gps_status', 'failed' );
+		update_post_meta( $gps_image, '_hejmicroblog_gps_status', 'failed' );
 		hmr_check( isset( $object( $ap_held )['error'] ), 'ActivityPub: no object while federation is held back' );
 		hmr_check( \Activitypub\is_post_disabled( $ap_held ), 'ActivityPub: post disabled while held back' );
-		update_post_meta( $gps_image, '_hej_micro_gps_status', 'removed' );
+		update_post_meta( $gps_image, '_hejmicroblog_gps_status', 'removed' );
 		hmr_check( ! \Activitypub\is_post_disabled( $ap_held ), 'ActivityPub: post enabled after cleaning' );
 		hmr_same( 'Note', $object( $ap_held )['type'] ?? null, 'ActivityPub: object after cleaning' );
 	}
@@ -1737,9 +1764,9 @@ if ( $ap_active ) {
 }
 
 hmr_section( 'Admin list: column "Format"' );
-$columns = \HejChris\Microblog\Admin\PostList::add_column( array( 'cb' => '<input type="checkbox" />', 'title' => 'Title', 'author' => 'Author', 'date' => 'Date' ) );
-hmr_same( array( 'cb', 'hej_micro_format', 'title', 'author', 'date' ), array_keys( $columns ), 'Column "Format" right before the title' );
-hmr_same( 'Format', $columns['hej_micro_format'] ?? null, 'Column label' );
+$columns = \HejChris\HejMicroblog\Admin\PostList::add_column( array( 'cb' => '<input type="checkbox" />', 'title' => 'Title', 'author' => 'Author', 'date' => 'Date' ) );
+hmr_same( array( 'cb', 'hejmicroblog_format', 'title', 'author', 'date' ), array_keys( $columns ), 'Column "Format" right before the title' );
+hmr_same( 'Format', $columns['hejmicroblog_format'] ?? null, 'Column label' );
 $list_image    = hmr_post( '<!-- wp:paragraph --><p>Admin list image</p><!-- /wp:paragraph -->', 'image' );
 $list_status   = hmr_post( '<!-- wp:paragraph --><p>Admin list status</p><!-- /wp:paragraph -->', 'status' );
 $list_standard = hmr_post( '<!-- wp:paragraph --><p>Admin list standard</p><!-- /wp:paragraph -->' );
@@ -1749,32 +1776,32 @@ set_post_format( $list_draft->ID, '' );
 wp_update_post( array( 'ID' => $list_draft->ID, 'post_status' => 'draft' ) );
 $list_ids = array( $list_image->ID, $list_status->ID, $list_standard->ID, $list_draft->ID );
 
-$cell = \HejChris\Microblog\Admin\PostList::column_html( get_post( $list_image->ID ) );
-hmr_check( 1 === preg_match( '#^<a [^>]*href="[^"]*post_type=hej_micro[^"]*"#', $cell ) && str_contains( $cell, 'post_format=image' ), 'Column: link to the list of the format', $cell );
+$cell = \HejChris\HejMicroblog\Admin\PostList::column_html( get_post( $list_image->ID ) );
+hmr_check( 1 === preg_match( '#^<a [^>]*href="[^"]*post_type=hejmicroblog[^"]*"#', $cell ) && str_contains( $cell, 'post_format=image' ), 'Column: link to the list of the format', $cell );
 hmr_check( 1 === preg_match( '#<svg\b[^>]*aria-hidden="true"#', $cell ), 'Column: format icon (inline SVG, aria-hidden)', $cell );
-hmr_contains( '<span class="hej-micro-format-column__label">Image</span>', $cell, 'Column: label' );
-$cell = \HejChris\Microblog\Admin\PostList::column_html( get_post( $list_standard->ID ) );
+hmr_contains( '<span class="hej-microblog-format-column__label">Image</span>', $cell, 'Column: label' );
+$cell = \HejChris\HejMicroblog\Admin\PostList::column_html( get_post( $list_standard->ID ) );
 hmr_contains( '>Standard</span>', $cell, 'Column: "Standard" without format' );
 hmr_contains( 'post_format=standard', $cell, 'Column: link to the posts without format' );
 hmr_contains( '<svg', $cell, 'Column: icon of "Standard"' );
-hmr_contains( 'post_status=draft', \HejChris\Microblog\Admin\PostList::column_html( get_post( $list_draft->ID ), 'draft' ), 'Column: link keeps the status view' );
+hmr_contains( 'post_status=draft', \HejChris\HejMicroblog\Admin\PostList::column_html( get_post( $list_draft->ID ), 'draft' ), 'Column: link keeps the status view' );
 
 hmr_section( 'Admin list: filter by format' );
-hmr_same( true, \HejChris\Microblog\Admin\PostList::disable_core_dropdown( false, 'hej_micro' ), 'Core format drop-down hidden for micro posts' );
-hmr_same( false, \HejChris\Microblog\Admin\PostList::disable_core_dropdown( false, 'post' ), 'Core format drop-down unchanged for posts' );
-$filter = \HejChris\Microblog\Admin\PostList::filter_html( 'standard' );
+hmr_same( true, \HejChris\HejMicroblog\Admin\PostList::disable_core_dropdown( false, 'hejmicroblog' ), 'Core format drop-down hidden for micro posts' );
+hmr_same( false, \HejChris\HejMicroblog\Admin\PostList::disable_core_dropdown( false, 'post' ), 'Core format drop-down unchanged for posts' );
+$filter = \HejChris\HejMicroblog\Admin\PostList::filter_html( 'standard' );
 hmr_contains( 'name="post_format"', $filter, 'Filter: core query var post_format' );
 hmr_contains( '<option value="">All formats</option>', $filter, 'Filter: "All formats"' );
 hmr_contains( '<option value="standard" selected=\'selected\'>Standard</option>', $filter, 'Filter: "Standard" selected' );
-foreach ( \HejChris\Microblog\Formats::available() as $format ) {
+foreach ( \HejChris\HejMicroblog\Formats::available() as $format ) {
 	hmr_contains( '<option value="' . $format . '">', $filter, 'Filter: format ' . $format );
 }
-hmr_contains( 'for="hej-micro-filter-by-format"', $filter, 'Filter: label' );
+hmr_contains( 'for="hej-microblog-filter-by-format"', $filter, 'Filter: label' );
 
 $list_query = static function ( array $args ) use ( $list_ids ): WP_Query {
-	add_action( 'pre_get_posts', array( \HejChris\Microblog\Admin\PostList::class, 'apply_format_filter' ) );
-	$query = new WP_Query( $args + array( 'post_type' => 'hej_micro', 'post_status' => array( 'publish', 'draft' ), 'post__in' => $list_ids, 'orderby' => 'ID', 'order' => 'ASC', 'posts_per_page' => 10 ) );
-	remove_action( 'pre_get_posts', array( \HejChris\Microblog\Admin\PostList::class, 'apply_format_filter' ) );
+	add_action( 'pre_get_posts', array( \HejChris\HejMicroblog\Admin\PostList::class, 'apply_format_filter' ) );
+	$query = new WP_Query( $args + array( 'post_type' => 'hejmicroblog', 'post_status' => array( 'publish', 'draft' ), 'post__in' => $list_ids, 'orderby' => 'ID', 'order' => 'ASC', 'posts_per_page' => 10 ) );
+	remove_action( 'pre_get_posts', array( \HejChris\HejMicroblog\Admin\PostList::class, 'apply_format_filter' ) );
 	return $query;
 };
 $list_found = static fn( array $args ): array => array_map( 'intval', wp_list_pluck( $list_query( $args )->posts, 'ID' ) );
@@ -1789,19 +1816,19 @@ hmr_same( array( $list_status->ID ), $list_found( array( 'post_format' => 'statu
 
 global $wpdb;
 // Empty format cache for the rows: WP_Query primes post_format itself (the
-// plugin registers it for hej_micro), so the cache is cleared after the query.
+// plugin registers it for hejmicroblog), so the cache is cleared after the query.
 $rows = $list_query( array() )->posts;
 foreach ( $list_ids as $list_id ) {
 	wp_cache_delete( $list_id, 'post_format_relationships' );
 }
 $before = $wpdb->num_queries;
-\HejChris\Microblog\Admin\PostList::prime_formats( $rows );
+\HejChris\HejMicroblog\Admin\PostList::prime_formats( $rows );
 hmr_same( $before + 1, $wpdb->num_queries, 'Format terms of all rows in one query' );
 // The first row may warm caches once (options, icons); further rows must not query.
-\HejChris\Microblog\Admin\PostList::column_html( array_shift( $rows ) );
+\HejChris\HejMicroblog\Admin\PostList::column_html( array_shift( $rows ) );
 $before = $wpdb->num_queries;
 foreach ( $rows as $row ) {
-	\HejChris\Microblog\Admin\PostList::column_html( $row );
+	\HejChris\HejMicroblog\Admin\PostList::column_html( $row );
 }
 hmr_same( $before, $wpdb->num_queries, 'Column: no query per row (' . count( $rows ) . ' rows)' );
 
@@ -1810,44 +1837,44 @@ $comments_post = hmr_post( '<!-- wp:paragraph --><p>Comment me</p><!-- /wp:parag
 wp_update_post( array( 'ID' => $comments_post->ID, 'comment_status' => 'open' ) );
 $comments_post = get_post( $comments_post->ID );
 $permalink     = get_permalink( $comments_post );
-hmr_same( $permalink . '#respond', hej_microblog_get_comments_url( $comments_post ), 'Comments URL without comments: #respond' );
-hmr_same( 'Write a comment', hej_microblog_get_comments_label( $comments_post ), 'Comments label without comments' );
-$html = hmr_render( $comments_post, '<!-- wp:hej-micro/comments-link /-->' );
-hmr_contains( '<div class="hej-micro-comments-link hej-micro-comments-link--no-comments wp-block-hej-micro-comments-link">', $html, 'Comments link block without comments: wrapper' );
-hmr_contains( '<a class="hej-micro-comments-link__link" href="' . esc_url( $permalink . '#respond' ) . '"><span class="hej-micro-comments-link__label">Write a comment</span></a>', $html, 'Comments link block without comments: #respond, "Write a comment"' );
+hmr_same( $permalink . '#respond', hejmicroblog_get_comments_url( $comments_post ), 'Comments URL without comments: #respond' );
+hmr_same( 'Write a comment', hejmicroblog_get_comments_label( $comments_post ), 'Comments label without comments' );
+$html = hmr_render( $comments_post, '<!-- wp:hej-microblog/comments-link /-->' );
+hmr_contains( '<div class="hej-microblog-comments-link hej-microblog-comments-link--no-comments wp-block-hej-microblog-comments-link">', $html, 'Comments link block without comments: wrapper' );
+hmr_contains( '<a class="hej-microblog-comments-link__link" href="' . esc_url( $permalink . '#respond' ) . '"><span class="hej-microblog-comments-link__label">Write a comment</span></a>', $html, 'Comments link block without comments: #respond, "Write a comment"' );
 hmr_not_contains( '<svg', $html, 'Comments link block: no icon by default' );
-$html = hmr_render( $comments_post, '<!-- wp:hej-micro/comments-link {"showIcon":true} /-->' );
-hmr_check( 1 === preg_match( '#<span class="hej-micro-comments-link__icon"><svg(?=[^>]*aria-hidden="true")[^>]*viewBox="0 0 24 24"#', $html ), 'Comments link block with showIcon: inline icon, aria-hidden', $html );
+$html = hmr_render( $comments_post, '<!-- wp:hej-microblog/comments-link {"showIcon":true} /-->' );
+hmr_check( 1 === preg_match( '#<span class="hej-microblog-comments-link__icon"><svg(?=[^>]*aria-hidden="true")[^>]*viewBox="0 0 24 24"#', $html ), 'Comments link block with showIcon: inline icon, aria-hidden', $html );
 $comment_ids = array();
 $comment_ids[] = wp_insert_comment( array( 'comment_post_ID' => $comments_post->ID, 'comment_content' => 'First', 'comment_approved' => 1, 'comment_author' => 'First commenter' ) );
 $comments_post = get_post( $comments_post->ID );
-hmr_same( $permalink . '#comments', hej_microblog_get_comments_url( $comments_post ), 'Comments URL with comments: #comments' );
-hmr_same( '1 comment', hej_microblog_get_comments_label( $comments_post ), 'Comments label: 1 comment' );
-$html = hmr_render( $comments_post, '<!-- wp:hej-micro/comments-link /-->' );
-hmr_contains( 'hej-micro-comments-link--has-comments', $html, 'Comments link block with 1 comment: state class' );
-hmr_contains( 'href="' . esc_url( $permalink . '#comments' ) . '"><span class="hej-micro-comments-link__label">1 comment</span>', $html, 'Comments link block with 1 comment: #comments, "1 comment"' );
+hmr_same( $permalink . '#comments', hejmicroblog_get_comments_url( $comments_post ), 'Comments URL with comments: #comments' );
+hmr_same( '1 comment', hejmicroblog_get_comments_label( $comments_post ), 'Comments label: 1 comment' );
+$html = hmr_render( $comments_post, '<!-- wp:hej-microblog/comments-link /-->' );
+hmr_contains( 'hej-microblog-comments-link--has-comments', $html, 'Comments link block with 1 comment: state class' );
+hmr_contains( 'href="' . esc_url( $permalink . '#comments' ) . '"><span class="hej-microblog-comments-link__label">1 comment</span>', $html, 'Comments link block with 1 comment: #comments, "1 comment"' );
 $comment_ids[] = wp_insert_comment( array( 'comment_post_ID' => $comments_post->ID, 'comment_content' => 'Second', 'comment_approved' => 1, 'comment_author' => 'Second commenter' ) );
 $comments_post = get_post( $comments_post->ID );
-hmr_same( '2 comments', hej_microblog_get_comments_label( $comments_post ), 'Comments label: 2 comments' );
-hmr_contains( 'href="' . esc_url( $permalink . '#comments' ) . '"><span class="hej-micro-comments-link__label">2 comments</span>', hmr_render( $comments_post, '<!-- wp:hej-micro/comments-link /-->' ), 'Comments link block with 2 comments: "2 comments"' );
+hmr_same( '2 comments', hejmicroblog_get_comments_label( $comments_post ), 'Comments label: 2 comments' );
+hmr_contains( 'href="' . esc_url( $permalink . '#comments' ) . '"><span class="hej-microblog-comments-link__label">2 comments</span>', hmr_render( $comments_post, '<!-- wp:hej-microblog/comments-link /-->' ), 'Comments link block with 2 comments: "2 comments"' );
 $closed_post = hmr_post( 'Closed', 'status' );
 wp_update_post( array( 'ID' => $closed_post->ID, 'comment_status' => 'closed' ) );
 $closed_post = get_post( $closed_post->ID );
-hmr_same( '', hej_microblog_get_comments_url( $closed_post ), 'Comments URL: empty if closed without comments' );
-hmr_same( '', hej_microblog_get_comments_label( $closed_post ), 'Comments label: empty if closed without comments' );
-hmr_same( '', hej_microblog_get_comments_url( $regular_post ), 'Comments URL: empty for regular posts' );
-hmr_same( '', trim( hmr_render( $closed_post, '<!-- wp:hej-micro/comments-link {"showIcon":true} /-->' ) ), 'Comments link block: nothing if closed without comments' );
-hmr_same( '', trim( hmr_render( $regular_post, '<!-- wp:hej-micro/comments-link /-->' ) ), 'Comments link block: nothing for regular posts' );
+hmr_same( '', hejmicroblog_get_comments_url( $closed_post ), 'Comments URL: empty if closed without comments' );
+hmr_same( '', hejmicroblog_get_comments_label( $closed_post ), 'Comments label: empty if closed without comments' );
+hmr_same( '', hejmicroblog_get_comments_url( $regular_post ), 'Comments URL: empty for regular posts' );
+hmr_same( '', trim( hmr_render( $closed_post, '<!-- wp:hej-microblog/comments-link {"showIcon":true} /-->' ) ), 'Comments link block: nothing if closed without comments' );
+hmr_same( '', trim( hmr_render( $regular_post, '<!-- wp:hej-microblog/comments-link /-->' ) ), 'Comments link block: nothing for regular posts' );
 $closed_with_comments = hmr_post( 'Closed later', 'status' );
 $comment_ids[]        = wp_insert_comment( array( 'comment_post_ID' => $closed_with_comments->ID, 'comment_content' => 'Before closing', 'comment_approved' => 1, 'comment_author' => 'Third commenter' ) );
 wp_update_post( array( 'ID' => $closed_with_comments->ID, 'comment_status' => 'closed' ) );
 $closed_with_comments = get_post( $closed_with_comments->ID );
-hmr_contains( 'href="' . esc_url( get_permalink( $closed_with_comments ) . '#comments' ) . '"><span class="hej-micro-comments-link__label">1 comment</span>', hmr_render( $closed_with_comments, '<!-- wp:hej-micro/comments-link /-->' ), 'Comments link block: closed with comments still links to #comments' );
+hmr_contains( 'href="' . esc_url( get_permalink( $closed_with_comments ) . '#comments' ) . '"><span class="hej-microblog-comments-link__label">1 comment</span>', hmr_render( $closed_with_comments, '<!-- wp:hej-microblog/comments-link /-->' ), 'Comments link block: closed with comments still links to #comments' );
 
 if ( defined( 'BRICKS_VERSION' ) && function_exists( 'bricks_render_dynamic_data' ) ) {
-	hmr_same( esc_url( $permalink . '#comments' ), (string) bricks_render_dynamic_data( '{micro_comments_url}', $comments_post->ID ), 'Bricks {micro_comments_url}' );
-	hmr_same( esc_url_raw( $permalink . '#comments' ), (string) bricks_render_dynamic_data( '{micro_comments_url}', $comments_post->ID, 'link' ), 'Bricks {micro_comments_url} as link' );
-	hmr_same( '2 comments', (string) bricks_render_dynamic_data( '{micro_comments_label}', $comments_post->ID ), 'Bricks {micro_comments_label}' );
+	hmr_same( esc_url( $permalink . '#comments' ), (string) bricks_render_dynamic_data( '{hejmicroblog_comments_url}', $comments_post->ID ), 'Bricks {hejmicroblog_comments_url}' );
+	hmr_same( esc_url_raw( $permalink . '#comments' ), (string) bricks_render_dynamic_data( '{hejmicroblog_comments_url}', $comments_post->ID, 'link' ), 'Bricks {hejmicroblog_comments_url} as link' );
+	hmr_same( '2 comments', (string) bricks_render_dynamic_data( '{hejmicroblog_comments_label}', $comments_post->ID ), 'Bricks {hejmicroblog_comments_label}' );
 }
 
 if ( $fse ) {
@@ -1870,7 +1897,7 @@ if ( $fse ) {
 	} else {
 		hmr_not_contains( 'activitypub/reactions', $template_content, 'Single template: no reactions block without federated micro posts' );
 	}
-	hmr_request( get_option( 'hej_micro_slug', 'micro' ) . '/' );
+	hmr_request( get_option( 'hejmicroblog_slug', 'micro' ) . '/' );
 	$GLOBALS['_wp_current_template_id'] = null;
 	get_post_type_archive_template();
 	hmr_not_contains( 'wp-block-comments', get_the_block_template_html(), 'Archive template: no comments' );
@@ -1883,7 +1910,7 @@ if ( $fse ) {
 		}
 	};
 	add_action( 'pre_get_posts', $limit_archive );
-	hmr_request( get_option( 'hej_micro_slug', 'micro' ) . '/' );
+	hmr_request( get_option( 'hejmicroblog_slug', 'micro' ) . '/' );
 	remove_action( 'pre_get_posts', $limit_archive );
 	$GLOBALS['_wp_current_template_id'] = null;
 	get_post_type_archive_template();
@@ -1893,11 +1920,11 @@ if ( $fse ) {
 		$entries[ $archive_id ] = 1 === preg_match( '#<li[^>]*\bpost-' . $archive_id . '\b.*?</li>#s', $html, $match ) ? $match[0] : '';
 		hmr_check( '' !== $entries[ $archive_id ], 'Archive template: entry of post ' . $archive_id, $html );
 	}
-	hmr_check( 1 === preg_match( '#e-content.*hej-micro-comments-link--has-comments#s', $entries[ $comments_post->ID ] ), 'Archive template: comments link below the content', $entries[ $comments_post->ID ] );
-	hmr_contains( 'href="' . esc_url( $permalink . '#comments' ) . '"><span class="hej-micro-comments-link__icon"><svg', $entries[ $comments_post->ID ], 'Archive template: comments link with icon to #comments' );
+	hmr_check( 1 === preg_match( '#e-content.*hej-microblog-comments-link--has-comments#s', $entries[ $comments_post->ID ] ), 'Archive template: comments link below the content', $entries[ $comments_post->ID ] );
+	hmr_contains( 'href="' . esc_url( $permalink . '#comments' ) . '"><span class="hej-microblog-comments-link__icon"><svg', $entries[ $comments_post->ID ], 'Archive template: comments link with icon to #comments' );
 	hmr_contains( '>2 comments</span></a>', $entries[ $comments_post->ID ], 'Archive template: "2 comments"' );
 	hmr_contains( '>1 comment</span></a>', $entries[ $closed_with_comments->ID ], 'Archive template: "1 comment" (closed with comments)' );
-	hmr_not_contains( 'hej-micro-comments-link', $entries[ $closed_post->ID ], 'Archive template: no comments link if closed without comments' );
+	hmr_not_contains( 'hej-microblog-comments-link', $entries[ $closed_post->ID ], 'Archive template: no comments link if closed without comments' );
 	$GLOBALS['hmr_context'] = Display::CONTEXT_SINGLE;
 	hmr_request( '' );
 }

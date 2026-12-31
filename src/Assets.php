@@ -13,7 +13,7 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog;
+namespace HejChris\HejMicroblog;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -33,7 +33,7 @@ final class Assets {
 	 * @return string
 	 */
 	public static function path( string $relative ): string {
-		return HEJ_MICROBLOG_DIR . '/' . ltrim( $relative, '/' );
+		return HEJMICROBLOG_DIR . '/' . ltrim( $relative, '/' );
 	}
 
 	/**
@@ -45,7 +45,7 @@ final class Assets {
 	 * @return string
 	 */
 	public static function url( string $relative ): string {
-		return plugins_url( ltrim( $relative, '/' ), HEJ_MICROBLOG_FILE );
+		return plugins_url( ltrim( $relative, '/' ), HEJMICROBLOG_FILE );
 	}
 
 	/**
@@ -59,6 +59,6 @@ final class Assets {
 	public static function version( string $relative ): string {
 		$mtime = @filemtime( self::path( $relative ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Missing file falls back to the version.
 
-		return false === $mtime ? HEJ_MICROBLOG_VERSION : (string) $mtime;
+		return false === $mtime ? HEJMICROBLOG_VERSION : (string) $mtime;
 	}
 }

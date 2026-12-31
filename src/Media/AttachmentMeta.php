@@ -2,12 +2,12 @@
 /**
  * Private location meta of attachments and the status of the GPS removal.
  *
- * - _hej_micro_gps: location data read before removal (latitude, longitude,
+ * - _hejmicroblog_gps: location data read before removal (latitude, longitude,
  *   altitude, direction, direction_ref, timestamp as decimal values/ISO 8601,
  *   place with city, region, country, country_code, sublocation, plus
  *   sources and read_at). Never in the REST API, never public.
- * - _hej_micro_gps_status: none, pending, removed or failed.
- * - _hej_micro_gps_report: reason (code), time (UNIX), files (basenames that
+ * - _hejmicroblog_gps_status: none, pending, removed or failed.
+ * - _hejmicroblog_gps_report: reason (code), time (UNIX), files (basenames that
  *   still contain location data).
  *
  * @package hej-microblog
@@ -16,9 +16,9 @@
 
 declare(strict_types=1);
 
-namespace HejChris\Microblog\Media;
+namespace HejChris\HejMicroblog\Media;
 
-use HejChris\Microblog\Gps\Report;
+use HejChris\HejMicroblog\Gps\Report;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -35,7 +35,7 @@ final class AttachmentMeta {
 	 * @since 0.3.0
 	 * @var string
 	 */
-	public const string GPS = '_hej_micro_gps';
+	public const string GPS = '_hejmicroblog_gps';
 
 	/**
 	 * Meta key: status of the removal.
@@ -43,7 +43,7 @@ final class AttachmentMeta {
 	 * @since 0.3.0
 	 * @var string
 	 */
-	public const string STATUS = '_hej_micro_gps_status';
+	public const string STATUS = '_hejmicroblog_gps_status';
 
 	/**
 	 * Meta key: details of the last check.
@@ -51,7 +51,7 @@ final class AttachmentMeta {
 	 * @since 0.3.0
 	 * @var string
 	 */
-	public const string REPORT = '_hej_micro_gps_report';
+	public const string REPORT = '_hejmicroblog_gps_report';
 
 	/**
 	 * Status: no location data found.
