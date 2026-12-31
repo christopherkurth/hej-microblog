@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: German\n"
 "Last-Translator: Christopher Kurth\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-31T17:21:45+00:00\n"
+"PO-Revision-Date: 2026-12-31T17:39:17+00:00\n"
 "POT-Creation-Date: 2026-12-22T15:06:04+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: HEJ Microblog\n"
@@ -357,7 +357,7 @@ msgid "Settings sections"
 msgstr "Bereiche der Einstellungen"
 
 #: src/Admin/SettingsPage.php:417
-#: src/Admin/SystemStatus.php:204
+#: src/Admin/SystemStatus.php:246
 msgid "System status"
 msgstr "Systemstatus"
 
@@ -381,88 +381,92 @@ msgstr "Achtung:"
 msgid "Deletes all micro posts and their images that are not used elsewhere. This cannot be undone."
 msgstr "Löscht alle Micro-Posts und ihre Bilder, die nicht anderswo verwendet werden. Das lässt sich nicht rückgängig machen."
 
-#: src/Admin/SystemStatus.php:60
+#: src/Admin/SystemStatus.php:61
 msgid "Location data cleaner"
 msgstr "Bereinigung der Ortsdaten"
 
-#: src/Admin/SystemStatus.php:63
+#: src/Admin/SystemStatus.php:64
 msgid "Built into the plugin, without an external library. Removes GPS data and place names from JPEG, HEIC/HEIF, AVIF, WebP and PNG, from MP4, MOV, M4V and 3GP videos and from motion photos, without re-encoding."
 msgstr "Im Plugin eingebaut, ohne externe Bibliothek. Entfernt GPS-Daten und Ortsnamen aus JPEG, HEIC/HEIF, AVIF, WebP und PNG, aus MP4-, MOV-, M4V- und 3GP-Videos und aus Motion Photos, ohne neu zu kodieren."
 
-#: src/Admin/SystemStatus.php:66
+#: src/Admin/SystemStatus.php:67
 msgid "Uploads folder writable"
 msgstr "Upload-Ordner beschreibbar"
 
-#: src/Admin/SystemStatus.php:70
+#: src/Admin/SystemStatus.php:72
 msgid "Cleaned files can replace the originals."
 msgstr "Bereinigte Dateien können die Originale ersetzen."
 
-#: src/Admin/SystemStatus.php:71
+#: src/Admin/SystemStatus.php:73
+msgid "WordPress creates the folder with the first upload. Cleaned files can then replace the originals."
+msgstr "WordPress legt den Ordner beim ersten Upload an. Bereinigte Dateien können dann die Originale ersetzen."
+
+#: src/Admin/SystemStatus.php:74
 msgid "Location data cannot be removed: cleaned files cannot be written. Images and videos keep their location data."
 msgstr "Ortsdaten können nicht entfernt werden: Bereinigte Dateien lassen sich nicht schreiben. Bilder und Videos behalten ihre Ortsdaten."
 
-#: src/Admin/SystemStatus.php:74
+#: src/Admin/SystemStatus.php:77
 msgid "PHP extension exif"
 msgstr "PHP-Erweiterung exif"
 
-#: src/Admin/SystemStatus.php:78
+#: src/Admin/SystemStatus.php:81
 msgid "WordPress reads camera data of JPEG images itself."
 msgstr "WordPress liest die Kameradaten von JPEG-Bildern selbst."
 
-#: src/Admin/SystemStatus.php:79
+#: src/Admin/SystemStatus.php:82
 msgid "WordPress cannot read camera data itself. For micro posts the plugin fills it in; removing location data is not affected."
 msgstr "WordPress kann Kameradaten nicht selbst lesen. Bei Micro-Posts ergänzt das Plugin sie, das Entfernen der Ortsdaten ist nicht betroffen."
 
-#: src/Admin/SystemStatus.php:82
+#: src/Admin/SystemStatus.php:85
 msgid "Imagick with HEIC support"
 msgstr "Imagick mit HEIC-Unterstützung"
 
-#: src/Admin/SystemStatus.php:86
+#: src/Admin/SystemStatus.php:89
 msgid "WordPress converts HEIC photos to JPEG on the server. Imagick keeps metadata in resized images; the plugin removes the location data from every size."
 msgstr "WordPress wandelt HEIC-Fotos auf dem Server in JPEG um. Imagick behält Metadaten in verkleinerten Bildern, das Plugin entfernt die Ortsdaten aus jeder Größe."
 
-#: src/Admin/SystemStatus.php:88
+#: src/Admin/SystemStatus.php:91
 msgid "The server cannot convert HEIC photos. The block editor converts them in the browser (client-side media processing is active)."
 msgstr "Der Server kann HEIC-Fotos nicht umwandeln. Der Block-Editor wandelt sie im Browser um (clientseitige Medienverarbeitung ist aktiv)."
 
-#: src/Admin/SystemStatus.php:89
+#: src/Admin/SystemStatus.php:92
 msgid "The server cannot convert HEIC photos, and client-side media processing is not active: WordPress rejects HEIC uploads. JPEG works."
 msgstr "Der Server kann HEIC-Fotos nicht umwandeln, und die clientseitige Medienverarbeitung ist nicht aktiv: WordPress lehnt HEIC-Uploads ab. JPEG funktioniert."
 
-#: src/Admin/SystemStatus.php:92
+#: src/Admin/SystemStatus.php:95
 msgid "GD"
 msgstr "GD"
 
-#: src/Admin/SystemStatus.php:96
+#: src/Admin/SystemStatus.php:99
 msgid "Fallback image editor: resized images contain no metadata at all. Also used to decode cleaned files before they replace the originals."
 msgstr "Ersatz-Bildeditor: Verkleinerte Bilder enthalten gar keine Metadaten. Wird auch genutzt, um bereinigte Dateien zu dekodieren, bevor sie die Originale ersetzen."
 
-#: src/Admin/SystemStatus.php:97
+#: src/Admin/SystemStatus.php:100
 msgid "Without GD (and without Imagick) cleaned files are checked only structurally before they replace the originals."
 msgstr "Ohne GD (und ohne Imagick) werden bereinigte Dateien nur strukturell geprüft, bevor sie die Originale ersetzen."
 
-#: src/Admin/SystemStatus.php:143
+#: src/Admin/SystemStatus.php:185
 msgid "What the removal of location data from images and videos of micro posts needs on this server."
 msgstr "Was das Entfernen der Ortsdaten aus Bildern und Videos von Micro-Posts auf diesem Server braucht."
 
-#: src/Admin/SystemStatus.php:148
+#: src/Admin/SystemStatus.php:190
 msgid "Available"
 msgstr "Vorhanden"
 
-#: src/Admin/SystemStatus.php:152
+#: src/Admin/SystemStatus.php:194
 msgid "Missing (required)"
 msgstr "Fehlt (erforderlich)"
 
-#: src/Admin/SystemStatus.php:156
+#: src/Admin/SystemStatus.php:198
 msgid "Not available"
 msgstr "Nicht vorhanden"
 
-#: src/Admin/SystemStatus.php:195
+#: src/Admin/SystemStatus.php:237
 msgid "HEJ Microblog cannot remove location data from images and videos."
 msgstr "HEJ Microblog kann keine Ortsdaten aus Bildern und Videos entfernen."
 
 #. translators: %s: list of missing requirements
-#: src/Admin/SystemStatus.php:199
+#: src/Admin/SystemStatus.php:241
 #, php-format
 msgid "Missing: %s."
 msgstr "Es fehlt: %s."

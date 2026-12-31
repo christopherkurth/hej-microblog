@@ -79,6 +79,7 @@ Every name of the plugin now has the prefix `hejmicroblog_`, also the stored dat
 - An array as URL parameter `post_format` or `post_status` caused a PHP warning in the list of micro posts; it now counts as not set. An array as "Microblog base" no longer resets the stored base.
 - XMP in UTF-16 or UTF-32 was not read, so its location stayed in the file; it is now read and cleaned in its own encoding (or reported as `xmp_encoding`)
 - An MP4 appended to a JPEG (motion photo) kept its location
+- On a new site without an uploads folder, the system status and the notice on the micro post screens said that location data cannot be removed. WordPress creates the folder with the first upload, so the nearest existing parent folder now decides; the check itself creates nothing. A file in place of the folder, or an error from `wp_upload_dir()`, counts as not writable.
 
 ## [1.0.0-beta.2] – 2026-12-22
 
